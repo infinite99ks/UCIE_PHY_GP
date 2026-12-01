@@ -1,0 +1,146 @@
+# ==============================================================================
+# SystemVerilog & UVM Verification .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Waveforms & Dump Files
+# ------------------------------------------------------------------------------
+*.vcd
+*.vcd.gz
+*.fsdb
+*.vf
+*.wlf
+*.vpd
+*.evcd
+*.trn
+*.dsn
+*.ghw
+*.fst
+*.lxt
+*.lxt2
+*.shm/
+waves.shm/
+novas.conf
+novas.rc
+novas_dump.log
+verdiLog/
+nWaveLog/
+
+# ------------------------------------------------------------------------------
+# Coverage Databases & Reports
+# ------------------------------------------------------------------------------
+*.ucdb
+*.vdb/
+cov_work/
+coverage/
+covReport/
+urgReport/
+fcover.acdb
+*coverage*.html
+*coverage*.xml
+
+# ------------------------------------------------------------------------------
+# Siemens / Mentor QuestaSim & ModelSim
+# ------------------------------------------------------------------------------
+work/
+msim/
+questa/
+transcript
+vsim.wlf
+vsim_stacktrace.vstf
+modelsim.ini
+*.vstf
+qverilog.log
+qrun.out/
+visualizer.ses
+visualizer.log
+
+# ------------------------------------------------------------------------------
+# Synopsys VCS & Verdi
+# ------------------------------------------------------------------------------
+simv
+simv.daidir/
+simv.vdb/
+csrc/
+ucli.key
+vc_hdrs.h
+*.daidir/
+inter.fsdb
+DVEfiles/
+urg.log
+vcs.log
+*.elab.log
+
+# ------------------------------------------------------------------------------
+# Cadence Xcelium / Incisive
+# ------------------------------------------------------------------------------
+xcelium.d/
+INCA_libs/
+irun.key
+irun.log
+xrun.key
+xrun.log
+xrun.history
+ncsim.key
+ncsim.log
+ncvlog.log
+ncelab.log
+waves.shm/
+.simvision/
+simvision*.svcf
+# Uncomment below if cds.lib and hdl.var are auto-generated rather than tracked
+# cds.lib
+# hdl.var
+
+# ------------------------------------------------------------------------------
+# Aldec Riviera-PRO / Active-HDL
+# ------------------------------------------------------------------------------
+*.asdb
+*.awc
+*.adf
+*.aws
+*.mgf
+library.cfg
+
+# ------------------------------------------------------------------------------
+# Xilinx Vivado (xsim)
+# ------------------------------------------------------------------------------
+xsim.dir/
+*.jou
+*.pb
+*.wdb
+webtalk*.jou
+webtalk*.log
+.Xil/
+
+# ------------------------------------------------------------------------------
+# Verilator & Open-Source Simulators (Icarus, GHDL)
+# ------------------------------------------------------------------------------
+obj_dir/
+*.vvp
+*.vpi
+*.cf
+
+# ------------------------------------------------------------------------------
+# Simulation Runs, Logs & Regression Outputs
+# ------------------------------------------------------------------------------
+sim_build/
+regress/
+regression/
+run_dir/
+out/
+logs/
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# ------------------------------------------------------------------------------
+# OS & Editor Artifacts
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.sublime-workspace

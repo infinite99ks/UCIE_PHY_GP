@@ -70,10 +70,7 @@ class ltsm_seq_item extends uvm_sequence_item;
   }
   
   constraint HALF_RATE_c {
-    i_halfrate dist {
-      DIFFERENTAIL_CLOCK :/50 , 
-      QUADRATURE_CLOCK   :/50
-    }
+    i_halfrate == DIFFERENTAIL_CLOCK ;
   }
 
   constraint LTSM_Encodings_c {
@@ -93,7 +90,10 @@ class ltsm_seq_item extends uvm_sequence_item;
       DEGRADE_NOT_POSSIBLE,  DEGRADE_TO_0_7_LANES,  DEGRADE_TO_8_15_LANES,
       DEGRADE_TO_0_3_LANES,  DEGRADE_TO_4_7_LANES,  DEGRADE_TO_0_15_LANES };
   }
-  
 
-  
+  constraint Pattern_generation_encodings_c {
+    i_tx_encoding inside {
+      ENC_MBINIT_REPAIRCLK_PAT_GEN,  ENC_MBINIT_REPAIRVAL_PAT_GEN,  ENC_TX_EYE_PAT_GEN,
+      ENC_RX_EYE_PAT_GEN,  ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_LFSR_CLEAR,  ENC_RX_EYE_LFSR_CLEAR };
+  }
 endclass

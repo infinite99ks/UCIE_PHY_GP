@@ -93,5 +93,7 @@ class ltsm_seq_item extends uvm_sequence_item;
       DEGRADE_NOT_POSSIBLE,  DEGRADE_TO_0_7_LANES,  DEGRADE_TO_8_15_LANES,
       DEGRADE_TO_0_3_LANES,  DEGRADE_TO_4_7_LANES,  DEGRADE_TO_0_15_LANES };
   }
+  
 
+  
 endclass

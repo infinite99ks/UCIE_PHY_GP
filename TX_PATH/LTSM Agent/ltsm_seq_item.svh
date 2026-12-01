@@ -50,4 +50,48 @@ class ltsm_seq_item extends uvm_sequence_item;
   endfunction
 
   //------------------------Constraints------------------------
+  // Default to deasserted reset unless explicitly randomized or overridden
+  constraint reset_c {soft reset == 1'b0; } 
+  constraint RESET_STATE_c {
+    (reset == 1'b1) -> (i_tx_encoding == ENC_RESET);
+  }
+
+  constraint REPAIRMB_MBTRAIN_REPAIR_APPLY_DEGRADE_c {
+    if (i_tx_encoding inside {ENC_MBINIT_REPAIRMB_APPLY_DEGRADE , ENC_MBTRAIN_REPAIR_APPLY_DEGRADE}){
+      soft i_lane_map_code dist {
+        DEGRADE_TO_0_7_LANES  :/ 35,
+        DEGRADE_TO_8_15_LANES :/ 35,
+        DEGRADE_TO_0_15_LANES :/ 15,
+        DEGRADE_TO_0_3_LANES  :/ 5,   // TX-PATH19 / TX-PATH39 (checks RTL gap)
+        DEGRADE_TO_4_7_LANES  :/ 5,   // TX-PATH20 / TX-PATH39 (checks RTL gap)
+        DEGRADE_NOT_POSSIBLE  :/ 5    // TX-PATH21 (triggers TRAINERROR flow)
+      };
+  }
+  }
+  
+  constraint HALF_RATE_c {
+    i_halfrate dist {
+      DIFFERENTAIL_CLOCK :/50 , 
+      QUADRATURE_CLOCK   :/50
+    }
+  }
+
+  constraint LTSM_Encodings_c {
+    i_tx_encoding inside {
+      ENC_RESET, ENC_SBINIT ,  ENC_MBINIT_PARAM ,  ENC_MBINIT_CAL,
+      ENC_MBINIT_REPAIRCLK,  ENC_MBINIT_REPAIRCLK_PAT_GEN,  ENC_MBINIT_REPAIRVAL,
+      ENC_MBINIT_REPAIRVAL_PAT_GEN,  ENC_MBINIT_REVERSAL ,  ENC_MBINIT_REVERSAL_PER_LANE,
+      ENC_MBINIT_REVERSAL_APPLY,  ENC_MBINIT_REPAIRMB,  ENC_MBINIT_REPAIRMB_APPLY_DEGRADE,
+      ENC_MBTRAIN_VALVREF,  ENC_MBTRAIN_DATAVREF,  ENC_MBTRAIN_DTC1,  ENC_MBTRAIN_RXCLKCAL,
+      ENC_MBTRAIN_VALTRAINVREF,  ENC_MBTRAIN_RXDESKEW,  ENC_MBTRAIN_DTC2, ENC_MBTRAIN_LINKSPEED ,
+      ENC_MBTRAIN_REPAIR,  ENC_MBTRAIN_SPEEDIDLE,  ENC_MBTRAIN_TXSELFCAL,  ENC_PHYRETRAIN,  
+      ENC_TRAINERROR,  ENC_MBTRAIN_VALTRAINCENTER,  ENC_MBTRAIN_DATATRAINVREF,
+      ENC_LINKINIT,  ENC_ACTIVE ,  ENC_L1 ,  ENC_TX_EYE_LFSR_CLEAR ,  ENC_TX_EYE_PAT_GEN ,
+      ENC_RX_EYE_LFSR_CLEAR ,  ENC_RX_EYE_PAT_GEN };
+
+    i_lane_map_code inside {
+      DEGRADE_NOT_POSSIBLE,  DEGRADE_TO_0_7_LANES,  DEGRADE_TO_8_15_LANES,
+      DEGRADE_TO_0_3_LANES,  DEGRADE_TO_4_7_LANES,  DEGRADE_TO_0_15_LANES };
+  }
+
 endclass

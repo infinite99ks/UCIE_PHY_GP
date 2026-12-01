@@ -2,10 +2,7 @@ class ltsm_sbinit_mbinit_seq extends uvm_sequence #(ltsm_seq_item);
   `uvm_object_utils(ltsm_sbinit_mbinit_seq)
 
   rand ltsm_map_encodings_e map_code;
-  constraint default_map_c {
-    soft map_code == DEGRADE_TO_0_15_LANES;
-  }
-
+  
   function new(string name = "ltsm_sbinit_mbinit_seq");
     super.new(name);
   endfunction
@@ -33,7 +30,6 @@ class ltsm_sbinit_mbinit_seq extends uvm_sequence #(ltsm_seq_item);
 
       start_item(tr);
       if (!(tr.randomize() with {
-        tr.reset           == 1'b0;
         tr.i_tx_encoding   == target_enc;
         tr.i_lane_map_code == map_code;
       })) begin

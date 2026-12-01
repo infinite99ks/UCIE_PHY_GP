@@ -1,0 +1,39 @@
+class ltsm_monitor extends uvm_monitor;
+  `uvm_component_utils(ltsm_monitor)
+
+  virtual ltsm_if vif;
+
+  uvm_analysis_port #(ltsm_seq_item) ap;
+
+  function new (string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    ap = new("ap", this);
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    ltsm_seq_item tr;
+    forever begin
+      sample_dut(tr);
+      ap.write(tr);
+    end
+  endtask
+
+  task sample_dut (output ltsm_seq_item tr);
+    ltsm_seq_item t;
+    t = ltsm_seq_item::type_id::create("t");
+
+    t.i_tx_encoding   = vif.monitor_cb.i_tx_encoding;
+    t.i_lane_map_code = vif.monitor_cb.i_lane_map_code;
+    t.i_halfrate      = vif.monitor_cb.i_halfrate;
+    t.reset           = vif.monitor_cb.reset;
+    @vif.monitor_cb;          
+    // if (!vif.monitor_cb.rst_n) t.rst_n = '0;
+    t.o_tx_done   = vif.monitor_cb.o_tx_done;
+    tr      = t;
+    `uvm_info("sample_dut", tr.convert2string(), UVM_FULL)
+  endtask
+endclass

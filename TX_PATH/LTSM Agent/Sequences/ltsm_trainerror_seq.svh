@@ -10,7 +10,7 @@ class ltsm_trainerror_seq extends uvm_sequence #(ltsm_seq_item);
     tr = ltsm_seq_item::type_id::create("tr");
 
     `uvm_info(get_type_name(),
-      $sformatf("Sending encoding: %0s (reset=%0b)", enc.name(), rst_val), UVM_HIGH)
+      $sformatf("Sending encoding: %0s (reset=%0b)", enc.name()), UVM_HIGH)
     start_item(tr);
     if (!tr.randomize() with {
       tr.i_tx_encoding   == enc;

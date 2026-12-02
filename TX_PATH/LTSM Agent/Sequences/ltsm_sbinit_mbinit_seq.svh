@@ -27,7 +27,7 @@ class ltsm_sbinit_mbinit_seq extends uvm_sequence #(ltsm_seq_item);
     while (enc_q.size() > 0) begin
       ltsm_encodings_e target_enc = enc_q.pop_front();
       ltsm_seq_item tr            = ltsm_seq_item::type_id::create("tr");
-
+      `uvm_info(get_type_name(),$sformatf("Starting %s seq: ",target_enc.name()), UVM_MEDIUM)
       start_item(tr);
       if (!(tr.randomize() with {
         tr.i_tx_encoding   == target_enc;

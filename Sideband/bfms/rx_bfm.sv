@@ -6,6 +6,8 @@ interface rx_bfm (
     timeunit 1ns;
     timeprecision 1ps;
 
+    bit done_withheld = 1'b0;
+
     // TB -> DUT
     logic        i_rx_sb_req   = 1'b0;
     logic        i_rx_sb_rsp   = 1'b0;
@@ -30,15 +32,48 @@ interface rx_bfm (
                    input int unsigned gap  = 1,
                    input bit req = 1'b1,
                    input bit rsp = 1'b0);
-       // TODO: Drive the request/response handshake.
+        if (hold == 0)
+            return;
+
+        @(negedge i_clk);
+        if (i_reset)
+            return;
+
+        i_rx_encoding = enc;
+        i_rx_info     = info;
+        i_rx_data     = data;
+        i_rx_sb_req   = req;
+        i_rx_sb_rsp   = rsp;
+
+        repeat (hold) begin
+            @(negedge i_clk or posedge i_reset);
+            if (i_reset)
+                break;
+        end
+
+        i_rx_sb_req = 1'b0;
+        i_rx_sb_rsp = 1'b0;
+
+        if (!i_reset)
+            repeat (gap) @(posedge i_clk);
     endtask
 
    task pulse_done(input int unsigned delay_cycles = 0);
-        // TODO: Acknowledge the pending RX delivery.
+        @(negedge i_clk);
+        repeat (delay_cycles) @(negedge i_clk);
+
+        if (i_reset || done_withheld ||
+            (o_sb_rx_req !== 1'b1 && o_sb_rx_rsp !== 1'b1))
+            return;
+
+        i_rx_sb_done = 1'b1;
+        @(negedge i_clk);
+        i_rx_sb_done = 1'b0;
     endtask
 
+    // Control whether pulse_done() acknowledges a pending message.
     task withhold_done(input bit on);
-        // TODO: Enable or disable RX acknowledgments.
+        done_withheld = on;
     endtask
 
     modport driver_mp (

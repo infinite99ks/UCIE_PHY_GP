@@ -14,21 +14,26 @@ interface ltsm_bfm (
     logic o_sb_ready;
 
     task assert_reset(input int unsigned cycles);
-        // TODO: Generate a 0 -> 1 reset edge, hold for cycles, then release.
+        i_reset = 1'b1;
+        repeat (cycles) @(posedge i_clk);
+        @(negedge i_clk);
+        i_reset <= 1'b0;
     endtask
 
     task set_init_start(input bit enable);
-        // TODO: Drive i_sb_init_start.
-        // 1 selects training mode. 0 selects message mode.
+        i_sb_init_start <= enable;
     endtask
 
     task pulse_timer();
-        // TODO: Hold i_timer_1ms high across two rising edges of i_clk,
-        // then return it low. One call generates one timer event.
+        @(negedge i_clk);
+        i_timer_1ms = 1'b1;
+        repeat (2) @(posedge i_clk);
+        @(negedge i_clk);
+        i_timer_1ms = 1'b0;
     endtask
 
     task wait_ready();
-        // TODO: Wait for o_sb_ready to go high.
+        wait (o_sb_ready === 1'b1);
     endtask
 
     modport driver_mp (

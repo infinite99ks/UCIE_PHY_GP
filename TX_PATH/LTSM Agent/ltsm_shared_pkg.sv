@@ -40,17 +40,17 @@ package ltsm_shared_pkg;
     } ltsm_encodings_e;
 
     typedef enum logic [2:0] { 
-        DEGRADE_NOT_POSSIBLE  = 3'b000;
-        DEGRADE_TO_0_7_LANES  = 3'b001;
-        DEGRADE_TO_8_15_LANES = 3'b010;
-        DEGRADE_TO_0_3_LANES  = 3'b100;
-        DEGRADE_TO_4_7_LANES  = 3'b101;
-        DEGRADE_TO_0_15_LANES = 3'b011;
+        DEGRADE_NOT_POSSIBLE  = 3'b000,
+        DEGRADE_TO_0_7_LANES  = 3'b001,
+        DEGRADE_TO_8_15_LANES = 3'b010,
+        DEGRADE_TO_0_3_LANES  = 3'b100,
+        DEGRADE_TO_4_7_LANES  = 3'b101,
+        DEGRADE_TO_0_15_LANES = 3'b011
     } ltsm_map_encodings_e;
 
     typedef enum logic { 
-        DIFFERENTAIL_CLOCK = 1'b1;
-        QUADRATURE_CLOCK   = 1'b0;
+        DIFFERENTAIL_CLOCK = 1'b1,
+        QUADRATURE_CLOCK   = 1'b0
     } half_rate_enable_e;
 
 

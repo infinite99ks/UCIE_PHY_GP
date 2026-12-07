@@ -3,26 +3,29 @@ import ltsm_shared_pkg::*;
 `include "uvm_macros.svh"
 
 `uvm_analysis_imp_decl(_ltsm)
+`uvm_analysis_imp_decl(_tx_link)
 
 class tx_coverage_collector extends uvm_component;
     `uvm_component_utils(tx_coverage_collector)
     
-    uvm_analysis_imp_ltsm #(ltsm_seq_item, tx_coverage_collector) imp_ltsm;
+    uvm_analysis_imp_ltsm    #(ltsm_seq_item,    tx_coverage_collector) imp_ltsm;
+    uvm_analysis_imp_tx_link #(tx_link_seq_item, tx_coverage_collector) imp_tx_link;
 
     ltsm_encodings_e     state_encodings;
     ltsm_map_encodings_e map_encodings;
     half_rate_enable_e   half_rate_e;
     logic                m_tx_done;
 
-    function new(string name, uvm_component parent);
-        super.new(name, parent);
-        ltsm_cvg = new();
-    endfunction
-    
-    function void build_phase(uvm_phase phase);
-        super.build_phase(phase);
-        imp_ltsm = new("imp_ltsm", this);
-    endfunction
+    // signals from tx_to_link agent
+    logic clk_p_lane;
+    logic clk_n_lane;
+    logic track_lane;
+    logic valid_lane;
+    logic [15:0] data_lanes;
+
+    // Readiness flags for cross coverage across two separate monitors
+    bit m_ltsm_seen;
+    bit m_tx_link_seen;
 
     covergroup ltsm_cvg;
 
@@ -51,6 +54,7 @@ class tx_coverage_collector extends uvm_component;
         cp_transitions: coverpoint state_encodings {
             bins eye_tx_transition = (ENC_TX_EYE_LFSR_CLEAR=>ENC_TX_EYE_PAT_GEN);
             bins eye_rx_transition = (ENC_RX_EYE_LFSR_CLEAR=>ENC_RX_EYE_PAT_GEN);
+            bins first_states_trans = (ENC_RESET=> ENC_SBINIT=> ENC_MBINIT_PARAM=> ENC_MBINIT_CAL);
             // ---MBINIT.REPAIRCLK (TX-PATH04)
             bins mbinit_repairclk_to_pattern_trans     = (ENC_MBINIT_REPAIRCLK => ENC_MBINIT_REPAIRCLK_PAT_GEN);
             // ---MBINIT.REPAIRVAL (TX-PATH07)
@@ -102,6 +106,25 @@ class tx_coverage_collector extends uvm_component;
             bins phyretrain_to_txselfcal_trans = (ENC_PHYRETRAIN => ENC_MBTRAIN_TXSELFCAL);
             bins phyretrain_to_speedidle_trans = (ENC_PHYRETRAIN => ENC_MBTRAIN_SPEEDIDLE);
             bins phyretrain_to_repair_trans    = (ENC_PHYRETRAIN => ENC_MBTRAIN_REPAIR);
+
+            // Any state to TRAINERROR
+            bins to_trainerror = (
+                ENC_SBINIT, ENC_MBINIT_PARAM, ENC_MBINIT_CAL,
+                ENC_MBINIT_REPAIRCLK, ENC_MBINIT_REPAIRCLK_PAT_GEN,
+                ENC_MBINIT_REPAIRVAL, ENC_MBINIT_REPAIRVAL_PAT_GEN,
+                ENC_MBINIT_REVERSAL, ENC_MBINIT_REVERSAL_PER_LANE, ENC_MBINIT_REVERSAL_APPLY,
+                ENC_MBINIT_REPAIRMB, ENC_MBINIT_REPAIRMB_APPLY_DEGRADE,
+                ENC_MBTRAIN_VALVREF, ENC_MBTRAIN_DATAVREF,
+                ENC_MBTRAIN_DTC1, ENC_MBTRAIN_RXCLKCAL,
+                ENC_MBTRAIN_VALTRAINVREF, ENC_MBTRAIN_RXDESKEW, ENC_MBTRAIN_DTC2,
+                ENC_MBTRAIN_LINKSPEED, ENC_MBTRAIN_REPAIR, ENC_MBTRAIN_REPAIR_APPLY_DEGRADE,
+                ENC_MBTRAIN_SPEEDIDLE, ENC_MBTRAIN_TXSELFCAL,
+                ENC_PHYRETRAIN,ENC_MBTRAIN_VALTRAINCENTER, ENC_MBTRAIN_DATATRAINVREF,
+                ENC_LINKINIT, ENC_ACTIVE, ENC_L1,
+                ENC_TX_EYE_LFSR_CLEAR, ENC_TX_EYE_PAT_GEN,
+                ENC_RX_EYE_LFSR_CLEAR, ENC_RX_EYE_PAT_GEN
+                => ENC_TRAINERROR
+            );
         }
 
         // Lane Map, Halfrate & Completion Flag
@@ -184,15 +207,145 @@ class tx_coverage_collector extends uvm_component;
             bins repair_maps = binsof(cp_transitions.phyretrain_to_repair_trans) && binsof(cp_map_e.other);
             ignore_bins non_repair_exit = !binsof(cp_transitions.phyretrain_to_repair_trans);
         }
+    endgroup
+
+    covergroup tx_lanes_cvg;
+        cp_lane_state: coverpoint state_encodings {
+            bins held_low_states[] = { ENC_MBTRAIN_SPEEDIDLE , ENC_MBTRAIN_REPAIR , ENC_LINKINIT , ENC_PHYRETRAIN};
+            bins tri_states[] = { ENC_RESET, ENC_SBINIT, ENC_MBINIT_PARAM , ENC_MBINIT_CAL , ENC_MBTRAIN_TXSELFCAL , ENC_L1 , ENC_TRAINERROR};
+            bins others[]  = default;
+            }
+
+        cp_clkp_lane: coverpoint clk_p_lane {
+            bins low      = {1'b0};
+            bins tri_state = {1'bz};
+            bins other     = default;
+        }
+        cp_clkn_lane: coverpoint clk_n_lane {
+            bins low      = {1'b0};
+            bins tri_state = {1'bz};
+            bins other     = default;
+        }
+        cp_track_lane: coverpoint track_lane {
+            bins low      = {1'b0};
+            bins tri_state = {1'bz};
+            bins other     = default;
+        }
+        cp_valid_lane: coverpoint valid_lane {
+            bins low      = {1'b0};
+            bins tri_state = {1'bz};
+            bins other     = default;
+        }
+        cp_data_lanes: coverpoint data_lanes {
+            bins low      = {16'b0};
+            bins tri_state = {16'bz};
+            bins other     = default;
+        }
+
+        cp_lane_zz: cross cp_lane_state , cp_clkp_lane , cp_clkn_lane , cp_track_lane , cp_valid_lane , cp_data_lanes
+        iff (m_ltsm_seen && m_tx_link_seen){
+            bins all_zz             = binsof (cp_lane_state.tri_states) && binsof (cp_clkp_lane.tri_state) && binsof (cp_clkn_lane.tri_state)&& binsof (cp_track_lane.tri_state) && binsof (cp_valid_lane.tri_state) && binsof (cp_data_lanes.tri_state);
+            ignore_bins not_zz       = !binsof(cp_lane_state.tri_states);
+            illegal_bins invalid_set = binsof(cp_lane_state.tri_states) && !(binsof (cp_clkp_lane.tri_state) && binsof (cp_clkn_lane.tri_state)&& binsof (cp_track_lane.tri_state) && binsof (cp_valid_lane.tri_state) && binsof (cp_data_lanes.tri_state));
+        }
+
+        cp_lane_low: cross cp_lane_state , cp_clkp_lane , cp_clkn_lane , cp_track_lane , cp_valid_lane , cp_data_lanes 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins all_low            = binsof (cp_lane_state.held_low_states) && binsof (cp_clkp_lane.low) && binsof (cp_clkn_lane.low)&& binsof (cp_track_lane.low) && binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low);
+            ignore_bins not_low      = !binsof(cp_lane_state.held_low_states);
+            illegal_bins invalid_set = binsof (cp_lane_state.held_low_states) && !(binsof (cp_clkp_lane.low) && binsof (cp_clkn_lane.low)&& binsof (cp_track_lane.low) && binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low));
+        }
+
+        cp_mbinit_repairclk: cross cp_lane_state , cp_valid_lane , cp_data_lanes 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins tri_state_data_valid =  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRCLK} && binsof (cp_valid_lane.tri_state) && binsof (cp_data_lanes.tri_state);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRCLK};
+            illegal_bins invalid_set   =  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRCLK} && !(binsof (cp_valid_lane.tri_state) && binsof (cp_data_lanes.tri_state));
+        }
+        cp_mbinit_repairval: cross cp_lane_state , cp_data_lanes 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins low_state_data       =  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRVAL} && binsof (cp_data_lanes.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRVAL};
+            illegal_bins invalid_set   =  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRVAL} && !binsof (cp_data_lanes.low);
+        }
+
+        cp_mbinit_reversal_repairmb: cross cp_lane_state , cp_track_lane 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins low_state_data       =  (binsof (cp_lane_state.others) intersect {ENC_MBINIT_REVERSAL} ||  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRMB})&& binsof (cp_track_lane.low);
+            ignore_bins not_repairclk  =  !(binsof (cp_lane_state.others) intersect {ENC_MBINIT_REVERSAL} ||  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRMB});
+            illegal_bins invalid_set   = (binsof (cp_lane_state.others) intersect {ENC_MBINIT_REVERSAL} ||  binsof (cp_lane_state.others) intersect {ENC_MBINIT_REPAIRMB}) && !binsof (cp_track_lane.low);
+        }
+        cp_mbtrain_valvref: cross cp_lane_state , cp_valid_lane , cp_data_lanes 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins tri_state_data_valid =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_VALVREF} && binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_VALVREF};
+            illegal_bins invalid_set   =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_VALVREF} && !(binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low));
+        }
+        cp_mbtrain_datavref: cross cp_lane_state , cp_track_lane 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins low_state_data       =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_DATAVREF} && binsof (cp_track_lane.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_DATAVREF};
+            illegal_bins invalid_set   = binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_DATAVREF} && !binsof (cp_track_lane.low);
+        }
+        cp_mbtrain_rxcal: cross cp_lane_state , cp_valid_lane , cp_data_lanes 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins tri_state_data_valid =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_RXCLKCAL} && binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_RXCLKCAL};
+            illegal_bins invalid_set   =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_RXCLKCAL} && !(binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low));
+        }
+        cp_mbtrain_valtraincenter: cross cp_lane_state , cp_track_lane , cp_data_lanes 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins tri_state_data_valid =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_VALTRAINCENTER} && binsof (cp_track_lane.low) && binsof (cp_data_lanes.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_VALTRAINCENTER};
+            illegal_bins invalid_set   =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_VALTRAINCENTER} && !(binsof (cp_track_lane.low) && binsof (cp_data_lanes.low));
+        }
+        cp_mbtrain_datatrain: cross cp_lane_state , cp_track_lane 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins low_state_data       =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_DTC1 ,ENC_MBTRAIN_DATATRAINVREF,ENC_MBTRAIN_DTC2} && binsof (cp_track_lane.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_DTC1 ,ENC_MBTRAIN_DATATRAINVREF , ENC_MBTRAIN_DTC2};
+            illegal_bins invalid_set   = binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_DTC1, ENC_MBTRAIN_DATATRAINVREF, ENC_MBTRAIN_DTC2} && !binsof (cp_track_lane.low);
+        }
+        cp_mbtrain_linkspeed: cross cp_lane_state , cp_track_lane 
+        iff (m_ltsm_seen && m_tx_link_seen) {
+            bins low_state_data       =  binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_LINKSPEED} && binsof (cp_track_lane.low);
+            ignore_bins not_repairclk  =  !binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_LINKSPEED};
+            illegal_bins invalid_set   = binsof (cp_lane_state.others) intersect {ENC_MBTRAIN_LINKSPEED} && !binsof (cp_track_lane.low);
+        }
 
     endgroup
 
+    function new(string name, uvm_component parent);
+        super.new(name, parent);
+        ltsm_cvg = new();
+        tx_lanes_cvg= new();
+    endfunction
+    function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+        imp_ltsm = new("imp_ltsm", this);
+        imp_tx_link = new ("imp_tx_link", this);
+    endfunction
     virtual function void write_ltsm(ltsm_seq_item t);
         state_encodings = t.i_tx_encoding;
         map_encodings   = t.i_lane_map_code;
         half_rate_e     = t.i_halfrate;
         m_tx_done       = t.o_tx_done;
         ltsm_cvg.sample();
+        sample_cross_lanes();
+    endfunction
+
+    virtual function void write_tx_link(tx_link_seq_item t);
+        // clk_p_lane = t.clk_p_lane;
+        // clk_n_lane = t.clk_n_lane;
+        // track_lane = t.track_lane;
+        // valid_lane = t.valid_lane;
+        // data_lanes = t.data_lanes;
+        sample_cross_lanes();
+    endfunction
+
+    local function void sample_cross_lanes();
+        if (m_ltsm_seen && m_tx_link_seen) begin
+            tx_lanes_cvg.sample();
+        end
     endfunction
     
 endclass

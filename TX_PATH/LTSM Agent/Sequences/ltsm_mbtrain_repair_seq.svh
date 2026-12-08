@@ -1,7 +1,7 @@
 class ltsm_mbtrain_repair_seq extends uvm_sequence #(ltsm_seq_item);
   `uvm_object_utils(ltsm_mbtrain_repair_seq)
    
-   rand ltsm_lane_map_encodings_e map_code;
+   rand ltsm_map_encodings_e map_code;
    rand bit                  exit_to_txselfcal;
     constraint default_cfg_c {
         map_code inside {DEGRADE_TO_0_7_LANES  ,

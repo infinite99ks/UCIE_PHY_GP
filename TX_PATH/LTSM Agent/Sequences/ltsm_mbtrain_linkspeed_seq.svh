@@ -36,6 +36,7 @@ class ltsm_mbtrain_linkspeed_seq extends uvm_sequence #(ltsm_seq_item);
   endtask
   
   task do_item();
+    ltsm_encodings_e next_enc;
     //Enter MBTRAIN.LINKSPEED (0x0B8)
       send_enc(ENC_MBTRAIN_LINKSPEED);
     // 4K UI LFSR point test 
@@ -54,7 +55,7 @@ class ltsm_mbtrain_linkspeed_seq extends uvm_sequence #(ltsm_seq_item);
   endtask
 
   task body();
-    ltsm_encodings_e next_enc;
+    //ltsm_encodings_e next_enc;
 
     `uvm_info(get_type_name(),
       $sformatf("Starting MBTRAIN.LINKSPEED: exit_sel=%0s map_code=%0s", exit_sel.name(), map_code.name()), UVM_MEDIUM)

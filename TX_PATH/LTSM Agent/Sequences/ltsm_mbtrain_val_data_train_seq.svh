@@ -46,8 +46,8 @@ class ltsm_mbtrain_val_data_train_seq extends uvm_sequence #(ltsm_seq_item);
   endtask
 
   task body();
-    `uvm_info(get_type_name(), $sformatf("Running MBTRAIN Sub-states MBTRAIN.VALTRAINCENTER , MBTRAIN.VALTRAINVREF ,MBTRAIN.DATATRAINCENTER1, 
-                                                                     MBTRAIN.DATATRAINVREF, MBTRAIN.RXDESKEW , MBTRAIN.DATATRAINCENTER2 with number_of_sweeps=%0d", num_sweeps), UVM_MEDIUM)
+    `uvm_info(get_type_name(), $sformatf("Running MBTRAIN Sub-states MBTRAIN.VALTRAINCENTER , MBTRAIN.VALTRAINVREF ,MBTRAIN.DATATRAINCENTER1, \
+                                                                    MBTRAIN.DATATRAINVREF, MBTRAIN.RXDESKEW , MBTRAIN.DATATRAINCENTER2 with number_of_sweeps=%0d", num_sweeps), UVM_MEDIUM)
     do_item();
     
   endtask

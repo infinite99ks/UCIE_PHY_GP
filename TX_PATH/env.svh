@@ -26,10 +26,12 @@ class env extends uvm_env;
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
         //add the agents to the factory here
-        agnt_ltsm =     tb_agent::type_id::create("agnt", this);
+        agnt_ltsm =     ltsm_agent::type_id::create("agnt_ltsm", this);
+        agnt_rdi  =     rdi_agent::type_id::create("agnt_rdi", this);
+        agnt_link =     link_agent::type_id::create("agnt_link", this);
         sbd       =     tb_scoreboard::type_id::create("sbd",  this);
         cov       =     tb_cover::type_id::create("cov",  this);
-        // agnt_mon.is_active = UVM_PASSIVE;
+        agnt_link.is_active = UVM_PASSIVE;
     endfunction
 
     function void connect_phase(uvm_phase phase);

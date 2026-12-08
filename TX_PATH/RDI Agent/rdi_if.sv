@@ -2,7 +2,7 @@
 // Drive the stimulus 20% of the CYCLE time after posedge clk
 //----------------------------------------------------------------------
 `include "CYCLE.sv"
-`define Tdrive #(0.2*`CYCLE)
+`define Tdrive_rdi #(0.2*(`CYCLE_16G / 64))
 
 interface rdi_if #(
   parameter int pRDI_IN_WIDTH = 2048
@@ -29,7 +29,7 @@ interface rdi_if #(
   // logic                     o_valid;
 
   clocking drv_cb @(posedge i_clk_l);
-    default input #1step output `Tdrive;
+    default input #1step output `Tdrive_rdi;
     output i_lp_irdy,i_lp_valid,i_lp_data,i_lane_map_code;
     input o_pl_trdy;
   endclocking

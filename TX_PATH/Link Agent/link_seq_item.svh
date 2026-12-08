@@ -8,7 +8,7 @@
 
 class link_seq_item extends uvm_sequence_item; 
 	`uvm_object_utils(link_seq_item)
-	
+	localparam int pNUM_LANES = 16;
 	logic [pNUM_LANES-1:0]     o_data_out;
 	logic                      o_clk_p;
 	logic                      o_clk_n;

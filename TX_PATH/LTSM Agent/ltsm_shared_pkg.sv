@@ -53,11 +53,4 @@ package ltsm_shared_pkg;
         QUADRATURE_CLOCK   = 1'b0
     } half_rate_enable_e;
 
-
-    `include "ltsm_seq_item.svh"
-    `include "ltsm_sequence.svh"
-    `include "ltsm_driver.svh"
-    `include "ltsm_monitor.svh"
-    `include "ltsm_sequencer.svh"
-    `include "ltsm_agent.svh"
 endpackage 

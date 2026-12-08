@@ -36,7 +36,7 @@ class ltsm_mbtrain_val_data_vref_seq extends uvm_sequence #(ltsm_seq_item);
         send_enc(ENC_RX_EYE_PAT_GEN);
       end
 
-      send_enc(ENC_SPEEDIDLE);
+      send_enc(ENC_MBTRAIN_SPEEDIDLE);
       
     end
     

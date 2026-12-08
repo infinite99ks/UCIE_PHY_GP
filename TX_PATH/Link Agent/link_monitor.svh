@@ -1,11 +1,11 @@
 //----------------------------------------------------------------------
-// This File: tb_monitor.svh
+// This File: link_monitor.svh
 // Author:    cliff.cummings@paradigm-works.com
 // SPDX-License-Identifier: MIT
 //----------------------------------------------------------------------
 
-class tb_monitor extends uvm_monitor;
-	`uvm_component_utils(tb_monitor)
+class link_monitor extends uvm_monitor;
+	`uvm_component_utils(link_monitor)
 
 	virtual link_if vif;
 

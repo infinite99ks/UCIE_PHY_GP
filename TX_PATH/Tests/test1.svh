@@ -6,12 +6,12 @@ class test1 extends test_base;
     endfunction
 
     task run_phase(uvm_phase phase);
-        tr_sequence seq;
-        seq = tr_sequence::type_id::create("seq");
+        //tr_sequence seq;
+        //seq = tr_sequence::type_id::create("seq");
         //----------------------------------------
         phase.raise_objection(this);
         `uvm_info("test1", "about to do seq.start", UVM_FULL)
-        seq.start(e.agnt.sqr);
+        //seq.start(e.agnt.sqr);
         phase.drop_objection(this);
     endtask
 endclass

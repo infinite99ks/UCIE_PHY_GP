@@ -12,12 +12,11 @@ class link_agent extends uvm_agent;
 
 	virtual link_if vif;
 
-	uvm_analysis_port #(trans1) ap;
+	uvm_analysis_port #(link_seq_item) ap;
 	link_monitor    mon;
 
 	function new (string name, uvm_component parent);
 		super.new(name, parent);
-		is_active = UVM_PASSIVE;
 	endfunction
 
 	virtual function void build_phase(uvm_phase phase);

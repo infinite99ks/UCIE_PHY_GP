@@ -1,7 +1,7 @@
-interface ltsm_if;
-    `include "CYCLE.sv"
+`include "CYCLE.sv"
+`define Tdrive_ltsm #(0.2*(`CYCLE_16G / 64))
+interface ltsm_if(input logic i_clk_l);
     
-    input i_clk_l;
     logic reset;
     logic [8:0] i_tx_encoding;
     logic [2:0] i_lane_map_code;
@@ -9,7 +9,7 @@ interface ltsm_if;
     logic o_tx_done;
 
     clocking driver_cb @(posedge i_clk_l);
-        default output #(0.2*(CYCLE)); 
+        default output `Tdrive_ltsm; 
         output reset, i_tx_encoding, i_lane_map_code, i_halfrate;
     endclocking
 

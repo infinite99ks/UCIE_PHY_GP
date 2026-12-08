@@ -40,7 +40,7 @@ module top;
     .o_track(link_if.o_track),
     .o_valid(link_if.o_valid),
 
-    //generated output clocks
+    //generated tb driven clocks
     .o_dclk(dclk),
     .o_clk_l(clk_l)
 );

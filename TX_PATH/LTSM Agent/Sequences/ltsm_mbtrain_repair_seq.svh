@@ -17,6 +17,7 @@ class ltsm_mbtrain_repair_seq extends uvm_sequence #(ltsm_seq_item);
 
   task send_enc(ltsm_encodings_e enc);
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
+    ltsm_seq_item rsp;
     `uvm_info(get_type_name(),$sformatf("Starting %s seq: ",enc.name()), UVM_MEDIUM)
     start_item(tr);
     if (!(tr.randomize() with {tr.i_tx_encoding   == enc; tr.i_lane_map_code == map_code;})) begin
@@ -25,6 +26,7 @@ class ltsm_mbtrain_repair_seq extends uvm_sequence #(ltsm_seq_item);
      end
      `uvm_info(get_type_name(), tr.input2string(), UVM_HIGH)
     finish_item(tr);
+    get_response(rsp);
    endtask
  
  task do_item();

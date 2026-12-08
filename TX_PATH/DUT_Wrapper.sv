@@ -47,7 +47,7 @@ module DUT_Wrapper #(
     //simplified_pll #(.FACTOR(64)) my_pll (.i_ref_clk(clk_ref), .out_clk(clk_l));
     // clk_div my_clk_div (.clk_ref(clk_ref), .clk_d(clk_d), .clk_l(clk_l));
 
-    logic use_ref_clk;
+    logic use_ref_clk = 1'b0;
     always_latch begin
         if (!i_reset || i_tx_encoding == ENC_RESET)
             use_ref_clk = 1'b0; // stay on 2 GHz

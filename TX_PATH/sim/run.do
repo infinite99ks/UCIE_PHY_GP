@@ -6,10 +6,10 @@ if {[file exists work]} {
 vlib work
 
 # Compile all files using run.f
-vlog -sv -mfcu -f run.f
+vlog -cover sbceft -sv -mfcu -f run.f
 
 # Launch simulation (change +UVM_TESTNAME or +UVM_VERBOSITY as needed)
-vsim -voptargs=+acc work.top +UVM_TESTNAME=test1 +UVM_VERBOSITY=UVM_MEDIUM
+vsim -coverage -voptargs=+acc work.top +UVM_TESTNAME=test1 +UVM_VERBOSITY=UVM_MEDIUM
 
 # Add top-level and interface waveforms
 add wave /top/*

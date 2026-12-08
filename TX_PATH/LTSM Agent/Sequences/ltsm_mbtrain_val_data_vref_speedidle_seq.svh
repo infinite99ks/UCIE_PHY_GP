@@ -12,6 +12,7 @@ class ltsm_mbtrain_val_data_vref_seq extends uvm_sequence #(ltsm_seq_item);
 
   task send_enc(ltsm_encodings_e enc);
     ltsm_seq_item tr;
+    ltsm_seq_item rsp;
     tr = ltsm_seq_item::type_id::create("tr");
     `uvm_info(get_type_name(),$sformatf("Starting %s seq: ",enc.name()), UVM_MEDIUM)
     start_item(tr);
@@ -24,6 +25,7 @@ class ltsm_mbtrain_val_data_vref_seq extends uvm_sequence #(ltsm_seq_item);
     end
     `uvm_info(get_type_name(), tr.input2string(), UVM_HIGH)
     finish_item(tr);
+    get_response(rsp);
   endtask
 
   task body();
@@ -35,10 +37,8 @@ class ltsm_mbtrain_val_data_vref_seq extends uvm_sequence #(ltsm_seq_item);
         send_enc(ENC_RX_EYE_LFSR_CLEAR);
         send_enc(ENC_RX_EYE_PAT_GEN);
       end
-
-      send_enc(ENC_MBTRAIN_SPEEDIDLE);
-      
     end
-    
+
+    send_enc(ENC_MBTRAIN_SPEEDIDLE);
   endtask
 endclass

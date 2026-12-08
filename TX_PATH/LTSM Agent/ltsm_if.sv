@@ -9,8 +9,9 @@ interface ltsm_if(input logic i_clk_l);
     logic o_tx_done;
 
     clocking driver_cb @(posedge i_clk_l);
-        default output `Tdrive_ltsm; 
+        default input #1step output `Tdrive_ltsm; 
         output reset, i_tx_encoding, i_lane_map_code, i_halfrate;
+        input o_tx_done;
     endclocking
 
     clocking monitor_cb @(posedge i_clk_l);

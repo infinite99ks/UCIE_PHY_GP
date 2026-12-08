@@ -7,8 +7,13 @@ class ltsm_reset_seq extends uvm_sequence #(ltsm_seq_item);
 
   task body;
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
+    ltsm_seq_item rsp;
     `uvm_info(get_type_name(), "Starting RESET state", UVM_MEDIUM)
     do_item(tr);
+    get_response(rsp);
+    `uvm_info(get_type_name(),
+              $sformatf("RESET complete: o_tx_done=%0b", rsp.o_tx_done),
+              UVM_MEDIUM)
   endtask
 
   task do_item (ltsm_seq_item tr);

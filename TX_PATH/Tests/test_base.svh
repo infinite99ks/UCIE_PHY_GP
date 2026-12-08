@@ -4,6 +4,9 @@ class test_base extends uvm_test;
     uvm_factory factory=uvm_factory::get();
     env e;
 
+    typedef sqr_pool #(uvm_sequencer_base) sqr_pool_type;
+    sqr_pool_type sqrs = sqr_pool_type::get_global_pool();
+
     function new (string name, uvm_component parent);
         super.new(name, parent);
     endfunction
@@ -23,7 +26,12 @@ class test_base extends uvm_test;
         if (uvm_report_enabled(UVM_HIGH)) begin
         this.print();
         factory.print();
+        sqrs.dump();
         end
         `uvm_info("TB", "test_base: start_of_simulation", UVM_FULL)
     endfunction
+
+    function void final_phase(uvm_phase phase); 
+        if (uvm_report_enabled(UVM_HIGH)) sqrs.dump(); 
+    endfunction 
 endclass

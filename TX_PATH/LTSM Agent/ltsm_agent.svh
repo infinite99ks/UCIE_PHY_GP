@@ -42,4 +42,12 @@ class ltsm_agent extends uvm_agent;
         `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".vif"})
   endfunction
 
+   //------------------------------------------------------------------------- 
+   // The environment will call this agnt.get_sequencer() method to retrieve 
+   //     the sequncer handle from this agent. 
+   //------------------------------------------------------------------------- 
+  
+  function uvm_sequencer_base get_sequencer(); 
+    return sqr; 
+  endfunction 
 endclass

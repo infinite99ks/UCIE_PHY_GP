@@ -3,11 +3,22 @@ class env extends uvm_env;
 
     //add handles for the 3 agents
     ltsm_agent agnt_ltsm;
-    
+    link_agent agnt_link;
+    rdi_agent  agnt_rdi;
+
     tb_scoreboard sbd;
     // Functional coverage on the dut-output agent
     tb_cover      cov;
 
+    //Sequencer Pool
+    typedef sqr_pool #(uvm_sequencer_base) sqr_pool_type;
+    sqr_pool_type sqrs = sqr_pool_type::get_global_pool();
+
+    function void get_sequencers(); 
+        sqrs.add("ltsm_sqr", agnt_ltsm.get_sequencer()); 
+        sqrs.add( "rdi_sqr", agnt_rdi.get_sequencer()); 
+    endfunction 
+    
     function new (string name, uvm_component parent);
         super.new(name, parent);
     endfunction

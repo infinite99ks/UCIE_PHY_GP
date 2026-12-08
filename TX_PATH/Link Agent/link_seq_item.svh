@@ -14,7 +14,7 @@ class link_seq_item extends uvm_sequence_item;
 	logic                      o_clk_n;
 	logic                      o_track;
 	logic                      o_valid;
-
+	//logic o_tx_done; //should i add this ?
 	function new (string name="link_seq_item");
 		super.new(name);
 	endfunction

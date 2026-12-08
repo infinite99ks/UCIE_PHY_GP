@@ -5,10 +5,10 @@
 module clk_div(
     input logic clk_ref,
     output logic clk_l,
-    output logic clk_d,
+    output logic clk_d
 );
     
-    logic div_cnt[5:0] = 6'd0;
+    logic [5:0] div_cnt = 6'd0;
 
     always @(clk_ref) begin
     clk_d <= clk_ref; // div-by-1 re-derived base clock

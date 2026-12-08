@@ -23,13 +23,18 @@ module DUT_Wrapper #(
     output logic                      o_clk_p,
     output logic                      o_clk_n,
     output logic                      o_track,
-    output logic                      o_valid
-);
+    output logic                      o_valid,
     
+    //generated tb driven clocks
+    output logic o_dclk,
+    output logic o_clk_l
+);
+    import ltsm_shared_pkg::*;
     bit clk_l;
     bit clk_d;
-    logic clk_ref;
-
+    
+    assign o_dclk = clk_d;
+    assign o_clk_l = clk_l;
     // always_latch begin 
     //     if(!i_reset || i_tx_encoding == ENC_RESET)
     //         clk_ref = i_clk_2G;

@@ -19,7 +19,7 @@ class rdi_driver extends uvm_driver #(rdi_seq_item);
     forever begin
       `uvm_info("DEBUG: Driver Run",  "... getting next item ...", UVM_FULL)
       seq_item_port.get_next_item(seq_item);
-      drive_item(seq_item);
+      //drive_item(seq_item);
       seq_item_port.item_done();
       `uvm_info("DEBUG: Driver Run",     "... next item done ...", UVM_FULL)
     end

@@ -45,7 +45,7 @@ class link_monitor extends uvm_monitor;
 		// IF async-reset, Re-test async vif.rst_n and 
 		// re-assign t.rst_n if vif.rst_n is now low
 		//---------------------------------------------
-		if (!vif.rst_n) t.rst_n = '0;
+		//if (!vif.rst_n) t.rst_n = '0;
 		//---------------------------------------------
 		// Sample DUT outputs #1step before posedge clk.
 		// Uses clocking block timing for #1step

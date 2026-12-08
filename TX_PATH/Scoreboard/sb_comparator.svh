@@ -1,13 +1,13 @@
 class sb_comparator extends uvm_component; 
     `uvm_component_utils(sb_comparator) 
     
-    trans1 exp_tr, out_tr;
+    link_seq_item exp_tr, out_tr;
     static int VECT_CNT, PASS_CNT, ERROR_CNT;
 
-    uvm_analysis_export   #(trans1) exp_ap;
-    uvm_analysis_export   #(trans1) out_ap;
-    uvm_tlm_analysis_fifo #(trans1) expfifo;
-    uvm_tlm_analysis_fifo #(trans1) outfifo;
+    uvm_analysis_export   #(link_seq_item) exp_ap;
+    uvm_analysis_export   #(link_seq_item) out_ap;
+    uvm_tlm_analysis_fifo #(link_seq_item) expfifo;
+    uvm_tlm_analysis_fifo #(link_seq_item) outfifo;
     
     function new (string name, uvm_component parent);
         super.new(name, parent);

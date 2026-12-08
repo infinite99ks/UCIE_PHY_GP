@@ -21,7 +21,8 @@ class rdi_sequence extends uvm_sequence #(rdi_seq_item);
   task do_item (rdi_seq_item tr);
     `uvm_info("do_item", "executing", UVM_FULL)
     start_item(tr);
-    if (!(tr.randomize() with {tr.rst_n=='1;}))
+    //if (!(tr.randomize() with {tr.rst_n=='1;}))
+    if (!(tr.randomize()))
         `uvm_fatal("rdi_S", "rdi_sequence randomization failed")
     `uvm_info("do_item", tr.input2string(), UVM_FULL)
     finish_item(tr);

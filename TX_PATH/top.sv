@@ -14,9 +14,9 @@ module top;
     
     // Instantiate DUT
     DUT_Wrapper #(
-    parameter int pDATA_WIDTH   = 64,
-    parameter int pNUM_LANES    = 16,
-    parameter int pRDI_IN_WIDTH = 2048
+    .pDATA_WIDTH   (64),
+    .pNUM_LANES    (16),
+    .pRDI_IN_WIDTH (2048)
     ) Tx_Wrapper  
     (
     // Clock and reset

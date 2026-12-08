@@ -38,8 +38,8 @@ class ltsm_agent extends uvm_agent;
 
   function void get_vif();
     string passwd = get_full_name();
-    if(!uvm_resource_db#(virtual ltsm_if)::read_by_name(passwd, "vif", vif, this))
-        `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".vif"})
+    if(!uvm_resource_db#(virtual ltsm_if)::read_by_name(passwd, "ltsm_vif", vif, this))
+        `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".ltsm_vif"})
   endfunction
 
    //------------------------------------------------------------------------- 

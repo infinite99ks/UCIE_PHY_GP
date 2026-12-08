@@ -1,4 +1,4 @@
-/----------------------------------------------------------------------
+//----------------------------------------------------------------------
 // This scoreboard architecture just connects sub-components. 
 // Since the scoreboard only declares analysis_exports and not 
 //   analysis_imp ports, no write methods are required, just 
@@ -8,7 +8,11 @@
 class tb_scoreboard extends uvm_scoreboard;
     `uvm_component_utils(tb_scoreboard)
 
-    uvm_analysis_export #(trans1) axp;
+    //3 exports (2 input transactions rdi and ltsm, 1 output transaction link)
+    uvm_analysis_export #(ltsm_seq_item) ltsm_axp;
+    uvm_analysis_export #(rdi_seq_item)  rdi_axp;
+    uvm_analysis_export #(link_seq_item) link_axp;
+
     sb_predictor                  prd;
     sb_comparator                 cmp;
 
@@ -18,15 +22,20 @@ class tb_scoreboard extends uvm_scoreboard;
 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-        axp = new("axp", this); 
-        prd =  sb_predictor::type_id::create("prd", this);
-        cmp = sb_comparator::type_id::create("cmp", this);
+        ltsm_axp  = new("ltsm_axp", this);
+        rdi_axp   = new("rdi_axp", this);
+        link_axp  = new("link_axp",this); 
+
+        prd       =  sb_predictor::type_id::create("prd", this);
+        cmp       = sb_comparator::type_id::create("cmp", this);
     endfunction
 
     function void connect_phase( uvm_phase phase ); 
-        // Connect predictor & comparator to respective analysis exports
-        axp.connect           (prd.analysis_export); 
-        axp.connect           (cmp.out_ap); 
+        // Connect predictor respective analysis exports
+        ltsm_axp.connect(prd.imp_ltsm); 
+        rdi_axp.connect(prd.imp_rdi);
+        //connect link to comparator
+        link_axp.connect(cmp.out_ap); 
         // Connect predictor to comparator
         prd.results_ap.connect(cmp.exp_ap); 
     endfunction 

@@ -10,6 +10,6 @@ module clkgen (
 
   initial begin
     clk_ref <= '0;
-    forever #(`CYCLE_REF/2) clk_ref = ~clk_ref;
+    forever #(`CYCLE_16G/2) clk_ref = ~clk_ref;
   end
 endmodule 

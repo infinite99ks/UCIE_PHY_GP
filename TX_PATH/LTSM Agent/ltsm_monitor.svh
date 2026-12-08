@@ -26,9 +26,9 @@ class ltsm_monitor extends uvm_monitor;
     ltsm_seq_item t;
     t = ltsm_seq_item::type_id::create("t");
 
-    t.i_tx_encoding   = vif.monitor_cb.i_tx_encoding;
-    t.i_lane_map_code = vif.monitor_cb.i_lane_map_code;
-    t.i_halfrate      = vif.monitor_cb.i_halfrate;
+    t.i_tx_encoding   = ltsm_encodings_e'(vif.monitor_cb.i_tx_encoding);
+    t.i_lane_map_code = ltsm_map_encodings_e'(vif.monitor_cb.i_lane_map_code);
+    t.i_halfrate      = half_rate_enable_e'(vif.monitor_cb.i_halfrate);
     t.reset           = vif.monitor_cb.reset;
     @vif.monitor_cb;          
     // if (!vif.monitor_cb.rst_n) t.rst_n = '0;

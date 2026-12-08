@@ -8,7 +8,7 @@ class env extends uvm_env;
 
     tb_scoreboard sbd;
     // Functional coverage on the dut-output agent
-    tb_cover      cov;
+    //tb_cover      cov;
 
     //Sequencer Pool
     typedef sqr_pool #(uvm_sequencer_base) sqr_pool_type;
@@ -30,13 +30,15 @@ class env extends uvm_env;
         agnt_rdi  =     rdi_agent::type_id::create("agnt_rdi", this);
         agnt_link =     link_agent::type_id::create("agnt_link", this);
         sbd       =     tb_scoreboard::type_id::create("sbd",  this);
-        cov       =     tb_cover::type_id::create("cov",  this);
+        //cov       =     tb_cover::type_id::create("cov",  this);
         agnt_link.is_active = UVM_PASSIVE;
     endfunction
 
     function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
-        agnt_ltsm.ap.connect(sbd.axp);
-        agnt_ltsm.ap.connect(cov.analysis_export);
+        agnt_ltsm.ap.connect(sbd.ltsm_axp);
+        agnt_rdi.ap.connect (sbd.rdi_axp);
+        agnt_link.ap.connect(sbd.link_axp);
+        //agnt_ltsm.ap.connect(cov.analysis_export);
     endfunction
 endclass

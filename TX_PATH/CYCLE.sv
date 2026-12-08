@@ -4,9 +4,9 @@
 // SPDX-License-Identifier: MIT
 //----------------------------------------------------------------------
 
-`ifndef CYCLE
-  `define CYCLE 10
+`ifndef CYCLE_2G
+  `define CYCLE_2G 500
+  `define CYCLE_REF 62.5
 `endif
-`timescale 1ns/1ps
+`timescale 1ps/1fs
 
-//ask AI about how to make the cycle macro generic for different clock cycles 

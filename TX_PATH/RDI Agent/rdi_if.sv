@@ -2,7 +2,7 @@
 // Drive the stimulus 20% of the CYCLE time after posedge clk
 //----------------------------------------------------------------------
 `include "CYCLE.sv"
-`define Tdrive_rdi #(0.2*(`CYCLE_16G / 64))
+`define Tdrive_rdi #(0.2*(`CYCLE_16G * 64))
 
 interface rdi_if #(
   parameter int pRDI_IN_WIDTH = 2048

@@ -8,7 +8,7 @@ interface rdi_if #(
   parameter int pRDI_IN_WIDTH = 2048
 )
 (
-  input i_clk_l
+  input i_clk_l,
   input i_reset
 );
   

@@ -48,6 +48,7 @@ module top;
     // instantiate real DUT interface
     ltsm_if         ltsm_if (clk_l);
     rdi_if          rdi_if (clk_l);
+    assign link_if.o_tx_done = ltsm_if.o_tx_done;
     link_if         link_if (dclk);
 
     initial begin

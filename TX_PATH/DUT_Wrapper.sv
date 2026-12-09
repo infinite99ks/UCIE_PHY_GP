@@ -35,17 +35,6 @@ module DUT_Wrapper #(
     
     assign o_dclk = clk_d;
     assign o_clk_l = clk_l;
-    // always_latch begin 
-    //     if(!i_reset || i_tx_encoding == ENC_RESET)
-    //         clk_ref = i_clk_2G;
-
-    //     else if(i_tx_encoding == ENC_MBTRAIN_SPEEDIDLE)
-    //         clk_ref = i_ref_clk;
-    // end
-
-    //assign clk_ref = (i_reset && (i_tx_encoding == ENC_MBTRAIN_SPEEDIDLE))? i_clk_2G : i_dclk;
-    //simplified_pll #(.FACTOR(64)) my_pll (.i_ref_clk(clk_ref), .out_clk(clk_l));
-    // clk_div my_clk_div (.clk_ref(clk_ref), .clk_d(clk_d), .clk_l(clk_l));
 
     logic use_ref_clk = 1'b0;
     always_latch begin

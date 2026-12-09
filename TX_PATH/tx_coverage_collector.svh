@@ -348,6 +348,7 @@ class tx_coverage_collector extends uvm_component;
         super.build_phase(phase);
         imp_ltsm = new("imp_ltsm", this);
         imp_tx_link = new ("imp_tx_link", this);
+        imp_rdi = new("imp_rdi", this);
     endfunction
 
     //==================================================
@@ -379,7 +380,7 @@ class tx_coverage_collector extends uvm_component;
     //==================================================
     // RDI WRITE
     //==================================================
-    virtual function void write_tx_link(link_seq_item t);
+    virtual function void write_rdi(rdi_seq_item t);
         // To be implemented
     endfunction
 

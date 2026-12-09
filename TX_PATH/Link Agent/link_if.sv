@@ -16,6 +16,7 @@ interface link_if #(parameter int pNUM_LANES    = 16) (input i_dclk) ;
 	logic                      o_clk_n;
 	logic                      o_track;
 	logic                      o_valid;
+	logic 					   o_tx_done;
 
 	clocking cb1 @(posedge i_dclk);
 		default input #1step output `Tdrive_link;
@@ -24,5 +25,6 @@ interface link_if #(parameter int pNUM_LANES    = 16) (input i_dclk) ;
 		input  o_clk_n;
 		input  o_track;
 		input  o_valid;
+		input  o_tx_done;
 	endclocking
 endinterface

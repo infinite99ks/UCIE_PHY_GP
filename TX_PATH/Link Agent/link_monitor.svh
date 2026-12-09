@@ -55,6 +55,7 @@ class link_monitor extends uvm_monitor;
 		t.o_clk_p      = vif.cb1.o_clk_p;
 		t.o_track      = vif.cb1.o_track;
 		t.o_valid      = vif.cb1.o_valid;
+		t.o_tx_done    = vif.cb1.o_tx_done;
 		//---------------------------------------------
 		// Copy sampled signals to output tr
 		//---------------------------------------------

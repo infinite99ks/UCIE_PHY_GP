@@ -12,5 +12,5 @@
   `define CYCLE_12G 83.33
   `define CYCLE_16G 62.5
 `endif
-`timescale 1ps/1fs
+`timescale 1ps/10fs
 

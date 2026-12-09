@@ -14,7 +14,8 @@ class link_seq_item extends uvm_sequence_item;
 	logic                      o_clk_n;
 	logic                      o_track;
 	logic                      o_valid;
-	//logic o_tx_done; //should i add this ?
+	logic 					   o_tx_done;
+
 	function new (string name="link_seq_item");
 		super.new(name);
 	endfunction
@@ -28,6 +29,7 @@ class link_seq_item extends uvm_sequence_item;
 		o_clk_p     = tr.o_clk_p;
 		o_track     = tr.o_track;
 		o_valid     = tr.o_valid;
+		o_tx_done   = tr.o_tx_done;
 	endfunction
 
 	function bit do_compare(uvm_object rhs, uvm_comparer comparer);
@@ -39,7 +41,8 @@ class link_seq_item extends uvm_sequence_item;
 			    o_clk_n    === tr.o_clk_n &&
 				o_clk_p    === tr.o_clk_p &&
 				o_track    === tr.o_track &&
-				o_valid    === tr.o_valid );
+				o_valid    === tr.o_valid &&
+				o_tx_done  === tr.o_tx_done);
 		return(eq);
 	endfunction
 

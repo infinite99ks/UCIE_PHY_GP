@@ -46,5 +46,5 @@ class sb_predictor extends uvm_component;
         // and push expected link_seq_item(s) via results_ap.write(exp_tr);
     endfunction
 
-    extern function link_seq_item sb_calc_exp(link_seq_item t); 
+    extern function link_seq_item sb_calc_exp(ltsm_seq_item ltsm_tr); 
 endclass

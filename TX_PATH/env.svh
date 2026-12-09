@@ -35,10 +35,15 @@ class env extends uvm_env;
 
     function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
+
         agnt_ltsm.ap.connect(sbd.ltsm_axp);
-        agnt_rdi.ap.connect (sbd.rdi_axp);
-        agnt_link.ap.connect(sbd.link_axp);
         agnt_ltsm.ap.connect(cov.imp_ltsm);
+
+        agnt_rdi.ap.connect (sbd.rdi_axp);
+        agnt_rdi.ap.connect(cov.imp_rdi);
+
+        agnt_link.ap.connect(sbd.link_axp);
         agnt_link.ap.connect(cov.imp_tx_link);
+        
     endfunction
 endclass

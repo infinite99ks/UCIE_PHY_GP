@@ -4,12 +4,14 @@ import ltsm_shared_pkg::*;
 
 `uvm_analysis_imp_decl(_ltsm)
 `uvm_analysis_imp_decl(_tx_link)
+`uvm_analysis_imp_decl(_rdi)
 
 class tx_coverage_collector extends uvm_component;
     `uvm_component_utils(tx_coverage_collector)
     
     uvm_analysis_imp_ltsm    #(ltsm_seq_item,    tx_coverage_collector) imp_ltsm;
     uvm_analysis_imp_tx_link #(link_seq_item, tx_coverage_collector) imp_tx_link;
+    uvm_analysis_imp_rdi #(rdi_seq_item, tx_coverage_collector) imp_rdi;
 
     ltsm_encodings_e     state_encodings;
     ltsm_map_encodings_e map_encodings;
@@ -341,11 +343,16 @@ class tx_coverage_collector extends uvm_component;
         ltsm_cvg = new();
         tx_lanes_cvg= new();
     endfunction
+
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
         imp_ltsm = new("imp_ltsm", this);
         imp_tx_link = new ("imp_tx_link", this);
     endfunction
+
+    //==================================================
+    // LTSM WRITE
+    //==================================================
     virtual function void write_ltsm(ltsm_seq_item t);
         m_ltsm_seen     = 1'b1;
         state_encodings = t.i_tx_encoding;
@@ -355,7 +362,10 @@ class tx_coverage_collector extends uvm_component;
         ltsm_cvg.sample();
         sample_cross_lanes();
     endfunction
-
+    
+    //==================================================
+    // Link WRITE
+    //==================================================
     virtual function void write_tx_link(link_seq_item t);
         m_tx_link_seen = 1'b1;
         clk_p_lane = t.o_clk_p;
@@ -364,6 +374,13 @@ class tx_coverage_collector extends uvm_component;
         valid_lane = t.o_valid;
         data_lanes = t.o_data_out;
         sample_cross_lanes();
+    endfunction
+
+    //==================================================
+    // RDI WRITE
+    //==================================================
+    virtual function void write_tx_link(link_seq_item t);
+        // To be implemented
     endfunction
 
     local function void sample_cross_lanes();

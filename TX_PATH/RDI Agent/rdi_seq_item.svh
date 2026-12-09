@@ -22,23 +22,23 @@ class rdi_seq_item extends uvm_sequence_item;
   endfunction
 
   function void do_copy(uvm_object rhs);
-    rdi_seq_item seq_item;
-    if(!$cast(seq_item, rhs)) `uvm_fatal("rdi_seq_item", "ILLEGAL do_copy() cast")
+    rdi_seq_item tr;
+    if(!$cast(tr, rhs)) `uvm_fatal("rdi_seq_item", "ILLEGAL do_copy() cast")
     super.do_copy(rhs);
-    i_reset = seq_item.i_reset;
-    i_lp_irdy= seq_item.i_lp_irdy;
-    i_lp_valid= seq_item.i_lp_valid;
-    i_lane_map_code= seq_item.i_lane_map_code;
-    i_lp_data= seq_item.i_lp_data;
-    o_pl_trdy= seq_item.o_pl_trdy;
+    i_reset = tr.i_reset;
+    i_lp_irdy= tr.i_lp_irdy;
+    i_lp_valid= tr.i_lp_valid;
+    i_lane_map_code= tr.i_lane_map_code;
+    i_lp_data= tr.i_lp_data;
+    o_pl_trdy= tr.o_pl_trdy;
   endfunction
 
   function bit do_compare(uvm_object rhs, uvm_comparer comparer);
-    rdi_seq_item seq_item;
+    rdi_seq_item tr;
     bit    eq;
-    if(!$cast(seq_item, rhs)) `uvm_fatal("rdi_seq_item", "ILLEGAL do_compare() cast")
+    if(!$cast(tr, rhs)) `uvm_fatal("rdi_seq_item", "ILLEGAL do_compare() cast")
     eq  = super.do_compare(rhs, comparer);
-    eq &= (o_pl_trdy === seq_item.o_pl_trdy);
+    eq &= (o_pl_trdy === tr.o_pl_trdy);
     return(eq);
   endfunction
 

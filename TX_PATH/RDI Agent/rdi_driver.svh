@@ -14,12 +14,12 @@ class rdi_driver extends uvm_driver #(rdi_seq_item);
   endfunction
 
   task run_phase(uvm_phase phase);
-    rdi_seq_item seq_item;
+    rdi_seq_item tr;
     initialize();
     forever begin
       `uvm_info("DEBUG: Driver Run",  "... getting next item ...", UVM_FULL)
-      seq_item_port.get_next_item(seq_item);
-      //drive_item(seq_item);
+      seq_item_port.get_next_item(tr);
+      //drive_item(tr);
       seq_item_port.item_done();
       `uvm_info("DEBUG: Driver Run",     "... next item done ...", UVM_FULL)
     end
@@ -36,12 +36,12 @@ class rdi_driver extends uvm_driver #(rdi_seq_item);
   endtask
   
   /*
-  virtual task drive_item (rdi_seq_item seq_item);
-    `uvm_info("drive_item", seq_item.input2string(), UVM_FULL)
-    vif.drv_cb.i_lane_map_code <= seq_item.i_lane_map_code;
-    vif.drv_cb.i_lp_data <= seq_item.i_lp_data;
-    vif.drv_cb.i_lp_irdy <= seq_item.i_lp_irdy;
-    vif.drv_cb.i_lp_valid <= seq_item.i_lp_valid;
+  virtual task drive_item (rdi_seq_item tr);
+    `uvm_info("drive_item", tr.input2string(), UVM_FULL)
+    vif.drv_cb.i_lane_map_code <= tr.i_lane_map_code;
+    vif.drv_cb.i_lp_data <= tr.i_lp_data;
+    vif.drv_cb.i_lp_irdy <= tr.i_lp_irdy;
+    vif.drv_cb.i_lp_valid <= tr.i_lp_valid;
     @vif.drv_cb;         // @(posedge vif.clk); 
   endtask
   */

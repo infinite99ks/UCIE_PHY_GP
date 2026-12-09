@@ -83,12 +83,26 @@ interface rx_bfm (
         import drive_req_rsp, pulse_done, withhold_done
     );
 
+    clocking cb1 @(posedge i_clk);
+        default input #1step;
+        input        i_rx_sb_req;
+        input        i_rx_sb_rsp;
+        input        i_rx_sb_done;
+        input i_rx_data; 
+        input  i_rx_encoding;
+        input i_rx_info;
+        input        o_sb_rx_req;
+        input        o_sb_rx_rsp;
+        input o_rx_data;
+        input  o_rx_decoding;
+        input o_rx_info;
+        input        o_rx_valid;
+        input        o_sb_rx_done;
+        input i_reset;
+    endclocking
+
     modport monitor_mp (
-        input i_clk, i_800MHz_clk, i_reset,
-              i_rx_sb_req, i_rx_sb_rsp, i_rx_sb_done,
-              i_rx_encoding, i_rx_info, i_rx_data,
-              o_sb_rx_req, o_sb_rx_rsp, o_sb_rx_done,
-              o_rx_decoding, o_rx_info, o_rx_data, o_rx_valid
+        clocking cb1, input i_reset
     );
 
 endinterface

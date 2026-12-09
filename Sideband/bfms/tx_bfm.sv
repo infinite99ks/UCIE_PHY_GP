@@ -87,12 +87,26 @@ interface tx_bfm (
         import drive_req_rsp, pulse_done, withhold_done
     );
 
+    clocking cb1 @(posedge i_clk);
+        default input #1step;
+        input        i_tx_sb_req;
+        input        i_tx_sb_rsp;
+        input        i_tx_sb_done;
+        input i_tx_data; 
+        input  i_tx_encoding;
+        input i_tx_info;
+        input        o_sb_tx_req;
+        input        o_sb_tx_rsp;
+        input o_tx_data;
+        input  o_tx_decoding;
+        input o_tx_info;
+        input        o_tx_valid;
+        input        o_sb_tx_done;
+        input i_reset;
+    endclocking
+
     modport monitor_mp (
-        input i_clk, i_800MHz_clk, i_reset,
-              i_tx_sb_req, i_tx_sb_rsp, i_tx_sb_done,
-              i_tx_encoding, i_tx_info, i_tx_data,
-              o_sb_tx_req, o_sb_tx_rsp, o_sb_tx_done,
-              o_tx_decoding, o_tx_info, o_tx_data, o_tx_valid
+        clocking cb1, input i_reset
     );
 
 endinterface

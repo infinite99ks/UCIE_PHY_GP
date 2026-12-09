@@ -41,9 +41,22 @@ interface ltsm_bfm (
         import assert_reset, set_init_start, pulse_timer, wait_ready
     );
 
+    // *Needs checking*.
+    // Since we are driving via the tasks we got in the BFMs, we don't a clocking block for the the driver, only one is needed
+    // for the monitor.
+    clocking cb1 @(posedge i_clk);
+        default input #1step;
+        input o_sb_ready;
+        input i_reset;
+        input i_sb_init_start;
+        input i_timer_1ms;
+    endclocking
+
+    // Now you're gonna ask, why is i_reset here again, async is the reason.
     modport monitor_mp (
-        input i_clk, i_800MHz_clk, i_reset,
-              i_sb_init_start, i_timer_1ms, o_sb_ready
+        clocking cb1,
+        input i_reset
     );
+
 
 endinterface

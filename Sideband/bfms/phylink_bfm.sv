@@ -61,10 +61,21 @@ interface phylink_bfm (
         import drive_bits, idle
     );
 
+    // *Needs checking*.
+    // Since we are driving via the tasks we got in the BFMs, we don't a clocking block for the the driver, only one is needed
+    // for the monitor.
+    clocking cb1 @(posedge i_clk);
+        default input #1step;
+        input i_rx_sb_clk;
+        input i_rx_sb_data;
+        input o_tx_sb_clk;
+        input o_tx_sb_data;
+        input o_sb_cur_msg_done;
+        input i_reset;
+    endclocking
+
     modport monitor_mp (
-        input i_clk, i_800MHz_clk, i_reset,
-              i_rx_sb_clk, i_rx_sb_data,
-              o_tx_sb_clk, o_tx_sb_data, o_sb_cur_msg_done
+        clocking cb1, input i_reset
     );
 
 endinterface

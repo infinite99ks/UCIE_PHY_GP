@@ -28,8 +28,13 @@ class rdi_monitor extends uvm_monitor;
     
     rdi_seq_item item;
     item = rdi_seq_item::type_id::create("item");
+    fork
+      @(vif.mon_cb);          // normal posedge i_clk_l
+      @(posedge vif.i_reset); // async reset even with no clock edge
+    join_any
+    disable fork;
 
-    @(vif.mon_cb);
+    item.i_reset= vif.i_reset;
     item.i_lp_irdy       = vif.mon_cb.i_lp_irdy;
     item.i_lp_valid      = vif.mon_cb.i_lp_valid;
     item.i_lp_data       = vif.mon_cb.i_lp_data;

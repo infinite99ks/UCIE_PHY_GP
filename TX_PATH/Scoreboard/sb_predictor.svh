@@ -37,7 +37,11 @@ class sb_predictor extends uvm_component;
     function void write_ltsm_prd(ltsm_seq_item t);
         // 1. Update model state (reset, cur_state, cur_map, cur_halfrate)
         // 2. For pattern-gen / training states, generate expected link_seq_item(s)
+            exp_link_tr = sb_calc_exp(t);
+
         //    and push via results_ap.write(exp_tr);
+
+            results_ap.write(exp_link_tr);
     endfunction
 
     function void write_rdi_prd(rdi_seq_item t);

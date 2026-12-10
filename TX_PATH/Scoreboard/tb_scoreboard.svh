@@ -34,9 +34,9 @@ class tb_scoreboard extends uvm_scoreboard;
         // Connect predictor respective analysis exports
         ltsm_axp.connect(prd.imp_ltsm); 
         rdi_axp.connect(prd.imp_rdi);
-        //connect link to comparator
+        //connect link to comparator actual fifo
         link_axp.connect(cmp.out_ap); 
-        // Connect predictor to comparator
+        // Connect predictor to comparator predicted fifo
         prd.results_ap.connect(cmp.exp_ap); 
     endfunction 
 endclass

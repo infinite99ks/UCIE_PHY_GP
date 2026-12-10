@@ -19,6 +19,7 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
 	static logic 					  o_tx_done;
     
     link_seq_item expected = link_seq_item::type_id::create("expected");
+    link_seq_item reverse_expected = link_seq_item::type_id::create("reverse_expected");
     //---------------------------
     `uvm_info("CALC #1", ltsm_tr.convert2string(), UVM_FULL)
     //1) fetch current encoding
@@ -33,11 +34,14 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
     end
     //3) Update Parent State
     if(is_parent_state(current_enc)) parent_state_enc = current_enc;
-    if(current_enc == ENC_MBINIT_REVERSAL_APPLY  )
     // Calc Impedance Values
     calc_impedance(ltsm_tr, expected);
     //Calc pattern
+    calc_pattern(ltsm_tr,expected);
     //reverse lanes if reversal was applied
+    if(reversal_applied) begin
+        apply_reversal(expected);
+    end
     //degrade lanes if was degraded
     //Calc Proper Tx_done
     `uvm_info("CALC #2", expected.convert2string(), UVM_FULL)
@@ -120,7 +124,7 @@ function automatic void calc_impedance(ltsm_seq_item ltsm_tr, link_seq_item expe
         endcase
 endfunction
 
-function bool is_parent_state(ltsm_encodings_e enc);
+function automatic bool is_parent_state(ltsm_encodings_e enc);
     
     case (enc)
         ENC_RESET,ENC_SBINIT,ENC_MBINIT_PARAM,ENC_MBINIT_CAL,
@@ -232,5 +236,11 @@ function automatic void calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item expect
 
         default: 
     endcase
+endfunction
 
+function automatic void apply_reversal(link_seq_item expected);
+    reverse_expected.do_copy(expected);
+    for (int i = 0; i < 16; i++) begin
+        reverse_expected.o_data_out[i] = expected.o_data_out[15-i];
+    end
 endfunction

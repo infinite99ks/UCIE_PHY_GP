@@ -38,7 +38,21 @@ class link_seq_item extends uvm_sequence_item;
 		if(!$cast(tr, rhs)) `uvm_fatal("link_seq_item", "ILLEGAL do_compare() cast")
 		eq  = super.do_compare(rhs, comparer);
 		eq &= ( o_data_out === tr.o_data_out &&
-			    o_clk_n    === tr.o_clk_n &&
+				o_clk_n    === tr.o_clk_n &&
+				o_clk_p    === tr.o_clk_p &&
+				o_track    === tr.o_track &&
+				o_valid    === tr.o_valid &&
+				o_tx_done  === tr.o_tx_done);
+		return(eq);
+	endfunction
+
+	function bit do_deep_compare(uvm_object rhs, uvm_comparer comparer);
+		link_seq_item tr;
+		bit    eq;
+		if(!$cast(tr, rhs)) `uvm_fatal("link_seq_item", "ILLEGAL do_compare() cast")
+		eq  = super.do_compare(rhs, comparer);
+		eq &= ( o_data_out === tr.o_data_out &&
+				o_clk_n    === tr.o_clk_n &&
 				o_clk_p    === tr.o_clk_p &&
 				o_track    === tr.o_track &&
 				o_valid    === tr.o_valid &&

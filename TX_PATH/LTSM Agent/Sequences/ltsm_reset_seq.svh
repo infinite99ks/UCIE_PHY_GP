@@ -8,9 +8,15 @@ class ltsm_reset_seq extends uvm_sequence #(ltsm_seq_item);
   task body;
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
     ltsm_seq_item rsp;
+    bit tx_flag=0;
     `uvm_info(get_type_name(), "Starting RESET state", UVM_MEDIUM)
+    while (!tx_flag)begin
     do_item(tr);
     get_response(rsp);
+    if (rsp != null && (rsp.o_tx_done === 1'b1)) begin
+        tx_flag = 1'b1;
+      end
+    end
     `uvm_info(get_type_name(),
               $sformatf("RESET complete: o_tx_done=%0b", rsp.o_tx_done),
               UVM_MEDIUM)

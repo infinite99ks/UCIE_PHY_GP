@@ -23,7 +23,8 @@ class ltsm_mbtrain_linkspeed_seq extends uvm_sequence #(ltsm_seq_item);
   task send_enc(ltsm_encodings_e enc);
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
     ltsm_seq_item rsp;
-
+    bit tx_flag=0;
+    while (!tx_flag)begin
     start_item(tr);
     if (!(tr.randomize() with {
       tr.i_tx_encoding   == enc;
@@ -34,7 +35,10 @@ class ltsm_mbtrain_linkspeed_seq extends uvm_sequence #(ltsm_seq_item);
     end
     `uvm_info(get_type_name(), tr.input2string(), UVM_HIGH)
     finish_item(tr);
-    get_response(rsp);
+    get_response(rsp);if (rsp != null && (rsp.o_tx_done === 1'b1)) begin
+        tx_flag = 1'b1;
+      end
+    end
   endtask
   
   task do_item();

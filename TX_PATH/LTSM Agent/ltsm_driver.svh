@@ -39,13 +39,8 @@ class ltsm_driver extends uvm_driver #(ltsm_seq_item);
     vif.driver_cb.i_lane_map_code <=  tr.i_lane_map_code; 
     vif.driver_cb.i_halfrate <= tr.i_halfrate;
     vif.driver_cb.reset <= tr.reset;
-    @vif.driver_cb;    
     // Wait until o_tx_done is asserted on the clocking block
     @vif.driver_cb;
-    while (vif.driver_cb.o_tx_done !== 1'b1) begin
-      @vif.driver_cb;
-    end
-
     resp.o_tx_done = vif.driver_cb.o_tx_done;
     rsp = resp;
   endtask

@@ -11,13 +11,18 @@ class ltsm_mbtrain_cal_seq extends uvm_sequence #(ltsm_seq_item);
     while (enc_q.size() > 0) begin
       ltsm_encodings_e target_enc = enc_q.pop_front();
       ltsm_seq_item rsp;
+      bit tx_flag=0;
+      while (!tx_flag)begin
       `uvm_info(get_type_name(), $sformatf("Running %s seq", target_enc.name()), UVM_MEDIUM)
         start_item(tr);
         if (!(tr.randomize() with {tr.i_tx_encoding== target_enc;}))
             `uvm_fatal("ltsm_mbtrain_cal_seq", $sformatf("Sequence randomization failed for encoding %0s", target_enc.name()))
         `uvm_info("ltsm_mbtrain_cal_seq", tr.input2string(), UVM_MEDIUM)
         finish_item(tr);
-        get_response(rsp);
+        get_response(rsp);if (rsp != null && (rsp.o_tx_done === 1'b1)) begin
+        tx_flag = 1'b1;
+      end
+    end
     end
   endtask
 endclass

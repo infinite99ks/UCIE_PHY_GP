@@ -35,7 +35,8 @@ class env extends uvm_env;
 
     function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
-
+        
+        get_sequencers();
         agnt_ltsm.ap.connect(sbd.ltsm_axp);
         agnt_ltsm.ap.connect(cov.imp_ltsm);
 

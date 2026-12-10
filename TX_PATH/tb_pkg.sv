@@ -15,6 +15,7 @@ package tb_pkg;
     `include "LTSM Agent/ltsm_sequencer.svh"
     `include "LTSM Agent/ltsm_agent.svh"
     // LTSM Sequences (depend on ltsm_shared_pkg)
+    `include "LTSM Agent/Sequences/ltsm_base_seq.svh"
     `include "LTSM Agent/Sequences/ltsm_reset_seq.svh"
     `include "LTSM Agent/Sequences/ltsm_sbinit_mbinit_seq.svh"
     `include "LTSM Agent/Sequences/ltsm_mbinit_repairmb_seq.svh"
@@ -23,6 +24,7 @@ package tb_pkg;
     `include "LTSM Agent/Sequences/ltsm_mbtrain_val_data_train_seq.svh"
     `include "LTSM Agent/Sequences/ltsm_mbtrain_linkspeed_seq.svh"
     `include "LTSM Agent/Sequences/ltsm_mbtrain_repair_seq.svh"
+
     // `include "LTSM Agent/Sequences/ltsm_phyretrain_seq.svh"
     // `include "LTSM Agent/Sequences/ltsm_l1_seq.svh"
     // `include "LTSM Agent/Sequences/ltsm_trainerror_seq.svh"

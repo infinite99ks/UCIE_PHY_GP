@@ -5,7 +5,7 @@ typedef enum logic [2:0] {
   LINKSPEED_EXIT_PHYRETRAIN = 3'd3  // Retrain triggered / control reg changed -> PHYRETRAIN (0x0D8)
 } linkspeed_exit_e;
 
-class ltsm_mbtrain_linkspeed_seq extends uvm_sequence #(ltsm_seq_item);
+class ltsm_mbtrain_linkspeed_seq extends ltsm_base_sequence;
   `uvm_object_utils(ltsm_mbtrain_linkspeed_seq)
 
   rand linkspeed_exit_e     exit_sel;
@@ -19,27 +19,6 @@ class ltsm_mbtrain_linkspeed_seq extends uvm_sequence #(ltsm_seq_item);
   function new(string name = "ltsm_mbtrain_linkspeed_seq");
     super.new(name);
   endfunction
-
-  task send_enc(ltsm_encodings_e enc);
-    ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
-    ltsm_seq_item rsp;
-    bit tx_flag=0;
-    while (!tx_flag)begin
-    start_item(tr);
-    if (!(tr.randomize() with {
-      tr.i_tx_encoding   == enc;
-      tr.i_lane_map_code == map_code;
-    })) begin
-      `uvm_fatal(get_type_name(),
-        $sformatf("Randomization failed for encoding %0s", enc.name()))
-    end
-    `uvm_info(get_type_name(), tr.input2string(), UVM_HIGH)
-    finish_item(tr);
-    get_response(rsp);if (rsp != null && (rsp.o_tx_done === 1'b1)) begin
-        tx_flag = 1'b1;
-      end
-    end
-  endtask
   
   task do_item();
     ltsm_encodings_e next_enc;

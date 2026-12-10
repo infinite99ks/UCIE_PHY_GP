@@ -1,4 +1,4 @@
-class ltsm_mbtrain_repair_seq extends uvm_sequence #(ltsm_seq_item);
+class ltsm_mbtrain_repair_seq extends ltsm_base_sequence;
   `uvm_object_utils(ltsm_mbtrain_repair_seq)
    
    rand ltsm_map_encodings_e map_code;
@@ -14,25 +14,6 @@ class ltsm_mbtrain_repair_seq extends uvm_sequence #(ltsm_seq_item);
   function new (string name = "ltsm_mbtrain_repair_seq");
     super.new(name);
   endfunction
-
-  task send_enc(ltsm_encodings_e enc);
-    ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
-    ltsm_seq_item rsp;
-    bit tx_flag=0;
-    //`uvm_info(get_type_name(),$sformatf("Starting %s seq: ",enc.name()), UVM_MEDIUM)
-    while (!tx_flag)begin
-    start_item(tr);
-    if (!(tr.randomize() with {tr.i_tx_encoding   == enc; tr.i_lane_map_code == map_code;})) begin
-     `uvm_fatal(get_type_name(),
-      $sformatf("Sequence randomization failed for encoding %0s", enc.name()))
-     end
-     `uvm_info(get_type_name(), tr.input2string(), UVM_HIGH)
-    finish_item(tr);
-    get_response(rsp);if (rsp != null && (rsp.o_tx_done === 1'b1)) begin
-        tx_flag = 1'b1;
-      end
-    end
-   endtask
  
  task do_item();
     ltsm_encodings_e next_enc;

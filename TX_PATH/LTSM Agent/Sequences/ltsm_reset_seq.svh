@@ -1,4 +1,4 @@
-class ltsm_reset_seq extends uvm_sequence #(ltsm_seq_item);
+class ltsm_reset_seq extends ltsm_base_sequence;
   `uvm_object_utils(ltsm_reset_seq)
 
   function new (string name = "ltsm_reset_seq");

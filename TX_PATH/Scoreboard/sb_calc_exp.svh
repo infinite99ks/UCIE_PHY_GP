@@ -10,7 +10,6 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
     static int pattern_counter;
     static int iterations_counter;
 
-    static logic [15:0] ex_dout;
     static logic [link_seq_item::pNUM_LANES-1:0] o_data_out;
 	static logic                      o_clk_p;
 	static logic                      o_clk_n;
@@ -34,6 +33,9 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
     end
     //3) Update Parent State
     if(is_parent_state(current_enc)) parent_state_enc = current_enc;
+    
+    //4) Update EYE Pattern flags
+    if(parent_state_enc == ENC_MBINIT_REPAIRMB && current_enc == ENC_TX_EYE_PAT_GEN);
     // Calc Impedance Values
     calc_impedance(ltsm_tr, expected);
     //Calc pattern
@@ -149,98 +151,137 @@ function automatic bool is_parent_state(ltsm_encodings_e enc);
     endcase
 endfunction
 
-function automatic void calc_txdone(ltsm_seq_item ltsm_tr, link_seq_item expected);
+// function automatic void calc_txdone(ltsm_seq_item ltsm_tr, link_seq_item expected);
     
-    ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
-endfunction
+//     ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
+// endfunction
 
 function automatic void calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item expected);
     
     ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
     
-    // For pattern regs i write it mirrored because i will send bits from right(LSB) to left (MSB)
-    case (current_enc)
-        ENC_MBINIT_REPAIRCLK_PAT_GEN: begin
-            logic [23:0] pattern = { { 8{1'b0} }, { 8{2'b01} } };
-            //128 iterations of repairclk_pat_gen
-            expected.o_clk_p = pattern[pattern_counter];
-            expected.o_clk_n = ~pattern[pattern_counter];
-            expected.o_track = pattern[pattern_counter];
-            
-            pattern_counter += 1;
-            if(pattern_counter == 24) begin 
-                iterations_counter += 1; 
-                pattern_counter = 0;
-            end
-            if(iterations_counter == 128) begin
-                expected.o_tx_done = 'b1;
+    // For pattern regs i write it mirrored 
+    // because i will send bits from right(LSB) to left (MSB) 
 
-                iterations_counter = 0;
-            end
-            else begin 
-                expected.o_tx_done = 'b0;
-            end 
+    //=======================================
+    // REPAIR_CLK PATTERN 
+    // TX-PATH 04
+    //=======================================
+    if( current_enc == ENC_MBINIT_REPAIRCLK_PAT_GEN) begin
+        logic [23:0] pattern = { { 8{1'b0} }, { 8{2'b01} } };
+        //128 iterations of repairclk_pat_gen
+        expected.o_clk_p = pattern[pattern_counter];
+        expected.o_clk_n = ~pattern[pattern_counter];
+        expected.o_track = pattern[pattern_counter];
+        
+        pattern_counter += 1;
+        if(pattern_counter == 24) begin 
+            iterations_counter += 1; 
+            pattern_counter = 0;
         end
+        if(iterations_counter == 128) begin
+            expected.o_tx_done = 'b1;
 
-        ENC_MBINIT_REPAIRVAL_PAT_GEN: begin
-            logic [7:0] pattern = 8'h0F;
-            //128 iterations of valid pattern  1111_0000
-            expected.o_valid = pattern[pattern_counter];
-            
-            pattern_counter += 1;
-            if(pattern_counter == 8) begin 
-                iterations_counter += 1; 
-                pattern_counter = 0;
-            end
-            if(iterations_counter == 128) begin
-                expected.o_tx_done = 'b1;
-
-                iterations_counter = 0;
-            end
-            else begin 
-                expected.o_tx_done = 'b0;
-            end 
+            iterations_counter = 0;
         end
+        else begin 
+            expected.o_tx_done = 'b0;
+        end 
+    end
 
-        ENC_MBINIT_REVERSAL_PER_LANE: begin
-            // Valid pattern repeats every 8 bits (twice per 16-bit Lane ID pattern)
-            logic [15:0] pattern = 16'h0F0F;
-            // Generate the 16 pattern regs
-            reg [15:0] lane_pattern [0:15];
-
-            for (int i = 0; i < 16; i++) begin
-                lane_pattern[i] = {4'hA, 8'(i), 4'hA};
-            end
-            // Per Lane ID pattern
-            for (int i = 0; i < 16; i++) begin
-                expected.o_data_out[i] = lane_pattern[i][pattern_counter];
-            end
-            // 128 iterations of valid pattern framing 1111_0000_1111_0000
-            expected.o_valid = pattern[pattern_counter];
-
-            // Increment Counters
-            pattern_counter += 1;
-            if(pattern_counter == 16) begin 
-                iterations_counter += 1; 
-                pattern_counter = 0;
-            end
-            if(iterations_counter == 128) begin
-                expected.o_tx_done = 'b1;
-
-                iterations_counter = 0;
-            end
-            else begin 
-                expected.o_tx_done = 'b0;
-            end 
+    //=======================================
+    // VALID PATTERN 1111_0000
+    // TX-Path 07
+    //=======================================
+    else if( current_enc == ENC_MBINIT_REPAIRVAL_PAT_GEN) begin
+        logic [7:0] pattern = 8'h0F;
+        //128 iterations of valid pattern  1111_0000
+        expected.o_valid = pattern[pattern_counter];
+        
+        pattern_counter += 1;
+        if(pattern_counter == 8) begin 
+            iterations_counter += 1; 
+            pattern_counter = 0;
         end
+        if(iterations_counter == 128) begin
+            expected.o_tx_done = 'b1;
 
-        default: 
-    endcase
+            iterations_counter = 0;
+        end
+        else begin 
+            expected.o_tx_done = 'b0;
+        end 
+    end
+
+    //=======================================
+    // PER LANE ID PATTERN WITH VALID FRAMING
+    // TX-PATH 10 / 12 /15 
+    //=======================================
+    else if(current_enc == ENC_MBINIT_REVERSAL_PER_LANE ||
+            (parent_state_enc == ENC_MBINIT_REPAIRMB && current_enc == ENC_TX_EYE_PAT_GEN) ) begin
+        // Valid pattern repeats every 8 bits (twice per 16-bit Lane ID pattern)
+        logic [15:0] pattern = 16'h0F0F;
+        // Generate the 16 pattern regs
+        reg [15:0] lane_pattern [0:15];
+
+        for (int i = 0; i < 16; i++) begin
+            lane_pattern[i] = {4'hA, 8'(i), 4'hA};
+        end
+        // Per Lane ID pattern
+        for (int i = 0; i < 16; i++) begin
+            expected.o_data_out[i] = lane_pattern[i][pattern_counter];
+        end
+        // 128 iterations of valid pattern framing 1111_0000_1111_0000
+        expected.o_valid = pattern[pattern_counter];
+
+        // Increment Counters
+        pattern_counter += 1;
+        if(pattern_counter == 16) begin 
+            iterations_counter += 1; 
+            pattern_counter = 0;
+        end
+        if(iterations_counter == 128) begin
+            expected.o_tx_done = 'b1;
+
+            iterations_counter = 0;
+        end
+        else begin 
+            expected.o_tx_done = 'b0;
+        end 
+    end
+
+    //=======================================
+    // 
+    //=======================================
+    else begin
+        
+    end
 endfunction
 
 function automatic void apply_reversal(link_seq_item expected);
     reverse_expected.do_copy(expected);
-    for (int i = 0; i < 16; i++) begin
+    for (int i = 0; i < 8; i++) begin
         reverse_expected.o_data_out[i] = expected.o_data_out[15-i];
     end
+endfunction
+
+function automatic void apply_degrade(ltsm_map_encodings_e i_lane_map_code ,link_seq_item expected);
+    case (i_lane_map_code)
+        DEGRADE_NOT_POSSIBLE :
+        DEGRADE_TO_0_7_LANES : begin
+            
+        end
+        DEGRADE_TO_8_15_LANES:
+        DEGRADE_TO_0_3_LANES :
+        DEGRADE_TO_4_7_LANES :
+        DEGRADE_TO_0_15_LANES:
+        default: 
+    endcase
+    
+    DEGRADE_NOT_POSSIBLE  = 3'b000,
+    DEGRADE_TO_0_7_LANES  = 3'b001,
+    DEGRADE_TO_8_15_LANES = 3'b010,
+    DEGRADE_TO_0_3_LANES  = 3'b100,
+    DEGRADE_TO_4_7_LANES  = 3'b101,
+    DEGRADE_TO_0_15_LANES = 3'b011
 endfunction

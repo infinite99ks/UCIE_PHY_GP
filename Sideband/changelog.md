@@ -15,3 +15,9 @@
 - The base sunburst document should be adapted into the vseq_base_seq one we got, or the other way around, or it should be gotten rid of altogether.
 
 - I won't consider this a whole lot of things done, but this should get the ball rolling.
+
+# Ziad Mostafa (12/11/2026: 5PM til commit time)
+
+- I deleted the tx agent and rx agent folders and added tx_rx agent folder.
+- The new folder has one parametrized tx_rx agent, this agent can be for tx or rx depending on parameters.
+- I added a sample() task to both tx and rx bfms to use in tx_rx monitor

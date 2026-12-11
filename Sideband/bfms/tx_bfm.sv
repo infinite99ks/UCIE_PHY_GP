@@ -80,6 +80,28 @@ interface tx_bfm (
         done_withheld = on;
     endtask
 
+    task sample_delivered(
+        output bit          is_req,
+        output bit          is_rsp,
+        output logic [8:0]  decoding,
+        output logic [15:0] info,
+        output logic [63:0] data,
+        output bit          valid,
+        output time         ts
+    );
+        do begin
+            @cb1;
+        end while (cb1.i_reset || !(cb1.o_tx_valid && (cb1.o_sb_tx_req || cb1.o_sb_tx_rsp) && cb1.i_tx_sb_done));
+
+        is_req   = cb1.o_sb_tx_req;
+        is_rsp   = cb1.o_sb_tx_rsp;
+        decoding = cb1.o_tx_decoding;
+        info     = cb1.o_tx_info;
+        data     = cb1.o_tx_data;
+        valid    = cb1.o_tx_valid;
+        ts       = $time;
+    endtask
+
     modport driver_mp (
         input i_clk, i_800MHz_clk, i_reset,
               o_sb_tx_req, o_sb_tx_rsp, o_tx_valid, o_sb_tx_done,
@@ -106,7 +128,8 @@ interface tx_bfm (
     endclocking
 
     modport monitor_mp (
-        clocking cb1, input i_reset
+        clocking cb1, input i_reset,
+        import sample_delivered
     );
 
 endinterface

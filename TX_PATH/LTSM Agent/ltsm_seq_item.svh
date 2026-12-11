@@ -40,7 +40,7 @@ class ltsm_seq_item extends uvm_sequence_item;
             i_tx_encoding === tr.i_tx_encoding &&
             i_lane_map_code === tr.i_lane_map_code &&
             i_halfrate === tr.i_halfrate &&
-            i_reset === tr.i_reset &&);
+            reset === tr.reset);
     return(eq);
   endfunction
 

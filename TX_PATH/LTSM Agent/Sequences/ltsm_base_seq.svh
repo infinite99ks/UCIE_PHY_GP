@@ -3,15 +3,16 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
 
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
     ltsm_seq_item rsp;
-
+    int unsigned  num_sweeps;
     function new (string name = "ltsm_base_sequence");
         super.new(name);
     endfunction
     
-
-
-    task send_enc(ltsm_encodings_e enc);
+    ltsm_map_encodings_e last_map_code = DEGRADE_TO_0_15_LANES;
+    
+    task send_enc(ltsm_encodings_e enc ,ltsm_map_encodings_e map_code = last_map_code );
         bit tx_flag = 0;
+        last_map_code = map_code; // for the states will not be concerned with map code don't need to enter it as an argument
         
         `uvm_info(get_type_name(),
         $sformatf("Sending encoding: %0s", enc.name()), UVM_HIGH)
@@ -19,7 +20,7 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
         while (!tx_flag) begin
             start_item(tr);
 
-            if (!tr.randomize() with {tr.i_tx_encoding   == enc;}) begin
+            if (!tr.randomize() with {tr.i_tx_encoding   == enc;  tr.i_lane_map_code== last_map_code ; }) begin
             `uvm_fatal(get_type_name(),
                 $sformatf("Randomization failed for encoding %0s", enc.name()))
             end
@@ -33,6 +34,9 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
             end
 
         end
-
     endtask
+    function void rand_sweeps ();
+        num_sweeps = $urandom_range(1,4);
+        $sformatf("number of sweeps is %d",num_sweeps);
+    endfunction
 endclass

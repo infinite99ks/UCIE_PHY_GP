@@ -1,0 +1,18 @@
+class ltsm_mbinit_reversal_notApplied_seq extends ltsm_base_sequence;
+  `uvm_object_utils(ltsm_mbinit_reversal_notApplied_seq)
+
+  function new(string name = "ltsm_mbinit_reversal_notApplied_seq");
+    super.new(name);
+  endfunction
+
+  task body();
+    ltsm_encodings_e enc_q[$] = {ENC_MBINIT_REVERSAL,ENC_MBINIT_REVERSAL_PER_LANE};
+
+    `uvm_info(get_type_name(), "Running MBINIT.REVERSAL sequence without applying reversal mode", UVM_MEDIUM)
+
+    while (enc_q.size() > 0) begin
+      ltsm_encodings_e target_enc = enc_q.pop_front();
+      send_enc(target_enc);
+    end
+  endtask
+endclass

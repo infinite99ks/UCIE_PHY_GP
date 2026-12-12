@@ -16,6 +16,17 @@ class sb_predictor extends uvm_component;
     //goes to the comparator
     uvm_analysis_port #(link_seq_item) results_ap; 
 
+    // Persistent predictor state
+    ltsm_encodings_e prev_state_enc;
+    ltsm_encodings_e parent_state_enc;
+    ltsm_seq_item    prev_tr;
+
+    bit reversal_applied = 1'b0;
+    bit clk_toggle       = 1'b0;
+
+    int pattern_counter;
+    int iterations_counter;
+
     function new(string name, uvm_component parent);
         super.new(name, parent);
     endfunction 
@@ -35,13 +46,13 @@ class sb_predictor extends uvm_component;
     // endfunction 
 
     function void write_ltsm_prd(ltsm_seq_item t);
+        link_seq_item exp_link_tr;
         // 1. Update model state (reset, cur_state, cur_map, cur_halfrate)
         // 2. For pattern-gen / training states, generate expected link_seq_item(s)
-            exp_link_tr = sb_calc_exp(t);
+        exp_link_tr = sb_calc_exp(t);
 
         //    and push via results_ap.write(exp_tr);
-
-            results_ap.write(exp_link_tr);
+        results_ap.write(exp_link_tr);
     endfunction
 
     function void write_rdi_prd(rdi_seq_item t);
@@ -50,5 +61,10 @@ class sb_predictor extends uvm_component;
         // and push expected link_seq_item(s) via results_ap.write(exp_tr);
     endfunction
 
-    extern function link_seq_item sb_calc_exp(ltsm_seq_item ltsm_tr); 
+    extern function link_seq_item sb_calc_exp(ltsm_seq_item ltsm_tr);
+    extern function void calc_impedance(ltsm_seq_item ltsm_tr, link_seq_item expected);
+    extern function bit  is_parent_state(ltsm_encodings_e enc);
+    extern function void calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item expected);
+    extern function void apply_reversal(link_seq_item expected);
+    extern function void apply_degrade(ltsm_map_encodings_e i_lane_map_code, link_seq_item expected);
 endclass

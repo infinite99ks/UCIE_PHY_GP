@@ -19,8 +19,13 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
         pattern_counter = 0;
         iterations_counter = 0;
 
-        if(current_enc == ENC_RESET)                 reversal_applied = 1'b0;
+        if(current_enc == ENC_RESET) begin
+            reversal_applied = 1'b0;
+            degrade_applied = 1'b0;
+        end
+            
         if(current_enc == ENC_MBINIT_REVERSAL_APPLY) reversal_applied = 1'b1;
+        if(current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE) degrade_applied = 1'b1;
     end
     
 
@@ -44,7 +49,9 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
         apply_reversal(expected);
     end
     //degrade lanes if was degraded
-    apply_degrade(map_code, expected);
+    if(degrade_applied) begin
+            apply_degrade(map_code, expected);
+    end
     //Calc Proper Tx_done
 
     prev_state_enc = current_enc;
@@ -188,15 +195,14 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
     // VALID PATTERN 1111_0000 with forwarded clock
     // TX-Path 07
     //=======================================
-    else if( (current_enc == ENC_MBINIT_REPAIRVAL_PAT_GEN) ||
-             (parent_state_enc == ENC_MBTRAIN_VALVREF && current_enc == ENC_RX_EYE_PAT_GEN) ) begin
+    else if((current_enc == ENC_MBINIT_REPAIRVAL_PAT_GEN) ||
+            (parent_state_enc == ENC_MBTRAIN_VALVREF && current_enc == ENC_RX_EYE_PAT_GEN) ) begin
         logic [7:0] pattern = 8'h0F;
         //128 iterations of valid pattern  1111_0000
         expected.o_valid = pattern[pattern_counter];
         //forwarded clock
         expected.o_clk_p = o_clk_p;
         expected.o_clk_n = o_clk_n;
-        expected.o_track = o_clk_p;
 
         pattern_counter += 1;
         if(pattern_counter == 8) begin 
@@ -237,7 +243,7 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
         //forwarded clock
         expected.o_clk_p = o_clk_p;
         expected.o_clk_n = o_clk_n;
-        expected.o_track = o_clk_p;
+        
         // Increment Counters
         pattern_counter += 1;
         if(pattern_counter == 16) begin 
@@ -288,5 +294,5 @@ function void sb_predictor::apply_degrade(ltsm_map_encodings_e i_lane_map_code, 
         DEGRADE_NOT_POSSIBLE: expected.o_data_out = 'bz;
         default               : ;
     endcase
-\
+
 endfunction

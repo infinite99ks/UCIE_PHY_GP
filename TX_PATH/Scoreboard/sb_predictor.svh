@@ -22,6 +22,7 @@ class sb_predictor extends uvm_component;
     ltsm_seq_item    prev_tr;
 
     bit reversal_applied = 1'b0;
+    bit degrade_applied  = 1'b0;
     bit clk_toggle       = 1'b0;
 
     int pattern_counter;

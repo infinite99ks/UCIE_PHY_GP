@@ -6,7 +6,7 @@ class ltsm_seq_item extends uvm_sequence_item;
     rand ltsm_map_encodings_e i_lane_map_code;
     rand half_rate_enable_e   i_halfrate;
     logic                     o_tx_done;
-
+    static int unsigned idx = 0;
   function new (string name="ltsm_seq_item");
     super.new(name);
   endfunction
@@ -98,10 +98,13 @@ class ltsm_seq_item extends uvm_sequence_item;
       ENC_TRAINERROR,  ENC_MBTRAIN_VALTRAINCENTER,  ENC_MBTRAIN_DATATRAINVREF,
       ENC_LINKINIT,  ENC_ACTIVE ,  ENC_L1 ,  ENC_TX_EYE_LFSR_CLEAR ,  ENC_TX_EYE_PAT_GEN ,
       ENC_RX_EYE_LFSR_CLEAR ,  ENC_RX_EYE_PAT_GEN };
-
-    i_lane_map_code inside {
-      DEGRADE_NOT_POSSIBLE,  DEGRADE_TO_0_7_LANES,  DEGRADE_TO_8_15_LANES,
-      DEGRADE_TO_0_3_LANES,  DEGRADE_TO_4_7_LANES,  DEGRADE_TO_0_15_LANES };
   }
+    constraint map_encodings{i_lane_map_code == ordered_map_code[idx];}
+
+  ltsm_map_encodings_e ordered_map_code[] = {DEGRADE_TO_0_15_LANES,DEGRADE_TO_0_7_LANES,DEGRADE_TO_8_15_LANES,
+                                             DEGRADE_TO_0_3_LANES,DEGRADE_TO_4_7_LANES,DEGRADE_NOT_POSSIBLE};
+  function void post_randomize();
+    idx = (idx + 1) % ordered_map_code.size();   // advance, wrap around
+  endfunction
 
 endclass

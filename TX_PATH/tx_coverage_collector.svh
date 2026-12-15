@@ -367,7 +367,7 @@ class tx_coverage_collector extends uvm_component;
     endgroup
 
     //==================================================
-    // RDI Per-Cycle Coverage (TX-IO-01, 03, 06-13)
+    // RDI Per-Cycle Coverage (TX-IO-01, 03, 06-12, TX-PATH43, 44, 46)
     // Sampled on every i_clk_l cycle inside write_rdi()
     //==================================================
     covergroup rdi_cvg;
@@ -410,7 +410,7 @@ class tx_coverage_collector extends uvm_component;
             bins illegal[] = {0, 6, 7};
         }
 
-        // TX-IO-01: All 8 combinations of RDI handshake signals
+        // TX-IO-01 & TX-PATH43 (idle cycles): All 8 combinations of RDI handshake signals
         handshake: cross i_lp_irdy, i_lp_valid, o_pl_trdy;
 
         // Flit acceptance condition (all 3 handshake signals high)
@@ -419,7 +419,7 @@ class tx_coverage_collector extends uvm_component;
             bins no  = {0};
         }
 
-        // TX-IO-06..10 & TX-IO-12: Accepted flit in every legal lane map mode
+        // TX-IO-06..10, TX-IO-12, TX-PATH44 (degraded modes), TX-PATH46 (active bursts): Accepted flit in every legal lane map mode
         legal_accepted: cross lane_map_code, accept {
             bins x16_accepted      = binsof(lane_map_code) intersect {3'b011} && binsof(accept.yes);
             bins x8_lower_accepted = binsof(lane_map_code) intersect {3'b001} && binsof(accept.yes);
@@ -427,14 +427,6 @@ class tx_coverage_collector extends uvm_component;
             bins x4_lower_accepted = binsof(lane_map_code) intersect {3'b100} && binsof(accept.yes);
             bins x4_upper_accepted = binsof(lane_map_code) intersect {3'b101} && binsof(accept.yes);
             ignore_bins other      = binsof(lane_map_code.illegal) || binsof(accept.no);
-        }
-
-        // TX-IO-13: Unsupported lane map codes (000, 110, 111)
-        illegal_not_accepted: cross lane_map_code, accept {
-            bins code_000_not_accepted = binsof(lane_map_code) intersect {3'b000} && binsof(accept.no);
-            bins code_110_not_accepted = binsof(lane_map_code) intersect {3'b110} && binsof(accept.no);
-            bins code_111_not_accepted = binsof(lane_map_code) intersect {3'b111} && binsof(accept.no);
-            ignore_bins other          = binsof(lane_map_code.legal) || binsof(accept.yes);
         }
 
         // TX-IO-03: Measured o_pl_trdy low duration after an accepted flit (2=x16, 4=x8, 8=x4)
@@ -470,7 +462,7 @@ class tx_coverage_collector extends uvm_component;
 
     //==================================================
     // RDI Per-Accepted-Flit Traffic & Timing Coverage
-    // Covers TX-IO-04 (b2b bursts), TX-IO-05 (timing variants), TX-IO-14 (pre-burst idle)
+    // Covers TX-IO-04 (b2b bursts), TX-IO-05 (timing variants), TX-IO-14/16 (pre-burst idle / isolated flit), TX-PATH43 & 46
     // Sampled once per accepted flit (rdi_lp_irdy && rdi_lp_valid && rdi_pl_trdy)
     //==================================================
     covergroup rdi_flit_traffic_cvg;
@@ -523,7 +515,7 @@ class tx_coverage_collector extends uvm_component;
             bins irdy_long_stall_l = binsof(cp_irdy_to_valid.irdy_leads_long) && binsof(cp_valid_to_trdy.long_stall);
         }
 
-        // --- TX-IO-14: Idle gap before burst start x legal lane map ---
+        // --- TX-IO-14, TX-IO-16 (isolated flit), TX-PATH43 (ACTIVE idle), TX-PATH46 (idle o_valid=0): Idle gap before burst start x legal lane map ---
         // At 1:64 clock ratio, 9+ i_clk_l cycles >= 576 i_dclk (drains even a 512-UI x4 flit)
         cp_pre_idle: coverpoint pre_idle_len {
             bins short_idle = {[1:8]};
@@ -547,7 +539,7 @@ class tx_coverage_collector extends uvm_component;
             bins x4_upper_long  = binsof(cp_lane_map.x4_upper) && binsof(cp_pre_idle.long_idle);
         }
 
-        // --- TX-IO-04: Consecutive zero-bubble back-to-back flit bursts x legal lane map ---
+        // --- TX-IO-04, TX-IO-12, TX-PATH46 (continuous bursts): Consecutive zero-bubble back-to-back flit bursts x legal lane map ---
         cp_consec_flits: coverpoint consec_flit_cnt {
             bins single          = {1};
             bins two             = {2};
@@ -590,7 +582,7 @@ class tx_coverage_collector extends uvm_component;
     endgroup
 
     //==================================================
-    // RDI x LTSM Cross Coverage (TX-IO-02, TX-IO-13, TX-PATH42)
+    // RDI x LTSM Cross Coverage (TX-IO-02, TX-IO-13, TX-PATH42, 44, 46)
     // Sampled via sample_cross_rdi_ltsm() once both monitors have reported on the same i_clk_l edge
     //==================================================
     covergroup rdi_ltsm_cvg;
@@ -645,7 +637,7 @@ class tx_coverage_collector extends uvm_component;
             ignore_bins non_active_illegal = binsof(cp_tx_encoding.non_active) && binsof(lane_map.illegal);
         }
 
-        // TX-PATH42: Accepted flit in ACTIVE across all 5 legal lane maps x both clock modes
+        // TX-PATH42, TX-PATH44 (degraded modes), TX-PATH46 (active bursts): Accepted flit in ACTIVE across all 5 legal lane maps x both clock modes
         active_x_map_x_halfrate: cross cp_tx_encoding, lane_map, cp_halfrate
             iff (rdi_lp_irdy && rdi_lp_valid && rdi_pl_trdy) {
             bins x16_diff      = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b011} && binsof(cp_halfrate.diff_clk);
@@ -731,10 +723,10 @@ class tx_coverage_collector extends uvm_component;
         else if (t.i_lp_data === rdi_seq_item::INC_BYTES_FLIT) data_pat = rdi_seq_item::FLIT_INC_BYTES;
         else                                                   data_pat = rdi_seq_item::FLIT_RANDOM;
 
-        // Sample per-cycle RDI coverage (TX-IO-01, 03, 06-13)
+        // Sample per-cycle RDI coverage (TX-IO-01, 03, 06-12, TX-PATH43, 44, 46)
         rdi_cvg.sample();
-
-        // Update state counters and sample per-accepted-flit coverage (TX-IO-04, 05, 14)
+        sample_cross_rdi_ltsm();
+        // Update state counters and sample per-accepted-flit coverage (TX-IO-04, 05, 14, 16, TX-PATH43, 46)
         if (rdi_reset) begin
             // Clear all counters during reset
             irdy_only_cnt   = 0;
@@ -784,7 +776,6 @@ class tx_coverage_collector extends uvm_component;
             if (rdi_lp_valid && !rdi_pl_trdy) valid_wait_cnt++;
         end
 
-        sample_cross_rdi_ltsm();
     endfunction
 
     local function void sample_cross_lanes();

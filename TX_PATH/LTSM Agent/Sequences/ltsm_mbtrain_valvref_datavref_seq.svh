@@ -14,9 +14,13 @@ class ltsm_mbtrain_valvref_datavref_seq extends ltsm_base_sequence;
          $sformatf("Running target encoding: %0s", target_enc.name()), UVM_MEDIUM)
       send_enc(target_enc);
       rand_sweeps ();
-      repeat (num_sweeps) begin
-        send_enc(ENC_RX_EYE_LFSR_CLEAR);
-        send_enc(ENC_RX_EYE_PAT_GEN);
+      else if (target_enc == ENC_MBTRAIN_VALVREF || target_enc==ENC_MBTRAIN_DATAVREF)begin
+        repeat (num_sweeps) begin
+          ltsm_encodings_e rx_pt_q[$] = rx_point_tests_q;
+                while(rx_pt_q.size() > 0) begin
+                 send_enc(rx_pt_q.pop_front());
+                end
+        end
       end
     end
   endtask

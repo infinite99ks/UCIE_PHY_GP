@@ -42,7 +42,7 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
       ENC_DTC1_END_HND,
     //-----MBTRAIN.DATATRAINVREF-----
       ENC_MBTRAIN_DATATRAINVREF,
-      ENC_VALTRAINVREF_END_HND,
+      ENC_DATATRAINVREF_END_HND ,
     //-----MBTRAIN.RXDESKEW-----
       ENC_MBTRAIN_RXDESKEW,
       ENC_RXDESKEW_EQ_PRESET_HND,
@@ -64,7 +64,6 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
         rand_sweeps ();
         repeat (num_sweeps) begin
           ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
-                send_enc(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
                 while(tx_pt_q.size() > 0) begin
                  send_enc(tx_pt_q.pop_front());
                 end
@@ -74,7 +73,6 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
         rand_sweeps ();
         repeat (num_sweeps) begin
           ltsm_encodings_e rx_pt_q[$] = rx_point_tests_q;
-                send_enc(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
                 while(rx_pt_q.size() > 0) begin
                  send_enc(rx_pt_q.pop_front());
                 end

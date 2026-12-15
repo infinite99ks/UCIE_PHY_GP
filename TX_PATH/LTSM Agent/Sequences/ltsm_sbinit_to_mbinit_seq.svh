@@ -15,7 +15,6 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
         ENC_SBINIT_DONE_HND,
     // -----MBINIT.PARAM-----
         ENC_MBINIT_PARAM,
-        //ENC_MBINIT_CAL,
     // -----MBINIT.CAL-----
         ENC_MBINIT_CAL,
     // -----MBINIT.REPAIRCLK-----

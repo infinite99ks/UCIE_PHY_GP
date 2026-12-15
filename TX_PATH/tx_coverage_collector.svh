@@ -25,9 +25,37 @@ class tx_coverage_collector extends uvm_component;
     logic valid_lane;
     logic [15:0] data_lanes;
 
-    // Readiness flags for cross coverage across two separate monitors
+    // Readiness flags for cross coverage across separate monitors
     bit m_ltsm_seen;
     bit m_tx_link_seen;
+    bit m_rdi_seen;
+
+    // Timestamps so RDI x LTSM cross samples once per i_clk_l edge after both monitors update
+    time m_ltsm_time;
+    time m_rdi_time;
+
+    // Signals from RDI agent (scalar snapshots; avoids storing 2048-bit i_lp_data)
+    logic                        rdi_reset;
+    logic                        rdi_lp_irdy;
+    logic                        rdi_lp_valid;
+    logic                        rdi_pl_trdy;
+    logic [2:0]                  rdi_lane_map_code;
+    rdi_seq_item::flit_pattern_e data_pat;
+
+    // TX-IO-05: Counters and sampled delays for RDI handshake timing variants
+    int irdy_only_cnt  = 0; // cycles i_lp_irdy=1 while i_lp_valid=0
+    int valid_only_cnt = 0; // cycles i_lp_valid=1 while i_lp_irdy=0
+    int valid_wait_cnt = 0; // backpressure cycles: i_lp_valid=1 while o_pl_trdy=0
+    int irdy_to_valid_delay; // >0: irdy led, 0: same cycle, <0: valid led
+    int valid_to_trdy_delay; // >=0: stall cycles waited for o_pl_trdy=1
+
+    // TX-IO-14: Idle gap length before burst start
+    int idle_cnt     = 0; // consecutive idle cycles (i_lp_irdy=0 && i_lp_valid=0)
+    int pre_idle_len = 0; // idle cycles immediately preceding an accepted flit
+
+    // TX-IO-04: Zero-bubble consecutive back-to-back accepted flits
+    int         consec_flit_cnt = 0;      // consecutive accepted flits without dropping irdy/valid
+    logic [2:0] prev_lane_map   = 3'b000; // lane map code of previous flit in burst
 
     covergroup ltsm_cvg;
 
@@ -338,10 +366,314 @@ class tx_coverage_collector extends uvm_component;
 
     endgroup
 
+    //==================================================
+    // RDI Per-Cycle Coverage (TX-IO-01, 03, 06-13)
+    // Sampled on every i_clk_l cycle inside write_rdi()
+    //==================================================
+    covergroup rdi_cvg;
+        option.per_instance = 1;
+        option.at_least     = 1;
+
+        i_lp_irdy: coverpoint rdi_lp_irdy {
+            bins high = {1};
+            bins low  = {0};
+        }
+
+        i_lp_valid: coverpoint rdi_lp_valid {
+            bins high = {1};
+            bins low  = {0};
+        }
+
+        i_reset: coverpoint rdi_reset {
+            bins asserted   = {1};
+            bins deasserted = {0};
+        }
+
+        o_pl_trdy: coverpoint rdi_pl_trdy {
+            bins high = {1};
+            bins low  = {0};
+        }
+
+        // Classified 2048-bit flit payload pattern
+        i_lp_data_pat: coverpoint data_pat {
+            bins ones      = {rdi_seq_item::FLIT_ALL_ONES};
+            bins zeros     = {rdi_seq_item::FLIT_ALL_ZEROS};
+            bins all_A     = {rdi_seq_item::FLIT_ALT_AA};
+            bins all_5     = {rdi_seq_item::FLIT_ALT_55};
+            bins inc_bytes = {rdi_seq_item::FLIT_INC_BYTES};
+            bins random    = {rdi_seq_item::FLIT_RANDOM};
+        }
+
+        // Legal width modes (1..5) and unsupported codes (0, 6, 7)
+        lane_map_code: coverpoint rdi_lane_map_code {
+            bins legal[]   = {[1:5]};
+            bins illegal[] = {0, 6, 7};
+        }
+
+        // TX-IO-01: All 8 combinations of RDI handshake signals
+        handshake: cross i_lp_irdy, i_lp_valid, o_pl_trdy;
+
+        // Flit acceptance condition (all 3 handshake signals high)
+        accept: coverpoint (rdi_lp_irdy && rdi_lp_valid && rdi_pl_trdy) {
+            bins yes = {1};
+            bins no  = {0};
+        }
+
+        // TX-IO-06..10 & TX-IO-12: Accepted flit in every legal lane map mode
+        legal_accepted: cross lane_map_code, accept {
+            bins x16_accepted      = binsof(lane_map_code) intersect {3'b011} && binsof(accept.yes);
+            bins x8_lower_accepted = binsof(lane_map_code) intersect {3'b001} && binsof(accept.yes);
+            bins x8_upper_accepted = binsof(lane_map_code) intersect {3'b010} && binsof(accept.yes);
+            bins x4_lower_accepted = binsof(lane_map_code) intersect {3'b100} && binsof(accept.yes);
+            bins x4_upper_accepted = binsof(lane_map_code) intersect {3'b101} && binsof(accept.yes);
+            ignore_bins other      = binsof(lane_map_code.illegal) || binsof(accept.no);
+        }
+
+        // TX-IO-13: Unsupported lane map codes (000, 110, 111)
+        illegal_not_accepted: cross lane_map_code, accept {
+            bins code_000_not_accepted = binsof(lane_map_code) intersect {3'b000} && binsof(accept.no);
+            bins code_110_not_accepted = binsof(lane_map_code) intersect {3'b110} && binsof(accept.no);
+            bins code_111_not_accepted = binsof(lane_map_code) intersect {3'b111} && binsof(accept.no);
+            ignore_bins other          = binsof(lane_map_code.legal) || binsof(accept.yes);
+        }
+
+        // TX-IO-03: Measured o_pl_trdy low duration after an accepted flit (2=x16, 4=x8, 8=x4)
+        trdy_low: coverpoint rdi_pl_trdy {
+            bins low2 = (1 => 0 [*2] => 1);
+            bins low4 = (1 => 0 [*4] => 1);
+            bins low8 = (1 => 0 [*8] => 1);
+        }
+
+        code_x_low: cross lane_map_code, trdy_low {
+            bins x16_low2      = binsof(lane_map_code) intersect {3'b011} && binsof(trdy_low.low2);
+            bins x8_lower_low4 = binsof(lane_map_code) intersect {3'b001} && binsof(trdy_low.low4);
+            bins x8_upper_low4 = binsof(lane_map_code) intersect {3'b010} && binsof(trdy_low.low4);
+            bins x4_lower_low8 = binsof(lane_map_code) intersect {3'b100} && binsof(trdy_low.low8);
+            bins x4_upper_low8 = binsof(lane_map_code) intersect {3'b101} && binsof(trdy_low.low8);
+            ignore_bins other =
+                binsof(lane_map_code.illegal) ||
+                (binsof(lane_map_code) intersect {3'b011}         && !binsof(trdy_low.low2)) ||
+                (binsof(lane_map_code) intersect {3'b001, 3'b010} && !binsof(trdy_low.low4)) ||
+                (binsof(lane_map_code) intersect {3'b100, 3'b101} && !binsof(trdy_low.low8));
+        }
+
+        // TX-IO-11: Incrementing-bytes flit accepted in every legal mode (feeds scoreboard byte/bit-order check)
+        inc_bytes_x_map: cross lane_map_code, i_lp_data_pat, accept {
+            bins x16_inc      = binsof(lane_map_code) intersect {3'b011} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
+            bins x8_lower_inc = binsof(lane_map_code) intersect {3'b001} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
+            bins x8_upper_inc = binsof(lane_map_code) intersect {3'b010} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
+            bins x4_lower_inc = binsof(lane_map_code) intersect {3'b100} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
+            bins x4_upper_inc = binsof(lane_map_code) intersect {3'b101} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
+            ignore_bins other = binsof(lane_map_code.illegal) || !binsof(i_lp_data_pat.inc_bytes) || binsof(accept.no);
+        }
+    endgroup
+
+    //==================================================
+    // RDI Per-Accepted-Flit Traffic & Timing Coverage
+    // Covers TX-IO-04 (b2b bursts), TX-IO-05 (timing variants), TX-IO-14 (pre-burst idle)
+    // Sampled once per accepted flit (rdi_lp_irdy && rdi_lp_valid && rdi_pl_trdy)
+    //==================================================
+    covergroup rdi_flit_traffic_cvg;
+        option.per_instance = 1;
+        option.at_least     = 1;
+
+        // Shared legal lane map coverpoint (used by TX-IO-04 and TX-IO-14)
+        cp_lane_map: coverpoint rdi_lane_map_code {
+            bins x16      = {3'b011};
+            bins x8_lower = {3'b001};
+            bins x8_upper = {3'b010};
+            bins x4_lower = {3'b100};
+            bins x4_upper = {3'b101};
+        }
+
+        // --- TX-IO-05: Input handshake lead/lag skew vs. o_pl_trdy stall delay ---
+        cp_irdy_to_valid: coverpoint irdy_to_valid_delay {
+            bins valid_leads_long  = {[-10:-4]}; // valid asserted 4..10 cycles before irdy
+            bins valid_leads_short = {[-3:-1]};  // valid asserted 1..3 cycles before irdy
+            bins same_cycle        = {0};        // irdy and valid asserted together
+            bins irdy_leads_short  = {[1:3]};    // irdy asserted 1..3 cycles before valid
+            bins irdy_leads_long   = {[4:10]};   // irdy asserted 4..10 cycles before valid
+        }
+
+        cp_valid_to_trdy: coverpoint valid_to_trdy_delay {
+            bins immediate   = {0};     // accepted immediately (o_pl_trdy already high)
+            bins short_stall = {[1:3]}; // waited 1..3 cycles for o_pl_trdy
+            bins long_stall  = {[4:8]}; // waited 4..8 cycles for o_pl_trdy (x8/x4 backpressure)
+        }
+
+        cross_timing: cross cp_irdy_to_valid, cp_valid_to_trdy {
+            bins vld_long_imm     = binsof(cp_irdy_to_valid.valid_leads_long)  && binsof(cp_valid_to_trdy.immediate);
+            bins vld_long_stall_s = binsof(cp_irdy_to_valid.valid_leads_long)  && binsof(cp_valid_to_trdy.short_stall);
+            bins vld_long_stall_l = binsof(cp_irdy_to_valid.valid_leads_long)  && binsof(cp_valid_to_trdy.long_stall);
+
+            bins vld_short_imm     = binsof(cp_irdy_to_valid.valid_leads_short) && binsof(cp_valid_to_trdy.immediate);
+            bins vld_short_stall_s = binsof(cp_irdy_to_valid.valid_leads_short) && binsof(cp_valid_to_trdy.short_stall);
+            bins vld_short_stall_l = binsof(cp_irdy_to_valid.valid_leads_short) && binsof(cp_valid_to_trdy.long_stall);
+
+            bins same_imm     = binsof(cp_irdy_to_valid.same_cycle) && binsof(cp_valid_to_trdy.immediate);
+            bins same_stall_s = binsof(cp_irdy_to_valid.same_cycle) && binsof(cp_valid_to_trdy.short_stall);
+            bins same_stall_l = binsof(cp_irdy_to_valid.same_cycle) && binsof(cp_valid_to_trdy.long_stall);
+
+            bins irdy_short_imm     = binsof(cp_irdy_to_valid.irdy_leads_short) && binsof(cp_valid_to_trdy.immediate);
+            bins irdy_short_stall_s = binsof(cp_irdy_to_valid.irdy_leads_short) && binsof(cp_valid_to_trdy.short_stall);
+            bins irdy_short_stall_l = binsof(cp_irdy_to_valid.irdy_leads_short) && binsof(cp_valid_to_trdy.long_stall);
+
+            bins irdy_long_imm     = binsof(cp_irdy_to_valid.irdy_leads_long) && binsof(cp_valid_to_trdy.immediate);
+            bins irdy_long_stall_s = binsof(cp_irdy_to_valid.irdy_leads_long) && binsof(cp_valid_to_trdy.short_stall);
+            bins irdy_long_stall_l = binsof(cp_irdy_to_valid.irdy_leads_long) && binsof(cp_valid_to_trdy.long_stall);
+        }
+
+        // --- TX-IO-14: Idle gap before burst start x legal lane map ---
+        // At 1:64 clock ratio, 9+ i_clk_l cycles >= 576 i_dclk (drains even a 512-UI x4 flit)
+        cp_pre_idle: coverpoint pre_idle_len {
+            bins short_idle = {[1:8]};
+            bins long_idle  = {[9:$]};
+        }
+
+        cross_idle_x_map: cross cp_lane_map, cp_pre_idle {
+            bins x16_short = binsof(cp_lane_map.x16) && binsof(cp_pre_idle.short_idle);
+            bins x16_long  = binsof(cp_lane_map.x16) && binsof(cp_pre_idle.long_idle);
+
+            bins x8_lower_short = binsof(cp_lane_map.x8_lower) && binsof(cp_pre_idle.short_idle);
+            bins x8_lower_long  = binsof(cp_lane_map.x8_lower) && binsof(cp_pre_idle.long_idle);
+
+            bins x8_upper_short = binsof(cp_lane_map.x8_upper) && binsof(cp_pre_idle.short_idle);
+            bins x8_upper_long  = binsof(cp_lane_map.x8_upper) && binsof(cp_pre_idle.long_idle);
+
+            bins x4_lower_short = binsof(cp_lane_map.x4_lower) && binsof(cp_pre_idle.short_idle);
+            bins x4_lower_long  = binsof(cp_lane_map.x4_lower) && binsof(cp_pre_idle.long_idle);
+
+            bins x4_upper_short = binsof(cp_lane_map.x4_upper) && binsof(cp_pre_idle.short_idle);
+            bins x4_upper_long  = binsof(cp_lane_map.x4_upper) && binsof(cp_pre_idle.long_idle);
+        }
+
+        // --- TX-IO-04: Consecutive zero-bubble back-to-back flit bursts x legal lane map ---
+        cp_consec_flits: coverpoint consec_flit_cnt {
+            bins single          = {1};
+            bins two             = {2};
+            bins burst_3_49      = {[3:49]};
+            bins burst_50_999    = {[50:999]};
+            bins burst_1000_plus = {[1000:$]};
+        }
+
+        cross_b2b_x_map: cross cp_lane_map, cp_consec_flits {
+            bins x16_1         = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.single);
+            bins x16_2         = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.two);
+            bins x16_3_49      = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_3_49);
+            bins x16_50_999    = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_50_999);
+            bins x16_1000_plus = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_1000_plus);
+
+            bins x8_lower_1         = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.single);
+            bins x8_lower_2         = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.two);
+            bins x8_lower_3_49      = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_3_49);
+            bins x8_lower_50_999    = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_50_999);
+            bins x8_lower_1000_plus = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_1000_plus);
+
+            bins x8_upper_1         = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.single);
+            bins x8_upper_2         = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.two);
+            bins x8_upper_3_49      = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_3_49);
+            bins x8_upper_50_999    = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_50_999);
+            bins x8_upper_1000_plus = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_1000_plus);
+
+            bins x4_lower_1         = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.single);
+            bins x4_lower_2         = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.two);
+            bins x4_lower_3_49      = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_3_49);
+            bins x4_lower_50_999    = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_50_999);
+            bins x4_lower_1000_plus = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_1000_plus);
+
+            bins x4_upper_1         = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.single);
+            bins x4_upper_2         = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.two);
+            bins x4_upper_3_49      = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_3_49);
+            bins x4_upper_50_999    = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_50_999);
+            bins x4_upper_1000_plus = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_1000_plus);
+        }
+    endgroup
+
+    //==================================================
+    // RDI x LTSM Cross Coverage (TX-IO-02, TX-IO-13, TX-PATH42)
+    // Sampled via sample_cross_rdi_ltsm() once both monitors have reported on the same i_clk_l edge
+    //==================================================
+    covergroup rdi_ltsm_cvg;
+        option.per_instance = 1;
+        option.at_least     = 1;
+
+        cp_tx_encoding: coverpoint state_encodings {
+            bins active       = { ENC_ACTIVE };
+            bins non_active[] = {
+                ENC_RESET, ENC_SBINIT, ENC_MBINIT_PARAM, ENC_MBINIT_CAL,
+                ENC_MBINIT_REPAIRCLK, ENC_MBINIT_REPAIRCLK_PAT_GEN,
+                ENC_MBINIT_REPAIRVAL, ENC_MBINIT_REPAIRVAL_PAT_GEN,
+                ENC_MBINIT_REVERSAL, ENC_MBINIT_REVERSAL_PER_LANE, ENC_MBINIT_REVERSAL_APPLY,
+                ENC_MBINIT_REPAIRMB, ENC_MBINIT_REPAIRMB_APPLY_DEGRADE,
+                ENC_MBTRAIN_VALVREF, ENC_MBTRAIN_DATAVREF,
+                ENC_MBTRAIN_DTC1, ENC_MBTRAIN_RXCLKCAL,
+                ENC_MBTRAIN_VALTRAINVREF, ENC_MBTRAIN_RXDESKEW, ENC_MBTRAIN_DTC2,
+                ENC_MBTRAIN_LINKSPEED, ENC_MBTRAIN_REPAIR, ENC_MBTRAIN_REPAIR_APPLY_DEGRADE,
+                ENC_MBTRAIN_SPEEDIDLE, ENC_MBTRAIN_TXSELFCAL,
+                ENC_PHYRETRAIN, ENC_TRAINERROR,
+                ENC_MBTRAIN_VALTRAINCENTER, ENC_MBTRAIN_DATATRAINVREF,
+                ENC_LINKINIT, ENC_L1,
+                ENC_TX_EYE_LFSR_CLEAR, ENC_TX_EYE_PAT_GEN,
+                ENC_RX_EYE_LFSR_CLEAR, ENC_RX_EYE_PAT_GEN
+            };
+        }
+
+        cp_pl_trdy: coverpoint rdi_pl_trdy {
+            bins high = {1};
+            bins low  = {0};
+        }
+        lane_map: coverpoint rdi_lane_map_code{
+            bins legal[]   = {[1:5]};
+            bins illegal[] = {0, 6, 7};
+        }
+
+        cp_halfrate: coverpoint half_rate_e {
+            bins diff_clk = { DIFFERENTAIL_CLOCK };
+            bins quad_clk = { QUADRATURE_CLOCK };
+        }
+        // TX-IO-02: o_pl_trdy must be low in every non-ACTIVE state while LP drives (irdy && valid)
+        encoding_x_trdy: cross cp_tx_encoding, cp_pl_trdy iff (rdi_lp_irdy && rdi_lp_valid) {
+            bins active_trdy_high             = binsof(cp_tx_encoding.active)     && binsof(cp_pl_trdy.high);
+            bins active_trdy_low              = binsof(cp_tx_encoding.active)     && binsof(cp_pl_trdy.low);
+            illegal_bins non_active_trdy_high = binsof(cp_tx_encoding.non_active) && binsof(cp_pl_trdy.high);
+        }
+        // TX-IO-13: driving illegal lane codes in active state with irdy and valid
+        encoding_x_lane_map: cross cp_tx_encoding, lane_map iff (rdi_lp_irdy && rdi_lp_valid){
+            bins active_illegal = binsof(cp_tx_encoding.active) && binsof(lane_map.illegal);
+            ignore_bins active_legal = binsof(cp_tx_encoding.active) && binsof(lane_map.legal);
+            ignore_bins non_active_legal = binsof(cp_tx_encoding.non_active) && binsof(lane_map.legal);
+            ignore_bins non_active_illegal = binsof(cp_tx_encoding.non_active) && binsof(lane_map.illegal);
+        }
+
+        // TX-PATH42: Accepted flit in ACTIVE across all 5 legal lane maps x both clock modes
+        active_x_map_x_halfrate: cross cp_tx_encoding, lane_map, cp_halfrate
+            iff (rdi_lp_irdy && rdi_lp_valid && rdi_pl_trdy) {
+            bins x16_diff      = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b011} && binsof(cp_halfrate.diff_clk);
+            bins x16_quad      = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b011} && binsof(cp_halfrate.quad_clk);
+
+            bins x8_lower_diff = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b001} && binsof(cp_halfrate.diff_clk);
+            bins x8_lower_quad = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b001} && binsof(cp_halfrate.quad_clk);
+
+            bins x8_upper_diff = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b010} && binsof(cp_halfrate.diff_clk);
+            bins x8_upper_quad = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b010} && binsof(cp_halfrate.quad_clk);
+
+            bins x4_lower_diff = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b100} && binsof(cp_halfrate.diff_clk);
+            bins x4_lower_quad = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b100} && binsof(cp_halfrate.quad_clk);
+
+            bins x4_upper_diff = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b101} && binsof(cp_halfrate.diff_clk);
+            bins x4_upper_quad = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b101} && binsof(cp_halfrate.quad_clk);
+
+            ignore_bins other  = binsof(cp_tx_encoding.non_active) || binsof(lane_map.illegal);
+        }
+    endgroup
+
     function new(string name, uvm_component parent);
         super.new(name, parent);
-        ltsm_cvg = new();
-        tx_lanes_cvg= new();
+        ltsm_cvg             = new();
+        tx_lanes_cvg         = new();
+        rdi_cvg              = new();
+        rdi_flit_traffic_cvg = new();
+        rdi_ltsm_cvg         = new();
     endfunction
 
     function void build_phase(uvm_phase phase);
@@ -356,12 +688,14 @@ class tx_coverage_collector extends uvm_component;
     //==================================================
     virtual function void write_ltsm(ltsm_seq_item t);
         m_ltsm_seen     = 1'b1;
+        m_ltsm_time     = $time;
         state_encodings = t.i_tx_encoding;
         map_encodings   = t.i_lane_map_code;
         half_rate_e     = t.i_halfrate;
         m_tx_done       = t.o_tx_done;
         ltsm_cvg.sample();
         sample_cross_lanes();
+        sample_cross_rdi_ltsm();
     endfunction
     
     //==================================================
@@ -381,12 +715,87 @@ class tx_coverage_collector extends uvm_component;
     // RDI WRITE
     //==================================================
     virtual function void write_rdi(rdi_seq_item t);
-        // To be implemented
+        m_rdi_seen        = 1'b1;
+        m_rdi_time        = $time;
+        rdi_reset         = t.i_reset;
+        rdi_lp_irdy       = t.i_lp_irdy;
+        rdi_lp_valid      = t.i_lp_valid;
+        rdi_pl_trdy       = t.o_pl_trdy;
+        rdi_lane_map_code = t.i_lane_map_code;
+
+        // Classify 2048-bit payload directly from transaction without storing a 2048-bit copy
+        if      (t.i_lp_data === {2048{1'b1}})                 data_pat = rdi_seq_item::FLIT_ALL_ONES;
+        else if (t.i_lp_data === {2048{1'b0}})                 data_pat = rdi_seq_item::FLIT_ALL_ZEROS;
+        else if (t.i_lp_data === {256{8'hAA}})                 data_pat = rdi_seq_item::FLIT_ALT_AA;
+        else if (t.i_lp_data === {256{8'h55}})                 data_pat = rdi_seq_item::FLIT_ALT_55;
+        else if (t.i_lp_data === rdi_seq_item::INC_BYTES_FLIT) data_pat = rdi_seq_item::FLIT_INC_BYTES;
+        else                                                   data_pat = rdi_seq_item::FLIT_RANDOM;
+
+        // Sample per-cycle RDI coverage (TX-IO-01, 03, 06-13)
+        rdi_cvg.sample();
+
+        // Update state counters and sample per-accepted-flit coverage (TX-IO-04, 05, 14)
+        if (rdi_reset) begin
+            // Clear all counters during reset
+            irdy_only_cnt   = 0;
+            valid_only_cnt  = 0;
+            valid_wait_cnt  = 0;
+            idle_cnt        = 0;
+            consec_flit_cnt = 0;
+        end else if (!rdi_lp_irdy && !rdi_lp_valid) begin
+            // Idle gap: break any b2b burst, clear handshake counters, and count idle cycles
+            irdy_only_cnt   = 0;
+            valid_only_cnt  = 0;
+            valid_wait_cnt  = 0;
+            idle_cnt++;
+            consec_flit_cnt = 0;
+        end else if (rdi_lp_irdy && rdi_lp_valid && rdi_pl_trdy) begin
+            // Flit accepted: latch timing/idle/burst metrics, sample once, then reset cycle counters
+            irdy_to_valid_delay = irdy_only_cnt - valid_only_cnt;
+            valid_to_trdy_delay = valid_wait_cnt;
+            pre_idle_len        = idle_cnt;
+
+            if (consec_flit_cnt > 0 && rdi_lane_map_code === prev_lane_map) begin
+                consec_flit_cnt++;
+            end else begin
+                consec_flit_cnt = 1;
+            end
+            prev_lane_map = rdi_lane_map_code;
+
+            rdi_flit_traffic_cvg.sample();
+
+            irdy_only_cnt  = 0;
+            valid_only_cnt = 0;
+            valid_wait_cnt = 0;
+            idle_cnt       = 0;
+        end else begin
+            // Pre-acceptance phase: track lead/lag skew and o_pl_trdy backpressure (preserve idle_cnt)
+            // Dropping either irdy or valid breaks a zero-bubble back-to-back burst; trdy stalls do not
+            if (!rdi_lp_irdy || !rdi_lp_valid) consec_flit_cnt = 0;
+
+            if (rdi_lp_irdy && !rdi_lp_valid) begin
+                irdy_only_cnt++;
+                valid_only_cnt = 0;
+            end else if (!rdi_lp_irdy && rdi_lp_valid) begin
+                valid_only_cnt++;
+                irdy_only_cnt = 0;
+            end
+
+            if (rdi_lp_valid && !rdi_pl_trdy) valid_wait_cnt++;
+        end
+
+        sample_cross_rdi_ltsm();
     endfunction
 
     local function void sample_cross_lanes();
         if (m_ltsm_seen && m_tx_link_seen) begin
             tx_lanes_cvg.sample();
+        end
+    endfunction
+
+    local function void sample_cross_rdi_ltsm();
+        if (m_ltsm_seen && m_rdi_seen && (m_ltsm_time == m_rdi_time)) begin
+            rdi_ltsm_cvg.sample();
         end
     endfunction
     

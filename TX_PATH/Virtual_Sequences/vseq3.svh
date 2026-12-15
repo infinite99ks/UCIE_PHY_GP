@@ -1,32 +1,23 @@
-//----- This virtual sequence will test scenario 3 (RESET ->MBINIT-> .....-> MBTRAIN.LINKSPPED -> MBTRAIN.SPEEDIDLE->....->ACTIVE)
+// scenario 3: MBTRAIN.LINKSPEED -> PHYRETRAIN -> MBTRAIN.SPEEDIDLE Loop
+// ---------------------------------------------------------------------------
+// RESET -> SBINIT -> MBINIT -> MBTRAIN.VALVREF -> MBTRAIN.DATAVREF
+// -> MBTRAIN.SPEEDIDLE -> MBTRAIN.TXSELFCAL -> ... -> MBTRAIN.DATATRAINCENTER2
+// MBTRAIN.LINKSPEED -> PHYRETRAIN -> re-enters (MBTRAIN.SPEEDIDLE)
+// -> MBTRAIN.TXSELFCAL -> ... -> MBTRAIN.DATATRAINCENTER2 -> MBTRAIN.LINKSPEED -> LINKINIT -> ACTIVE
+// ---------------------------------------------------------------------------
 class vseq3 extends vseq_base;
     `uvm_object_utils(vseq3)
 
     function new(string name = "vseq3");
         super.new(name);
-    endfunction //new()
+    endfunction 
 
-    task body();
-
-        ltsm_mbtrain_linkspeed_to_speedidle_seq mbtrain_linkspeed_to_speedidle_seq ;
-        ltsm_active_seq                      active_seq;
-        active_seq                      = ltsm_active_seq::type_id::create("active_seq");
-        mbtrain_linkspeed_to_speedidle_seq = ltsm_mbtrain_linkspeed_to_speedidle_seq::type_id::create("mbtrain_linkspeed_to_speedidle_seq");
-
-        init_ltsm_common_sequences();
-        set_sqr_handles();
-
-        reset_seq.start(ltsm_sqr);
-        sbinit_mbinit_seq.start(ltsm_sqr);
-        mbtrain_valvref_datavref_seq.start(ltsm_sqr);
+    virtual task run_middle();
+        mbtrain_linkspeed_to_phyretrain_seq = ltsm_mbtrain_linkspeed_to_phyretrain_seq::type_id::create("mbtrain_linkspeed_to_phyretrain_seq");
+        phyretrain_seq                      = ltsm_phyretrain_seq::type_id::create("phyretrain_seq");
+        mbtrain_linkspeed_to_phyretrain_seq.start(ltsm_sqr);
+        phyretrain_seq.start(ltsm_sqr);
         mbtrain_speedidle_seq.start(ltsm_sqr);
         mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
-        mbtrain_linkspeed_to_speedidle_seq.start(ltsm_sqr);
-        //re-enter to mbtrain.speedidle
-        mbtrain_speedidle_seq.start(ltsm_sqr);
-        mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
-        mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
-        active_seq.start(ltsm_sqr);
-       
     endtask
 endclass 

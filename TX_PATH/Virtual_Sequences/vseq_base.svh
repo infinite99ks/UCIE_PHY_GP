@@ -1,3 +1,11 @@
+// scenario 1: Default Flow without any loops or returns to previous states
+// ---------------------------------------------------------------------------
+// RESET -> SBINIT -> MBINIT -> MBTRAIN.VALVREF -> MBTRAIN.DATAVREF
+// -> MBTRAIN.SPEEDIDLE -> MBTRAIN.TXSELFCAL -> MBTRAIN.RXCLKCAL
+// -> MBTRAIN.VALTRAINCENTER -> MBTRAIN.VALTRAINVREF -> MBTRAIN.DATATRAINCENTER1
+// -> MBTRAIN.DATATRAINVREF -> MBTRAIN.RXDESKEW -> MBTRAIN.DATATRAINCENTER2
+// -> MBTRAIN.LINKSPEED -> LINKINIT -> ACTIVE
+// ---------------------------------------------------------------------------
 class vseq_base extends uvm_sequence #(uvm_sequence_item);
     `uvm_object_utils(vseq_base)
 
@@ -13,6 +21,14 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
     ltsm_mbtrain_speedidle_seq                      mbtrain_speedidle_seq;
     ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq  mbtrain_txselfcal_to_datatrainCenter2_seq;
     ltsm_mbtrain_linkspeed_to_linkinit_seq          mbtrain_linkspeed_to_linkinit_seq ;
+    ltsm_mbtrain_linkspeed_to_phyretrain_seq        mbtrain_linkspeed_to_phyretrain_seq ;
+    ltsm_mbtrain_linkspeed_to_repair_seq            mbtrain_linkspeed_to_repair_seq ;
+    ltsm_mbtrain_linkspeed_to_speedidle_seq         mbtrain_linkspeed_to_speedidle_seq ;
+    ltsm_mbtrain_repair_seq                         mbtrain_repair_seq;
+    ltsm_phyretrain_seq                             phyretrain_seq;
+    ltsm_trainerror_seq                             trainerror_seq;
+    ltsm_l1_seq                                     l1_seq;
+    ltsm_active_seq                                 active_seq;
     
     function new(string name = "vseq_base");
         super.new(name);
@@ -30,5 +46,26 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
         mbtrain_speedidle_seq                     = ltsm_mbtrain_speedidle_seq::type_id::create("mbtrain_speedidle_seq");
         mbtrain_txselfcal_to_datatrainCenter2_seq = ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq::type_id::create("mbtrain_txselfcal_to_datatrainCenter2_seq");
         mbtrain_linkspeed_to_linkinit_seq         = ltsm_mbtrain_linkspeed_to_linkinit_seq::type_id::create("mbtrain_linkspeed_to_linkinit_seq");
+        active_seq                                = ltsm_active_seq::type_id::create("active_seq");
+    endtask
+
+    // Override this in derived virtual sequences for scenario-specific steps
+    virtual task run_middle();
+    endtask
+
+    task body();
+        set_sqr_handles();
+        init_ltsm_common_sequences();
+
+        reset_seq.start(ltsm_sqr);
+        sbinit_mbinit_seq.start(ltsm_sqr);
+        mbtrain_valvref_datavref_seq.start(ltsm_sqr);
+        mbtrain_speedidle_seq.start(ltsm_sqr);
+        mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
+
+        run_middle();
+
+        mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
+        active_seq.start(ltsm_sqr);
     endtask
 endclass

@@ -6,10 +6,7 @@ class vseq1 extends vseq_base;
     endfunction //new()
 
     task body();
-         // Create the sequences here
-        // a_seq  a = a_seq::type_id::create("a");
-        // b_seq  b = b_seq::type_id::create("b");
-        ////////////////////////////
+         
         ltsm_active_seq  active_seq;
         active_seq  = ltsm_active_seq::type_id::create("active_seq");
         init_ltsm_common_sequences();
@@ -23,15 +20,10 @@ class vseq1 extends vseq_base;
         mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
         active_seq.start(ltsm_sqr);
        
-
-        // Start sequences here
-        // Example
-        
-        // a.start(A1); 
         // fork 
         //     b.start(B); 
         //     a2.start(A2); 
         // join 
         // a.start(A1); 
     endtask
-endclass //vseq1 extends vseq_base
+endclass 

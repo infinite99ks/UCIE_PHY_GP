@@ -7,7 +7,6 @@ class vseq2 extends vseq_base;
     endfunction //new()
 
     task body();
-        init_ltsm_common_sequences();
 
         ltsm_mbtrain_linkspeed_to_repair_seq mbtrain_linkspeed_to_repair_seq ;
         ltsm_mbtrain_repair_seq              mbtrain_repair_seq;
@@ -15,8 +14,7 @@ class vseq2 extends vseq_base;
         active_seq                      = ltsm_active_seq::type_id::create("active_seq");
         mbtrain_linkspeed_to_repair_seq = ltsm_mbtrain_linkspeed_to_repair_seq::type_id::create("mbtrain_linkspeed_to_repair_seq");
         mbtrain_repair_seq              = ltsm_mbtrain_repair_seq::type_id::create("mbtrain_repair_seq");
-    
-
+        init_ltsm_common_sequences();
         set_sqr_handles();
 
         reset_seq.start(ltsm_sqr);

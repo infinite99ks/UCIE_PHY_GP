@@ -6,5 +6,7 @@ class ltsm_phyretrain_seq extends ltsm_base_sequence;
   task body();
     `uvm_info(get_type_name(),"Running PHYRETRAIN",UVM_MEDIUM)
     send_enc(ENC_PHYRETRAIN);
+    send_enc( ENC_PHYRETRAIN_RETRAIN_HND);
+    send_enc(ENC_PHYRETRAIN_START_REQ_HND);
   endtask
 endclass

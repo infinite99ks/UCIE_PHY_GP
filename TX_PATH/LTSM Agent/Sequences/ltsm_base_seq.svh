@@ -61,13 +61,13 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
     endfunction
 
     function logic do_reversal();
-        if (!tr.randomize(tr.apply_degrade))
+        if (!tr.randomize(apply_reversal))
             `uvm_error("RAND", "randomize failed for apply_reversal")
         return tr.apply_reversal;
     endfunction
 
     function logic do_deg();
-        if (!tr.randomize(tr.apply_deg))
+        if (!tr.randomize(apply_deg))
             `uvm_error("RAND", "randomize failed for apply_deg")
         return tr.apply_deg;
     endfunction

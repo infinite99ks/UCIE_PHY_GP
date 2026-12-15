@@ -18,7 +18,7 @@ class ltsm_mbtrain_linkspeed_to_speedidle_seq extends ltsm_base_sequence;
       if(target_enc == ENC_MBTRAIN_LINKSPEED) begin
           ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
                 while(tx_pt_q.size() > 0) begin
-                 send_enc(tx_pt_q.pop());
+                 send_enc(tx_pt_q.pop_front());
                 end
         end
       end

@@ -1,7 +1,7 @@
 typedef enum logic [1:0] {
-  TO_DTC1 = 2'b00;
-  TO_DTC2 = 2'b01;
-  TO_TRAINERROR = 2'b10;
+  TO_DTC1 = 2'b00,
+  TO_DTC2 = 2'b01,
+  TO_TRAINERROR = 2'b10
 } exit_from_rxdeskew;
 
 class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
@@ -21,7 +21,7 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
   endfunction
 
  task body();
-     rand exit_from_rxdeskew exit_state;
+     //rand exit_from_rxdeskew exit_state;
      bit error_flag;
     ltsm_encodings_e enc_q[$] = {
     //-----MBTRAIN.TXSELFCAL-----
@@ -66,7 +66,7 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
           ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
                 send_enc(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
                 while(tx_pt_q.size() > 0) begin
-                 send_enc(tx_pt_q.pop());
+                 send_enc(tx_pt_q.pop_front());
                 end
         end
       end
@@ -76,13 +76,13 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
           ltsm_encodings_e rx_pt_q[$] = rx_point_tests_q;
                 send_enc(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
                 while(rx_pt_q.size() > 0) begin
-                 send_enc(rx_pt_q.pop());
+                 send_enc(rx_pt_q.pop_front());
                 end
         end
       end
       else if (target_enc == ENC_RXDESKEW_DESKEW_OP)begin
           error_flag=0;
-          if(!exit_state.randomize())  `uvm_error("RAND", "randomize failed for exit state of RECESKEW")
+          if(!this.randomize(exit_state))  `uvm_error("RAND", "randomize failed for exit state of RECESKEW")
           if(exit_state == TO_DTC1) begin
               ltsm_encodings_e next_states_q[$] = {
                 ENC_RXDESKEW_DATACENTER_HND,
@@ -100,8 +100,8 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
                 ENC_RXDESKEW_EQ_PRESET_HND,
                 ENC_RXDESKEW_DESKEW_OP};
 
-              while(rx_pt_q.size() > 0) begin
-                  send_enc(next_states_q.pop());
+              while(next_states_q.size() > 0) begin
+                  send_enc(next_states_q.pop_front());
                   end 
           end
           else if (exit_state == TO_TRAINERROR) begin

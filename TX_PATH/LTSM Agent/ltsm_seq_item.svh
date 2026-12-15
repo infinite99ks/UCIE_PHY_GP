@@ -112,7 +112,7 @@ class ltsm_seq_item extends uvm_sequence_item;
     apply_reversal dist {1:/50 , 0:/50};
   }
   constraint deg_c {
-    apply_deg dist {1:/80 , 0:/20}
+    apply_deg dist {1:/80 , 0:/20};
   }
 
   function void post_randomize();

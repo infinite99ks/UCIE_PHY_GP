@@ -99,10 +99,22 @@ class ltsm_seq_item extends uvm_sequence_item;
       ENC_LINKINIT,  ENC_ACTIVE ,  ENC_L1 ,  ENC_TX_EYE_LFSR_CLEAR ,  ENC_TX_EYE_PAT_GEN ,
       ENC_RX_EYE_LFSR_CLEAR ,  ENC_RX_EYE_PAT_GEN };
   }
-    constraint map_encodings{i_lane_map_code == ordered_map_code[idx];}
 
+  
   ltsm_map_encodings_e ordered_map_code[] = {DEGRADE_TO_0_15_LANES,DEGRADE_TO_0_7_LANES,DEGRADE_TO_8_15_LANES,
                                              DEGRADE_TO_0_3_LANES,DEGRADE_TO_4_7_LANES,DEGRADE_NOT_POSSIBLE};
+  constraint map_encodings{i_lane_map_code == ordered_map_code[idx];}
+  
+  rand logic apply_reversal;
+  rand logic apply_deg;
+  
+  constraint reversal_c {
+    apply_reversal dist {1:/50 , 0:/50};
+  }
+  constraint deg_c {
+    apply_deg dist {1:/80 , 0:/20}
+  }
+
   function void post_randomize();
     idx = (idx + 1) % ordered_map_code.size();   // advance, wrap around
   endfunction

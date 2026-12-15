@@ -88,35 +88,133 @@ class ltsm_seq_item extends uvm_sequence_item;
 
   constraint LTSM_Encodings_c {
     i_tx_encoding inside {
-      ENC_RESET, ENC_SBINIT ,  ENC_MBINIT_PARAM ,  ENC_MBINIT_CAL,
-      ENC_MBINIT_REPAIRCLK,  ENC_MBINIT_REPAIRCLK_PAT_GEN,  ENC_MBINIT_REPAIRVAL,
-      ENC_MBINIT_REPAIRVAL_PAT_GEN,  ENC_MBINIT_REVERSAL ,  ENC_MBINIT_REVERSAL_PER_LANE,
-      ENC_MBINIT_REVERSAL_APPLY,  ENC_MBINIT_REPAIRMB,  ENC_MBINIT_REPAIRMB_APPLY_DEGRADE,
-      ENC_MBTRAIN_VALVREF,  ENC_MBTRAIN_DATAVREF,  ENC_MBTRAIN_DTC1,  ENC_MBTRAIN_RXCLKCAL,
-      ENC_MBTRAIN_VALTRAINVREF,  ENC_MBTRAIN_RXDESKEW,  ENC_MBTRAIN_DTC2, ENC_MBTRAIN_LINKSPEED ,
-      ENC_MBTRAIN_REPAIR, ENC_MBTRAIN_REPAIR_APPLY_DEGRADE, ENC_MBTRAIN_SPEEDIDLE,  ENC_MBTRAIN_TXSELFCAL,  ENC_PHYRETRAIN,  
-      ENC_TRAINERROR,  ENC_MBTRAIN_VALTRAINCENTER,  ENC_MBTRAIN_DATATRAINVREF,
-      ENC_LINKINIT,  ENC_ACTIVE ,  ENC_L1 ,  ENC_TX_EYE_LFSR_CLEAR ,  ENC_TX_EYE_PAT_GEN ,
-      ENC_RX_EYE_LFSR_CLEAR ,  ENC_RX_EYE_PAT_GEN };
+        ENC_RESET                        ,
+        // SBINIT
+        ENC_SBINIT                       ,
+        ENC_SBINIT_OUT_OF_RESET          , 
+        ENC_SBINIT_DONE_HND              ,  
+
+        // MBINIT 
+        ENC_MBINIT_PARAM                 ,
+        ENC_MBINIT_CAL                   ,
+
+        ENC_MBINIT_REPAIRCLK             ,
+        ENC_MBINIT_REPAIRCLK_PAT_GEN     ,
+        ENC_REPAIRCLK_RESULT_HND         ,  
+        ENC_REPAIRCLK_DONE_HND           , 
+
+        ENC_MBINIT_REPAIRVAL             ,
+        ENC_MBINIT_REPAIRVAL_PAT_GEN     , 
+        ENC_REPAIRVAL_RESULT_HND         ,  
+        ENC_REPAIRVAL_DONE_HND           ,  
+
+        ENC_MBINIT_REVERSAL              ,
+        ENC_REVERSAL_CLEAR_LOG_HND       ,
+        ENC_MBINIT_REVERSAL_PER_LANE     ,
+        ENC_REVERSAL_RESULT_HND          ,
+        ENC_MBINIT_REVERSAL_APPLY        ,
+        ENC_REVERSAL_DONE_HND            ,
+
+        ENC_MBINIT_REPAIRMB              ,
+        ENC_MBINIT_REPAIRMB_APPLY_DEGRADE,
+        ENC_REPAIRMB_DONE_HND            ,
+
+        ENC_MBTRAIN_VALVREF              ,
+        ENC_VALVREF_END_HND              ,
+
+        ENC_MBTRAIN_DATAVREF             ,
+        ENC_DATAVREF_END_HND             ,
+        
+        ENC_MBTRAIN_DTC1                 ,
+        ENC_DTC1_END_HND                 ,
+
+        ENC_MBTRAIN_RXCLKCAL             ,
+        ENC_RXCLKCAL_CLK_SHIFT_OP        ,  
+        ENC_RXCLKCAL_END_HND             ,
+
+        ENC_MBTRAIN_VALTRAINVREF         ,
+        ENC_VALTRAINVREF_END_HND         , 
+
+        ENC_MBTRAIN_RXDESKEW             ,
+        ENC_RXDESKEW_EQ_PRESET_HND       ,
+        ENC_RXDESKEW_DESKEW_OP           ,
+        ENC_RXDESKEW_DATACENTER_HND      ,
+        ENC_RXDESKEW_END_HND             ,
+        ENC_RXDESKEW_TRAIN_ERROR_HND     ,
+
+        ENC_MBTRAIN_DTC2                 ,
+        ENC_DTC2_END_HND                 ,
+
+        ENC_MBTRAIN_LINKSPEED            ,
+        ENC_LINKSPEED_DONE_HND           ,
+        ENC_LINKSPEED_ERROR_REQ          ,
+        ENC_LINKSPEED_PHY_RETRAIN_HND    ,
+        ENC_LINKSPEED_EXIT_REPAIR_HND    ,
+        ENC_LINKSPEED_EXIT_SPEED_DEGRADE ,
+
+        ENC_MBTRAIN_REPAIR               ,
+        ENC_MBTRAIN_REPAIR_APPLY_DEGRADE ,
+        ENC_REPAIR_END_HND               ,
+
+        ENC_MBTRAIN_SPEEDIDLE            ,
+        ENC_SPEEDIDLE_END_HND            ,
+
+        ENC_MBTRAIN_TXSELFCAL            ,
+        ENC_TXSELFCAL_END_HND            ,  
+        
+        ENC_PHYRETRAIN                   ,
+        ENC_PHYRETRAIN_RETRAIN_HND       ,
+        ENC_PHYRETRAIN_START_REQ_HND     ,
+
+        ENC_TRAINERROR                   ,
+        ENC_TRAINERROR_WAIT              ,
+
+        ENC_MBTRAIN_VALTRAINCENTER       ,
+        ENC_VALTRAINCENTER_END_HND       ,
+
+        ENC_MBTRAIN_DATATRAINVREF        ,
+        ENC_DATATRAINVREF_END_HND        ,
+
+        ENC_LINKINIT                     ,
+        ENC_LINKINIT_LP_WAKE_REQ_HND     ,
+        ENC_LINKINIT_STATE_REQ_HND       ,
+
+        ENC_ACTIVE                       ,
+        ENC_L1                           ,
+        ENC_L1_STATE                     ,
+        ENC_EXIT_HS_HND                  ,
+
+        ENC_D2C_TX_INIT_HND              ,
+        ENC_TX_EYE_LFSR_CLEAR            ,
+        ENC_TX_EYE_PAT_GEN               ,
+        ENC_D2C_TX_RESULT_HND            ,
+        ENC_D2C_TX_END_INIT_HND          ,
+
+        ENC_D2C_RX_INIT_HND              ,
+        ENC_RX_EYE_LFSR_CLEAR            ,
+        ENC_RX_EYE_PAT_GEN               ,
+        ENC_D2C_RX_RESULT_HND            ,
+        ENC_D2C_RX_SWEEP_RESULT_HND      ,
+        ENC_D2C_RX_END_INIT_HND};
   }
 
   
-  ltsm_map_encodings_e ordered_map_code[] = {DEGRADE_TO_0_15_LANES,DEGRADE_TO_0_7_LANES,DEGRADE_TO_8_15_LANES,
-                                             DEGRADE_TO_0_3_LANES,DEGRADE_TO_4_7_LANES,DEGRADE_NOT_POSSIBLE};
-  constraint map_encodings{i_lane_map_code == ordered_map_code[idx];}
+  // ltsm_map_encodings_e ordered_map_code[] = {DEGRADE_TO_0_15_LANES,DEGRADE_TO_0_7_LANES,DEGRADE_TO_8_15_LANES,
+  //                                            DEGRADE_TO_0_3_LANES,DEGRADE_TO_4_7_LANES,DEGRADE_NOT_POSSIBLE};
+  // constraint map_encodings{i_lane_map_code == ordered_map_code[idx];}
   
-  rand logic apply_reversal;
-  rand logic apply_deg;
+  // rand logic apply_reversal;
+  // rand logic apply_deg;
   
-  constraint reversal_c {
-    apply_reversal dist {1:/50 , 0:/50};
-  }
-  constraint deg_c {
-    apply_deg dist {1:/80 , 0:/20};
-  }
+  // constraint reversal_c {
+  //   apply_reversal dist {1:/50 , 0:/50};
+  // }
+  // constraint deg_c {
+  //   apply_deg dist {1:/80 , 0:/20};
+  // }
 
-  function void post_randomize();
-    idx = (idx + 1) % ordered_map_code.size();   // advance, wrap around
-  endfunction
+  // function void post_randomize();
+  //   idx = (idx + 1) % ordered_map_code.size();   // advance, wrap around
+  // endfunction
 
 endclass

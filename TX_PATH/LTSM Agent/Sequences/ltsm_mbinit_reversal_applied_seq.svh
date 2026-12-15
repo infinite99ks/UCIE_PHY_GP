@@ -6,7 +6,7 @@ class ltsm_mbinit_reversal_applied_seq extends ltsm_base_sequence;
   endfunction
 
   task body();
-    ltsm_encodings_e enc_q[$] = {ENC_MBINIT_REVERSAL,ENC_MBINIT_REVERSAL_PER_LANE,ENC_MBINIT_REVERSAL_APPLY,ENC_MBINIT_REVERSAL_PER_LANE};
+    ltsm_encodings_e enc_q[$] = {ENC_MBINIT_REVERSAL,ENC_REVERSAL_CLEAR_LOG_HND,ENC_MBINIT_REVERSAL_PER_LANE,ENC_REVERSAL_RESULT_HND,ENC_MBINIT_REVERSAL_APPLY,ENC_MBINIT_REVERSAL_PER_LANE, ENC_REVERSAL_DONE_HND};
 
     `uvm_info(get_type_name(), "Running MBINIT.REVERSAL sequence with applying reversal mode", UVM_MEDIUM)
     while (enc_q.size() > 0) begin

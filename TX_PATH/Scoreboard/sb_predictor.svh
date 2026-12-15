@@ -12,7 +12,10 @@ class sb_predictor extends uvm_component;
     
     uvm_analysis_imp_ltsm_prd #(ltsm_seq_item, sb_predictor) imp_ltsm;
     uvm_analysis_imp_rdi_prd #(rdi_seq_item,  sb_predictor) imp_rdi;
-    
+    // Sends 1 expected active_flit_pkt per accepted RDI flit to cmp.rdi_exp_ap
+    // (kept separate from training results_ap so sb_calc_exp path stays unaffected)
+    uvm_analysis_port #(active_flit_pkt) rdi_results_ap;
+
     //goes to the comparator
     uvm_analysis_port #(link_seq_item) results_ap; 
 
@@ -28,6 +31,11 @@ class sb_predictor extends uvm_component;
     int pattern_counter;
     int iterations_counter;
 
+    // Clock mode and 16-lane PRBS23 scrambler state for ACTIVE flit prediction
+    half_rate_enable_e cur_halfrate = DIFFERENTAIL_CLOCK;
+    bit [22:0]         lfsr_state [0:15];
+    
+
     function new(string name, uvm_component parent);
         super.new(name, parent);
     endfunction 
@@ -37,6 +45,7 @@ class sb_predictor extends uvm_component;
         results_ap = new("results_ap", this);
         imp_ltsm = new("imp_ltsm", this);
         imp_rdi = new("imp_rdi", this);
+        rdi_results_ap= new("rdi_results_ap", this);
     endfunction 
 
     // function void write(trans1 t); 

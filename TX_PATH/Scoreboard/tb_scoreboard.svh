@@ -38,5 +38,11 @@ class tb_scoreboard extends uvm_scoreboard;
         link_axp.connect(cmp.out_ap); 
         // Connect predictor to comparator predicted fifo
         prd.results_ap.connect(cmp.exp_ap); 
+
+        // Feed live LTSM state/reset to comparator (for ACTIVE gating & reset flush)
+        ltsm_axp.connect(cmp.imp_ltsm);
+        // Dedicated ACTIVE flit channel (active_flit_pkt), separate from training results_ap
+        prd.rdi_results_ap.connect(cmp.rdi_exp_ap);
+
     endfunction 
 endclass

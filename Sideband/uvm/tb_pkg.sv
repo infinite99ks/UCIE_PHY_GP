@@ -14,6 +14,8 @@
 package tb_pkg;
   import uvm_pkg::*;
 
+  typedef enum {packet, raw} kind_e; // For phylink agent.
+
   // Our added files.
   `include "sb_virtual_sequencer.svh"
   `include "sequences/sb_base_vseq.svh"

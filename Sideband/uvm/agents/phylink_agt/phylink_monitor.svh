@@ -1,7 +1,7 @@
-class tb_monitor extends uvm_monitor;
-  `uvm_component_utils(tb_monitor)
+class phylink_monitor extends uvm_monitor;
+  `uvm_component_utils(phylink_monitor)
 
-  virtual dut_if vif;
+  virtual phylink_bfm vif;
 
   uvm_analysis_port #(trans1) ap;
 

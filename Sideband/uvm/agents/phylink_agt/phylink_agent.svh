@@ -1,15 +1,15 @@
-class tb_agent extends uvm_agent;
-  `uvm_component_utils(tb_agent)
+class phylink_agent extends uvm_agent;
+  `uvm_component_utils(phylink_agent)
                                                                                 
   // is_active flag declaration inherited from uvm_agent
   // uvm_active_passive_enum is_active = UVM_ACTIVE;
 
-  virtual dut_if vif;
+  virtual phylink_bfm vif;
 
-  uvm_analysis_port #(trans1) ap;
-  tb_driver     drv;
-  tb_monitor    mon;
-  tb_sequencer  sqr;
+  uvm_analysis_port #(phylink_seq_item) ap;
+  phylink_driver     drv;
+  phylink_monitor    mon;
+  phylink_sequencer  sqr;
 
   function new (string name, uvm_component parent);
     super.new(name, parent);
@@ -18,10 +18,10 @@ class tb_agent extends uvm_agent;
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if (is_active == UVM_ACTIVE) begin
-      drv =    tb_driver::type_id::create("drv", this);
-      sqr = tb_sequencer::type_id::create("sqr", this);
+      drv =    phylink_driver::type_id::create("drv", this);
+      sqr = phylink_sequencer::type_id::create("sqr", this);
     end
-    mon   =   tb_monitor::type_id::create("mon", this);
+    mon   =   phylink_monitor::type_id::create("mon", this);
     ap    = new("ap", this);
     get_vif();
   endfunction
@@ -38,7 +38,7 @@ class tb_agent extends uvm_agent;
 
   function void get_vif();
     string passwd = get_full_name();
-    if(!uvm_resource_db#(virtual dut_if)::read_by_name(passwd, "vif", vif, this))
+    if(!uvm_resource_db#(virtual phylink_bfm)::read_by_name(passwd, "vif", vif, this))
         `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".vif"})
   endfunction
 

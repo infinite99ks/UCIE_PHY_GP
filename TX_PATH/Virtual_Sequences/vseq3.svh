@@ -1,8 +1,8 @@
-//----- This virtual sequence will test scenario 3 (RESET ->MBINIT-> .....-> MBTRAIN,LINKSPPED -> MBTRAIN.SPEEDIDLE->....->ACTIVE)
-class vseq2 extends vseq_base;
-    `uvm_object_utils(vseq2)
+//----- This virtual sequence will test scenario 3 (RESET ->MBINIT-> .....-> MBTRAIN.LINKSPPED -> MBTRAIN.SPEEDIDLE->....->ACTIVE)
+class vseq3 extends vseq_base;
+    `uvm_object_utils(vseq3)
 
-    function new(string name = "vseq2");
+    function new(string name = "vseq3");
         super.new(name);
     endfunction //new()
 
@@ -29,4 +29,4 @@ class vseq2 extends vseq_base;
         active_seq.start(ltsm_sqr);
        
     endtask
-endclass //vseq2 extends vseq_base
+endclass 

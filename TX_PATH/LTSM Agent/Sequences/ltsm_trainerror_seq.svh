@@ -9,6 +9,6 @@ class ltsm_trainerror_seq extends ltsm_base_sequence;
   task body();
     `uvm_info(get_type_name(),"Running TRAINERROR", UVM_MEDIUM)
     send_enc(ENC_TRAINERROR);
-    send_enc(ENC_RESET);
+    send_enc(ENC_TRAINERROR_WAIT);
   endtask
 endclass

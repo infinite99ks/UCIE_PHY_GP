@@ -24,6 +24,10 @@ class sb_predictor extends uvm_component;
     ltsm_encodings_e parent_state_enc;
     ltsm_seq_item    prev_tr;
 
+    ltsm_encodings_e cur_state_enc;
+    ltsm_map_encodings_e cur_map_code;
+    half_rate_enable_e cur_halfrate;
+
     bit reversal_applied = 1'b0;
     bit degrade_applied  = 1'b0;
     bit clk_toggle       = 1'b0;
@@ -58,6 +62,9 @@ class sb_predictor extends uvm_component;
     function void write_ltsm_prd(ltsm_seq_item t);
         link_seq_item exp_link_tr;
         // 1. Update model state (reset, cur_state, cur_map, cur_halfrate)
+        cur_halfrate = t.i_halfrate;
+        cur_state_enc = t.i_tx_encoding;
+        cur_map_code = t.i_lane_map_code;
         // 2. For pattern-gen / training states, generate expected link_seq_item(s)
         exp_link_tr = sb_calc_exp(t);
 

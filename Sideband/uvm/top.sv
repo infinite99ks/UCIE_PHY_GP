@@ -1,24 +1,94 @@
 `include "CYCLE.sv"
 `include "uvm_macros.svh"
-module top;
+module top #(parameter int unsigned I_CLK_PHASE_PS = 0);
   import uvm_pkg::*; // import uvm base  classes
   import  tb_pkg::*; // import testbench classes
 
-  logic       clk;
+  logic       i_clk;
+  logic       i_800MHz_clk;
 
   // Instantiate clkgen
-  clkgen         ck  (clk);
+  clkgen         #(.I_CLK_PHASE_PS (I_CLK_PHASE_PS))
+                ck(
+                  .i_clk        (i_clk),
+                  .i_800MHz_clk  (i_800MHz_clk)
+                );
 
-  // Instantiate DUT
-  // DUT must connect to internal interface signals hierarchically
-  dut            i1  (.dout(dif.dout), .din  (dif.din),
-                      .clk (clk),      .rst_n(dif.rst_n));
+    ltsm_bfm ltsm (
+        .i_clk         (i_clk),
+        .i_800MHz_clk   (i_800MHz_clk)
+    );
 
-  // instantiate real DUT interface
-  dut_if         dif (clk);
+    tx_bfm tx (
+        .i_clk         (i_clk),
+        .i_800MHz_clk   (i_800MHz_clk),
+        .i_reset       (ltsm.i_reset)
+    );
+
+    rx_bfm rx (
+        .i_clk         (i_clk),
+        .i_800MHz_clk   (i_800MHz_clk),
+        .i_reset       (ltsm.i_reset)
+    );
+
+    phylink_bfm phy (
+        .i_clk         (i_clk),
+        .i_800MHz_clk   (i_800MHz_clk),
+        .i_reset       (ltsm.i_reset)
+    );
+
+  ucie_sb_top dut (
+        // Clocks, reset, and SBINIT control
+        .i_clk             (i_clk),
+        .i_reset           (ltsm.i_reset),
+        .i_800MHz_clk       (i_800MHz_clk),
+        .i_sb_init_start   (ltsm.i_sb_init_start),
+        .i_timer_1ms       (ltsm.i_timer_1ms),
+        .o_sb_ready        (ltsm.o_sb_ready),
+
+        // TX FSM interface
+        .i_tx_sb_req       (tx.i_tx_sb_req),
+        .i_tx_sb_rsp       (tx.i_tx_sb_rsp),
+        .i_tx_sb_done      (tx.i_tx_sb_done),
+        .i_tx_data         (tx.i_tx_data),
+        .i_tx_encoding     (tx.i_tx_encoding),
+        .i_tx_info         (tx.i_tx_info),
+        .o_sb_tx_req       (tx.o_sb_tx_req),
+        .o_sb_tx_rsp       (tx.o_sb_tx_rsp),
+        .o_sb_tx_done      (tx.o_sb_tx_done),
+        .o_tx_data         (tx.o_tx_data),
+        .o_tx_decoding     (tx.o_tx_decoding),
+        .o_tx_info         (tx.o_tx_info),
+        .o_tx_valid        (tx.o_tx_valid),
+
+        // RX FSM interface
+        .i_rx_sb_req       (rx.i_rx_sb_req),
+        .i_rx_sb_rsp       (rx.i_rx_sb_rsp),
+        .i_rx_sb_done      (rx.i_rx_sb_done),
+        .i_rx_data         (rx.i_rx_data),
+        .i_rx_encoding     (rx.i_rx_encoding),
+        .i_rx_info         (rx.i_rx_info),
+        .o_sb_rx_req       (rx.o_sb_rx_req),
+        .o_sb_rx_rsp       (rx.o_sb_rx_rsp),
+        .o_sb_rx_done      (rx.o_sb_rx_done),
+        .o_rx_data         (rx.o_rx_data),
+        .o_rx_decoding     (rx.o_rx_decoding),
+        .o_rx_info         (rx.o_rx_info),
+        .o_rx_valid        (rx.o_rx_valid),
+
+        // Serial link
+        .i_rx_sb_clk       (phy.i_rx_sb_clk),
+        .i_rx_sb_data      (phy.i_rx_sb_data),
+        .o_tx_sb_clk       (phy.o_tx_sb_clk),
+        .o_tx_sb_data      (phy.o_tx_sb_data),
+        .o_sb_cur_msg_done (phy.o_sb_cur_msg_done)
+    );
 
   initial begin
-    uvm_resource_db#(virtual dut_if)::set("*", "vif", dif);  // UVM-style
+    uvm_resource_db#(virtual ltsm_bfm)::set("*", "vif", ltsm);
+    uvm_resource_db#(virtual tx_bfm)::set("*", "vif", tx);
+    uvm_resource_db#(virtual rx_bfm)::set("*", "vif", rx);
+    uvm_resource_db#(virtual phylink_bfm)::set("*", "vif", phy);
     run_test();
   end
 endmodule

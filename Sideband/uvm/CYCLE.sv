@@ -1,4 +1,6 @@
 `ifndef CYCLE
-  `define CYCLE 10
+  `define CYCLE 
+  `define CYCLE_800M   1250
+  `define CYCLE_I_CLK 10000
 `endif
-`timescale 1ns/1ns
+`timescale 1ps/10fs

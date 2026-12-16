@@ -25,6 +25,24 @@ interface tx_bfm (
     logic        o_tx_valid;
     logic        o_sb_tx_done;
 
+    clocking cb1 @(posedge i_clk);
+        default input #1step;
+        input        i_tx_sb_req;
+        input        i_tx_sb_rsp;
+        input        i_tx_sb_done;
+        input i_tx_data; 
+        input  i_tx_encoding;
+        input i_tx_info;
+        input        o_sb_tx_req;
+        input        o_sb_tx_rsp;
+        input o_tx_data;
+        input  o_tx_decoding;
+        input o_tx_info;
+        input        o_tx_valid;
+        input        o_sb_tx_done;
+        input i_reset;
+    endclocking
+
     task drive_req_rsp(input logic [8:0] enc,
                    input logic [15:0] info,
                    input logic [63:0] data,
@@ -108,24 +126,6 @@ interface tx_bfm (
         output i_tx_sb_done,
         import drive_req_rsp, pulse_done, withhold_done
     );
-
-    clocking cb1 @(posedge i_clk);
-        default input #1step;
-        input        i_tx_sb_req;
-        input        i_tx_sb_rsp;
-        input        i_tx_sb_done;
-        input i_tx_data; 
-        input  i_tx_encoding;
-        input i_tx_info;
-        input        o_sb_tx_req;
-        input        o_sb_tx_rsp;
-        input o_tx_data;
-        input  o_tx_decoding;
-        input o_tx_info;
-        input        o_tx_valid;
-        input        o_sb_tx_done;
-        input i_reset;
-    endclocking
 
     modport monitor_mp (
         clocking cb1, input i_reset,

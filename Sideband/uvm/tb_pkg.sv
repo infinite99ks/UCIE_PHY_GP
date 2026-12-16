@@ -16,37 +16,34 @@ package tb_pkg;
 
   typedef enum {packet, raw} kind_e; // For phylink agent.
 
-  // Our added files.
-  `include "sb_virtual_sequencer.svh"
-  `include "sequences/sb_base_vseq.svh"
-
   // Boilerplate template files.
   `include "seq_item_temp.svh"
   `include "tb_cover.svh"
 
   // LTSM Agent.
-  `include "agents/ltsm_agt/tb_driver.svh"
+  `include "agents/ltsm_agt/ltsm_seq_item.svh"
   `include "agents/ltsm_agt/tb_sequencer.svh"
+  `include "agents/ltsm_agt/tb_driver.svh"
   `include "agents/ltsm_agt/tb_monitor.svh"
   `include "agents/ltsm_agt/tb_agent.svh"
 
   // PHY Link Agent.
-  `include "agents/phylink_agt/tb_driver.svh"
-  `include "agents/phylink_agt/tb_sequencer.svh"
-  `include "agents/phylink_agt/tb_monitor.svh"
-  `include "agents/phylink_agt/tb_agent.svh"
+  `include "agents/phylink_agt/phylink_seq_item.svh"
+  `include "agents/phylink_agt/phylink_sequencer.svh"
+  `include "agents/phylink_agt/phylink_driver.svh"
+  `include "agents/phylink_agt/phylink_monitor.svh"
+  `include "agents/phylink_agt/phylink_agent.svh"
 
-  // RX Agent.
-  `include "agents/rx_agt/tb_driver.svh"
-  `include "agents/rx_agt/tb_sequencer.svh"
-  `include "agents/rx_agt/tb_monitor.svh"
-  `include "agents/rx_agt/tb_agent.svh"
+  // Shared TX/RX agent
+  `include "agents/tx_rx_agent/tx_rx_sequencer.svh"
+  `include "agents/tx_rx_agent/tx_rx_driver.svh"
+  `include "agents/tx_rx_agent/tx_rx_monitor.svh"
+  `include "agents/tx_rx_agent/tx_rx_agent.svh"
 
-  // TX Agent.
-  `include "agents/tx_agt/tb_driver.svh"
-  `include "agents/tx_agt/tb_sequencer.svh"
-  `include "agents/tx_agt/tb_monitor.svh"
-  `include "agents/tx_agt/tb_agent.svh"
+  // Virtual sequencer and base sequence
+  `include "sb_virtual_sequencer.svh"
+  `include "sequences/sb_base_vseq.svh"
+  `include "sequences/sb_bringup_vseq.svh"
 
   `include "sb_predictor.svh"
   `include "sb_comparator.svh"

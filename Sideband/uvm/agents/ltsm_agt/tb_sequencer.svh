@@ -1,4 +1,4 @@
-class tb_sequencer extends uvm_sequencer #(trans1);
+class tb_sequencer extends uvm_sequencer #(ltsm_seq_item);
   `uvm_component_utils(tb_sequencer)
 
   function new (string name, uvm_component parent);

@@ -25,6 +25,24 @@ interface rx_bfm (
     logic        o_rx_valid;
     logic        o_sb_rx_done;
 
+    clocking cb1 @(posedge i_clk);
+        default input #1step;
+        input        i_rx_sb_req;
+        input        i_rx_sb_rsp;
+        input        i_rx_sb_done;
+        input i_rx_data; 
+        input  i_rx_encoding;
+        input i_rx_info;
+        input        o_sb_rx_req;
+        input        o_sb_rx_rsp;
+        input o_rx_data;
+        input  o_rx_decoding;
+        input o_rx_info;
+        input        o_rx_valid;
+        input        o_sb_rx_done;
+        input i_reset;
+    endclocking
+
     task drive_req_rsp(input logic [8:0]  enc,
                    input logic [15:0] info,
                    input logic [63:0] data,
@@ -104,24 +122,6 @@ interface rx_bfm (
         output i_rx_sb_done,
         import drive_req_rsp, pulse_done, withhold_done
     );
-
-    clocking cb1 @(posedge i_clk);
-        default input #1step;
-        input        i_rx_sb_req;
-        input        i_rx_sb_rsp;
-        input        i_rx_sb_done;
-        input i_rx_data; 
-        input  i_rx_encoding;
-        input i_rx_info;
-        input        o_sb_rx_req;
-        input        o_sb_rx_rsp;
-        input o_rx_data;
-        input  o_rx_decoding;
-        input o_rx_info;
-        input        o_rx_valid;
-        input        o_sb_rx_done;
-        input i_reset;
-    endclocking
 
     modport monitor_mp (
         clocking cb1, input i_reset,

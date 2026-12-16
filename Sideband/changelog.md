@@ -29,3 +29,14 @@
 - Added the needed constraints for the seq item, made them soft so that we can override them when we .randomize().
 - There was a certain enum I needed, I added it to the pkg.
 - Will review again to check for any typos.
+
+## Jomana Mohsen (15/12/2026: 10:30AM til commit time)
+
+- I set up the Sideband testbench top and clocks in `CYCLE.sv`, `clkgen.sv`, and `top.sv`.
+- I moved the clocking blocks above the tasks in `tx_bfm.sv` and `rx_bfm.sv`. 
+- The clocking blocks in `phylink_bfm.sv` and `ltsm_bfm.sv` still need to be checked.
+- I fixed the sequencer type names in `sb_virtual_sequencer.svh` and `sb_base_vseq.svh`.
+- I fixed the include paths and order in `tb_pkg.sv`.
+- I added `ltsm_seq_item.svh` and updated `tb_sequencer.svh` to use it. I still need to finish the sequence item's remaining template methods.
+- I wrote the normal SBINIT bring-up sequence in `sequences/sb_bringup_vseq.svh`. 
+- I still need to finish the LTSM agent and driver, connect the environment, and update the bring-up test. Compilation and simulation are pending.

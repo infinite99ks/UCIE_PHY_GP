@@ -5,7 +5,7 @@ class sb_base_vseq extends uvm_sequence;
     `uvm_object_utils(sb_base_vseq)
     `uvm_declare_p_sequencer(sb_virtual_sequencer)
 
-    ltsm_sequencer    ltsm_sqr;
+    tb_sequencer      ltsm_sqr;
     tx_rx_sequencer    tx_sqr;
     tx_rx_sequencer    rx_sqr;
     phylink_sequencer phylink_sqr;

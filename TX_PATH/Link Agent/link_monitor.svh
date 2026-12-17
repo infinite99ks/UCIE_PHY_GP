@@ -39,23 +39,25 @@ class link_monitor extends uvm_monitor;
 		// Sample DUT inputs now (on posedge clk)
 		//---------------------------------------------
 		
-
-		@vif.cb1;                // @(posedge vif.clk); 
-		//---------------------------------------------
-		// IF async-reset, Re-test async vif.rst_n and 
-		// re-assign t.rst_n if vif.rst_n is now low
-		//---------------------------------------------
-		//if (!vif.rst_n) t.rst_n = '0;
-		//---------------------------------------------
-		// Sample DUT outputs #1step before posedge clk.
-		// Uses clocking block timing for #1step
-		//---------------------------------------------
-		t.o_data_out   = vif.cb1.o_data_out;
-		t.o_clk_n      = vif.cb1.o_clk_n;
-		t.o_clk_p      = vif.cb1.o_clk_p;
-		t.o_track      = vif.cb1.o_track;
-		t.o_valid      = vif.cb1.o_valid;
-		t.o_tx_done    = vif.cb1.o_tx_done;
+		// group 64 bits together to match speed of write calls between link monitor and ltsm monitor
+		for (int cyc = 0; cyc < link_seq_item::pNUM_CYCLES; cyc++) begin
+			@vif.cb1;                // @(posedge vif.clk);
+			//---------------------------------------------
+			// IF async-reset, Re-test async vif.rst_n and 
+			// re-assign t.rst_n if vif.rst_n is now low
+			//---------------------------------------------
+			//if (!vif.rst_n) t.rst_n = '0;
+			//---------------------------------------------
+			// Sample DUT outputs #1step before posedge clk.
+			// Uses clocking block timing for #1step
+			//---------------------------------------------
+			t.o_data_out[cyc] = vif.cb1.o_data_out;
+			t.o_clk_n[cyc]    = vif.cb1.o_clk_n;
+			t.o_clk_p[cyc]    = vif.cb1.o_clk_p;
+			t.o_track[cyc]    = vif.cb1.o_track;
+			t.o_valid[cyc]    = vif.cb1.o_valid;
+			t.o_tx_done[cyc]  = vif.cb1.o_tx_done;
+		end
 		//---------------------------------------------
 		// Copy sampled signals to output tr
 		//---------------------------------------------

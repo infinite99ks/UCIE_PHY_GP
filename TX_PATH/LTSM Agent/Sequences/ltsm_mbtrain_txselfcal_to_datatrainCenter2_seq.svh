@@ -23,6 +23,7 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
  task body();
      //rand exit_from_rxdeskew exit_state;
      bit error_flag;
+     bit parent_rx_deskew_op;
     ltsm_encodings_e enc_q[$] = {
     //-----MBTRAIN.TXSELFCAL-----
       ENC_MBTRAIN_TXSELFCAL,
@@ -62,23 +63,38 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
 
       if(target_enc == ENC_MBTRAIN_VALTRAINCENTER||target_enc == ENC_MBTRAIN_DTC1 ||target_enc == ENC_MBTRAIN_DTC2 ) begin
         rand_sweeps ();
-        repeat (num_sweeps) begin
           ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
-                while(tx_pt_q.size() > 0) begin
-                 send_enc(tx_pt_q.pop_front());
+            while(tx_pt_q.size() > 0) begin
+                ltsm_encodings_e curr_enc=tx_pt_q.pop_front();
+                send_enc(curr_enc);
+                if (curr_enc==ENC_D2C_TX_RESULT_HND) begin
+                 repeat (num_sweeps-1) begin 
+                  send_enc(ENC_TX_EYE_LFSR_CLEAR); 
+                  send_enc(ENC_TX_EYE_PAT_GEN);
+                  send_enc(ENC_D2C_TX_RESULT_HND);
+                  end
                 end
-        end
+            end
       end
-      else if (target_enc == ENC_MBTRAIN_VALTRAINVREF||target_enc == ENC_MBTRAIN_DATATRAINVREF||target_enc == ENC_MBTRAIN_RXDESKEW) begin
+      else if (target_enc == ENC_MBTRAIN_VALTRAINVREF||target_enc == ENC_MBTRAIN_DATATRAINVREF||target_enc == ENC_RXDESKEW_DESKEW_OP) begin
+        parent_rx_deskew_op = target_enc == ENC_RXDESKEW_DESKEW_OP? 1:0;
         rand_sweeps ();
         repeat (num_sweeps) begin
           ltsm_encodings_e rx_pt_q[$] = rx_point_tests_q;
                 while(rx_pt_q.size() > 0) begin
-                 send_enc(rx_pt_q.pop_front());
+                 ltsm_encodings_e curr_enc=rx_pt_q.pop_front();
+                send_enc(curr_enc);
+                if (curr_enc==ENC_D2C_RX_RESULT_HND) begin
+                 repeat (num_sweeps-1) begin 
+                  send_enc(ENC_RX_EYE_LFSR_CLEAR); 
+                  send_enc(ENC_RX_EYE_PAT_GEN);
+                  send_enc(ENC_D2C_RX_RESULT_HND);
+                  end
+                end
                 end
         end
       end
-      else if (target_enc == ENC_RXDESKEW_DESKEW_OP)begin
+      else if (parent_rx_deskew_op)begin
           error_flag=0;
           if(!this.randomize(exit_state))  `uvm_error("RAND", "randomize failed for exit state of RECESKEW")
           if(exit_state == TO_DTC1) begin

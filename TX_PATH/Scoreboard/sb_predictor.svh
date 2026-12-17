@@ -38,6 +38,7 @@ class sb_predictor extends uvm_component;
   // Clock mode and 16-lane PRBS23 scrambler state for ACTIVE flit prediction
   half_rate_enable_e cur_halfrate = DIFFERENTAIL_CLOCK;
   bit [22:0] lfsr_state[0:15];
+  logic [63:0] lfsr_pattern[15:0];
 
 
   function new(string name, uvm_component parent);
@@ -81,8 +82,7 @@ class sb_predictor extends uvm_component;
       // serialize/map t.i_lp_data using cur_map & cur_halfrate
       exp_flit_pkt = calc_rdi_exp(t);
       // and push expected active_flit_pkt via rdi_results_ap.write(exp_flit_pkt);
-      if (exp_flit_pkt != null)
-        rdi_results_ap.write(exp_flit_pkt);
+      if (exp_flit_pkt != null) rdi_results_ap.write(exp_flit_pkt);
     end
   endfunction
 

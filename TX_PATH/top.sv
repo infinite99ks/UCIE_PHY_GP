@@ -51,6 +51,23 @@ module top;
     assign link_if.o_tx_done = ltsm_if.o_tx_done;
     link_if         link_if (dclk);
 
+    bind tx_path tx_assertions #(
+    .pNUM_LANES (pNUM_LANES)
+    ) my_tx_assertions (
+        .i_clk_l       (i_clk_l),
+        .i_dclk        (i_dclk),
+        .i_reset       (i_reset),
+        .i_tx_encoding (i_tx_encoding),
+        .i_halfrate    (i_halfrate),
+        .o_clk_p       (o_clk_p),
+        .o_clk_n       (o_clk_n),
+        .o_track       (o_track),
+        .o_tx_done     (o_tx_done),
+        .o_valid       (o_valid),
+        .o_data_out    (o_data_out),
+        .enable_lfsr   (enable_lfsr)
+    );
+
     initial begin
         uvm_resource_db#(virtual ltsm_if)::set("*", "ltsm_vif", ltsm_if);  
         uvm_resource_db#(virtual rdi_if)::set("*", "rdi_vif", rdi_if);

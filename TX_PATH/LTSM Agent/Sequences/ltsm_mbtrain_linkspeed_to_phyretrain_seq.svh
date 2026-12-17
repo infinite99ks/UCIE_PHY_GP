@@ -21,6 +21,6 @@ class ltsm_mbtrain_linkspeed_to_phyretrain_seq extends ltsm_base_sequence;
                  send_enc(tx_pt_q.pop_front());
                 end
         end
-      end
+     end
   endtask
 endclass

@@ -20,7 +20,7 @@ parameter logic [15:0][22:0] LANE_ID_SEED = {
   23'h1DBFBC  // lane 0
 };
 
-logic [63:0] lfsr_pattern[15:0];
+//logic [63:0] lfsr_pattern[15:0];
 logic [22:0] lfsr[64:0];
 
 

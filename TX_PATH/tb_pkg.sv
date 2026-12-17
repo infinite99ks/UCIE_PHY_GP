@@ -54,10 +54,11 @@ package tb_pkg;
   `include "tx_coverage_collector.svh"
   `include "active_flit_pkt.svh"
   `include "Scoreboard/sb_predictor.svh"
+  `include "Scoreboard/sb_calc_rdi_exp.svh"
   `include "Scoreboard/sb_calc_exp.svh"
   `include "Scoreboard/sb_comparator.svh"
   `include "Scoreboard/tb_scoreboard.svh"
-  `include "Scoreboard/sb_calc_rdi_exp.svh"
+
 
   // 6. Environment & Tests
   `include "env.svh"

@@ -8,16 +8,38 @@
 
 class link_seq_item extends uvm_sequence_item; 
 	`uvm_object_utils(link_seq_item)
-	localparam int pNUM_LANES = 16;
-	logic [pNUM_LANES-1:0]     o_data_out;
-	logic                      o_clk_p;
-	logic                      o_clk_n;
-	logic                      o_track;
-	logic                      o_valid;
-	logic 					   o_tx_done;
+	localparam int pNUM_LANES  = 16;
+	localparam int pNUM_CYCLES = 64; // 64 i_dclk UIs = 1 i_clk_l cycle
+
+	//packed 64cycle arrays
+	//cyc (0:63) selects the i_dclk UI within the i_clk_l window
+	//o_data_out[cyc] is the 16-lane vector [15:0] at cycle 'cyc'
+	//o_data_out[cyc][lane] is 1 bit on lane (choose from 0:15) at cycle 'cyc'
+	logic [pNUM_CYCLES-1:0][pNUM_LANES-1:0] o_data_out;
+	logic [pNUM_CYCLES-1:0]                 o_clk_p;
+	logic [pNUM_CYCLES-1:0]                 o_clk_n;
+	logic [pNUM_CYCLES-1:0]                 o_track;
+	logic [pNUM_CYCLES-1:0]                 o_valid;
+	logic [pNUM_CYCLES-1:0]                 o_tx_done;
 
 	function new (string name="link_seq_item");
 		super.new(name);
+	endfunction
+
+	// Helper: extract the 64-bit serialized word for a single lane (bit 0 = cyc 0)
+	function logic [pNUM_CYCLES-1:0] get_lane_word(int lane);
+		logic [pNUM_CYCLES-1:0] word;
+		for (int cyc = 0; cyc < pNUM_CYCLES; cyc++) begin
+			word[cyc] = o_data_out[cyc][lane];
+		end
+		return word;
+	endfunction
+
+	// Helper: write a 64-bit serialized word onto a single lane (bit 0 = cyc 0)
+	function void set_lane_word(int lane, logic [pNUM_CYCLES-1:0] word);
+		for (int cyc = 0; cyc < pNUM_CYCLES; cyc++) begin
+			o_data_out[cyc][lane] = word[cyc];
+		end
 	endfunction
 
 	function void do_copy(uvm_object rhs);
@@ -70,8 +92,8 @@ class link_seq_item extends uvm_sequence_item;
 	endfunction
 
 	virtual function string output2string();
-		return($sformatf("o_data_out=%4h  o_clk_n=%b  o_clk_p=%b  o_track=%b  o_valid=%b", 
-							o_data_out, o_clk_n, o_clk_p, o_track, o_valid));
+		return($sformatf("o_clk_p=%016h  o_clk_n=%016h  o_track=%016h  o_valid=%016h  o_tx_done=%016h  data[0]=%04h  data[63]=%04h",
+							o_clk_p, o_clk_n, o_track, o_valid, o_tx_done, o_data_out[0], o_data_out[pNUM_CYCLES-1]));
 	endfunction
 
 	virtual function string convert2string();

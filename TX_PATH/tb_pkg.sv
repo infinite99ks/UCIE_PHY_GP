@@ -57,6 +57,7 @@ package tb_pkg;
   `include "Scoreboard/sb_calc_rdi_exp.svh"
   `include "Scoreboard/sb_calc_exp.svh"
   `include "Scoreboard/sb_comparator.svh"
+  `include "Scoreboard/sb_cmp_active.svh"
   `include "Scoreboard/tb_scoreboard.svh"
 
 

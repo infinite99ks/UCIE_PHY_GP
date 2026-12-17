@@ -77,28 +77,72 @@ class sb_comparator extends uvm_component;
         cur_map      = t.i_lane_map_code;
         cur_halfrate = t.i_halfrate;
     endfunction
-    
+
+    //------------------------------------------------------------------
+    // Main comparison loop (1 iteration = 1 i_clk_l window = 64 i_dclk beats)
+    //------------------------------------------------------------------
     task run_phase(uvm_phase phase);
-        //---------------------------------------------------------------------------
-        // Repeat loop used to throw aways one or more transactions if the design
-        //   has synchronous reset or pipeline values that need to be flushed.
-        //---------------------------------------------------------------------------
-        // repeat (1) begin
-        //   expfifo.get(exp_tr); // Throw away expected sample
-        //   outfifo.get(out_tr); // Throw away output   sample
-        // end
-        forever begin 
-        `uvm_info("SB_CMP", "WAITING for expected output", UVM_FULL)
-        expfifo.get(exp_tr);
-        `uvm_info("SB_CMP", "WAITING for actual output", UVM_FULL)
-        outfifo.get(out_tr);
-        if (out_tr.compare(exp_tr)) PASS();
-        else                        ERROR();
+        forever begin
+            // Pop expfifo first so write_ltsm_cmp() is guaranteed to have updated
+            // cur_state / cur_map / cur_halfrate for this i_clk_l window
+            `uvm_info("SB_CMP", "WAITING for expected output", UVM_FULL)
+            expfifo.get(exp_tr);
+            `uvm_info("SB_CMP", "WAITING for actual output", UVM_FULL)
+            outfifo.get(out_tr);
+
+            if (cur_state != ENC_ACTIVE) begin
+                // Non-ACTIVE (training) states: 1-to-1 compare
+                if (out_tr.compare(exp_tr)) PASS();
+                else                        ERROR();
+            end else begin
+                // ACTIVE state: unpack the 64 i_dclk beats in out_tr
+                for (int cyc = 0; cyc < link_seq_item::pNUM_CYCLES; cyc++) begin
+                    check_active_beat(
+                        out_tr.o_data_out[cyc],
+                        out_tr.o_valid[cyc],
+                        out_tr.o_clk_p[cyc],
+                        out_tr.o_clk_n[cyc],
+                        out_tr.o_track[cyc]
+                    );
+                end
+            end
         end
     endtask
 
+    // Extern ACTIVE comparison helpers implemented in sb_cmp_active.svh
+    extern function void check_active_beat(
+        logic [link_seq_item::pNUM_LANES-1:0] act_data,
+        logic                                 act_valid,
+        logic                                 act_clk_p,
+        logic                                 act_clk_n,
+        logic                                 act_track
+    );
+    extern function void compare_beat(
+        logic [link_seq_item::pNUM_LANES-1:0] act_data,
+        logic                                 act_valid,
+        active_flit_pkt                       pkt,
+        int                                   b
+    );
+    extern function void check_active_idle(logic [link_seq_item::pNUM_LANES-1:0] act_data);
+    extern function void check_active_clk(logic act_clk_p, logic act_clk_n, logic act_track);
+
+    //------------------------------------------------------------------
+    // Report phase: also catch dropped or incomplete ACTIVE flits
+    //------------------------------------------------------------------
     function void report_phase(uvm_phase phase);
-        super.report_phase(phase); 
+        super.report_phase(phase);
+        if (in_flit) begin
+            `uvm_error("SB_ACTIVE_INCOMPLETE",
+                $sformatf("End of test mid-flit! Flit #%0d only received %0d/%0d bits.",
+                          flit_cnt, bit_idx, exp_pkt.num_bits))
+            ERROR_CNT++;
+        end
+        if (rdi_expfifo.used() != 0) begin
+            `uvm_error("SB_ACTIVE_DROPPED",
+                $sformatf("End of test with %0d expected ACTIVE flit(s) never transmitted by DUT!",
+                          rdi_expfifo.used()))
+            ERROR_CNT++;
+        end
         if (VECT_CNT && !ERROR_CNT)
         `uvm_info("PASSED",
         $sformatf("\n\n\n*** TEST PASSED - Vectors: %0d Ran / %0d Passed ***\n",

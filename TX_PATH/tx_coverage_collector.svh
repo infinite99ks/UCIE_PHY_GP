@@ -430,7 +430,7 @@ class tx_coverage_collector extends uvm_component;
         }
 
         // TX-IO-03: Measured o_pl_trdy low duration after an accepted flit (2=x16, 4=x8, 8=x4)
-        trdy_low: coverpoint rdi_pl_trdy {
+        trdy_low: coverpoint rdi_pl_trdy iff (!rdi_reset) {
             bins low2 = (1 => 0 [*2] => 1);
             bins low4 = (1 => 0 [*4] => 1);
             bins low8 = (1 => 0 [*8] => 1);

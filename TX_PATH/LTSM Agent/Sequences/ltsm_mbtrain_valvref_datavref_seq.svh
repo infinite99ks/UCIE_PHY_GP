@@ -18,7 +18,16 @@ class ltsm_mbtrain_valvref_datavref_seq extends ltsm_base_sequence;
         repeat (num_sweeps) begin
           ltsm_encodings_e rx_pt_q[$] = rx_point_tests_q;
                 while(rx_pt_q.size() > 0) begin
-                 send_enc(rx_pt_q.pop_front());
+                 ltsm_encodings_e curr_enc=rx_pt_q.pop_front();
+                  send_enc(curr_enc);
+                  if (curr_enc==ENC_D2C_RX_SWEEP_RESULT_HND) begin
+                  repeat (num_sweeps-1) begin 
+                    send_enc(ENC_RX_EYE_LFSR_CLEAR); 
+                    send_enc(ENC_RX_EYE_PAT_GEN);
+                    send_enc(ENC_D2C_RX_RESULT_HND);
+                    send_enc(ENC_D2C_RX_SWEEP_RESULT_HND);
+                    end
+                  end
                 end
         end
       end

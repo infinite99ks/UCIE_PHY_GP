@@ -6,8 +6,8 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
     endfunction
     
     task body();
-    ltsm_encodings_e before_deg_q[$] = tx_point_tests_q;
-    ltsm_encodings_e after_deq_q[$] = tx_point_tests_q;
+    // ltsm_encodings_e before_deg_q[$] = tx_point_tests_q;
+    // ltsm_encodings_e after_deq_q[$] = tx_point_tests_q;
     ltsm_encodings_e enc_q[$] = {
     // -----SBINIT-----
         ENC_SBINIT,
@@ -54,14 +54,14 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
             end 
             
             if (target_enc ==ENC_MBINIT_REPAIRMB) begin
-                before_deg_q[$] = tx_point_tests_q;
+               ltsm_encodings_e before_deg_q[$] = tx_point_tests_q;
 
                 while(before_deg_q.size() > 0) begin
                     send_enc(before_deg_q.pop_front());
                 end
 
                 if(do_deg()) begin
-                    after_deq_q[$] = tx_point_tests_q;
+                   ltsm_encodings_e after_deq_q[$] = tx_point_tests_q;
                     rand_map_code();
                     send_enc(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
                     while(after_deq_q.size() > 0) begin

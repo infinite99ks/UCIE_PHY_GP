@@ -4,9 +4,9 @@ class tb_agent extends uvm_agent;
   // is_active flag declaration inherited from uvm_agent
   // uvm_active_passive_enum is_active = UVM_ACTIVE;
 
-  virtual dut_if vif;
+  virtual ltsm_bfm vif;
 
-  uvm_analysis_port #(trans1) ap;
+  uvm_analysis_port #(ltsm_seq_item) ap;
   tb_driver     drv;
   tb_monitor    mon;
   tb_sequencer  sqr;
@@ -38,7 +38,7 @@ class tb_agent extends uvm_agent;
 
   function void get_vif();
     string passwd = get_full_name();
-    if(!uvm_resource_db#(virtual dut_if)::read_by_name(passwd, "vif", vif, this))
+    if(!uvm_resource_db#(virtual ltsm_bfm)::read_by_name(passwd, "vif", vif, this))
         `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".vif"})
   endfunction
 

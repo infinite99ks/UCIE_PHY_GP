@@ -17,8 +17,8 @@ package tb_pkg;
   typedef enum {packet, raw} kind_e; // For phylink agent.
 
   // Boilerplate template files.
-  `include "seq_item_temp.svh"
-  `include "tb_cover.svh"
+  //`include "seq_item_temp.svh"
+  //`include "tb_cover.svh"
 
   // Messages catalogue.
   `include "catalogue_gen.svh"
@@ -47,16 +47,16 @@ package tb_pkg;
   `include "sequences/sb_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
 
-  `include "sb_predictor.svh"
-  `include "sb_comparator.svh"
-  `include "tb_scoreboard.svh"
+  // `include "sb_predictor.svh"
+  // `include "sb_comparator.svh"
+  // `include "tb_scoreboard.svh"
   `include "env.svh"
 
-  `include "tr_sequence.svh"
+  //`include "tr_sequence.svh"
 
   `include "test_base.svh"
   `include "test1.svh"
-  `include "sb_calc_exp.svh"
+  //`include "sb_calc_exp.svh"
 endpackage                        
 
 `endif

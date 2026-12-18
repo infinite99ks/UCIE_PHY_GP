@@ -12,6 +12,11 @@ class ltsm_seq_item extends uvm_sequence_item;
   int unsigned reset_cycles; // Set in the sequence when operation is RESET.
   bit          init_start;
 
+  // Signals sampled by the monitor.
+  logic i_reset;
+  logic i_sb_init_start;
+  logic i_timer_1ms;
+  logic o_sb_ready;
 
   function new (string name="ltsm_seq_item");
     super.new(name);

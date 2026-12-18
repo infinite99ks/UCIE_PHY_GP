@@ -40,3 +40,12 @@
 - A brief session, fixed some code in the agent.
 - Added the message catalogue alongside a generator for it, the README can be found within messages_gen. The messages are derived from the enc_dec RTL file and cross-checked with the reference. Should be fine for the most part.
 - Will type some helpers in vseq_base for my phylink agent so that I can start typing the base sequence (later today).
+
+## Jomana Mohsen (18/12/2026: 9AM til commit time)
+- I implemented the basic LTSM driver, agent and monitor and updated ltsm_seq_item.svh with the fields needed by the monitor.
+- I connected the LTSM and PHYLink sequencers to the virtual sequencer in env.svh.
+- I temporarily commented out the unfinished scoreboard, coverage and unused template includes in tb_pkg.sv.
+- I updated test1.svh to run the SBINIT bring-up sequence.
+
+Needs to be checked:
+There is a potential RTL timing issue with the transition to EXTRA_ITERS. If the bring-up simulation gets stuck waiting for o_sb_ready, we should inspect that transition.

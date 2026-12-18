@@ -20,6 +20,8 @@ package tb_pkg;
   `include "seq_item_temp.svh"
   `include "tb_cover.svh"
 
+  // Messages catalogue.
+  `include "catalogue_gen.svh"
   // LTSM Agent.
   `include "agents/ltsm_agt/ltsm_seq_item.svh"
   `include "agents/ltsm_agt/tb_sequencer.svh"

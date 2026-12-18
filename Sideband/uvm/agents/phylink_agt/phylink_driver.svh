@@ -1,6 +1,5 @@
-class phylink_driver extends uvm_driver #(trans1);
+class phylink_driver extends uvm_driver #(phylink_seq_item);
   `uvm_component_utils(phylink_driver)
-  typedef enum {packet, raw} kind_e;
   virtual phylink_bfm vif;
 
   function new (string name, uvm_component parent);
@@ -29,7 +28,7 @@ class phylink_driver extends uvm_driver #(trans1);
     end
     else begin
       tr.hdr_pack(bits_hdr);
-      vif.drive_bits(bits_hdr);
+      vif.drive_bits(bits_hdr, tr.phase_ps, tr.ppm);
       if(tr.has_data) begin
         vif.idle(tr.gap_hd);
         tr.data_pack(bits);

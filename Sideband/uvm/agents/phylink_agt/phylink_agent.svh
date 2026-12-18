@@ -6,7 +6,7 @@ class phylink_agent extends uvm_agent;
 
   virtual phylink_bfm vif;
 
-  uvm_analysis_port #(phylink_seq_item) ap;
+  // uvm_analysis_port #(phylink_seq_item) ap; // Commented until the Egress seq item is provided.
   phylink_driver     drv;
   phylink_monitor    mon;
   phylink_sequencer  sqr;
@@ -22,7 +22,7 @@ class phylink_agent extends uvm_agent;
       sqr = phylink_sequencer::type_id::create("sqr", this);
     end
     mon   =   phylink_monitor::type_id::create("mon", this);
-    ap    = new("ap", this);
+    // ap    = new("ap", this); // Commented until the Egress sequence item is provided
     get_vif();
   endfunction
 
@@ -32,7 +32,7 @@ class phylink_agent extends uvm_agent;
       drv.seq_item_port.connect(sqr.seq_item_export);
       drv.vif = vif;
     end
-    mon.ap.connect(ap);
+    // mon.ap.connect(ap);
     mon.vif = vif;
   endfunction
 
@@ -42,10 +42,4 @@ class phylink_agent extends uvm_agent;
         `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".vif"})
   endfunction
 
-    //---------------------------------------------------------------------------
-    // Could also replace above uvm_resource_db command with one of the 
-    // following commands
-    //---------------------------------------------------------------------------
-    //if(!uvm_config_db#(virtual dut_if)::get(this, "", "vif", vif))
-    //if(!uvm_resource_db#(virtual dut_if)::read_by_type(passwd,        vif, this))
 endclass

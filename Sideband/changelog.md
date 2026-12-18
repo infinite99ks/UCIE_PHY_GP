@@ -3,17 +3,11 @@
 ## Omar Hegab (12/9/2026: ~12AM til commit time.)
 
 - I imported the sunburst template, I retrofitted the files that were already in the environment.
-
 - I also labelled the bits of code that are supposed to be altered in the suburst template.
-
 - I fitted the BFMs into the dut_if.svh template in the sunburst document (needs checking).
-
 - I deleted the sideband_pkg and put everything inside the tb_pkg.sv.
-
 - You can consider the environment at least put in place, there are lots and lots of stuff that are still pending changes.
-
 - The base sunburst document should be adapted into the vseq_base_seq one we got, or the other way around, or it should be gotten rid of altogether.
-
 - I won't consider this a whole lot of things done, but this should get the ball rolling.
 
 ## Ziad Mostafa (12/11/2026: 5PM til commit time)
@@ -40,3 +34,9 @@
 - I added `ltsm_seq_item.svh` and updated `tb_sequencer.svh` to use it. I still need to finish the sequence item's remaining template methods.
 - I wrote the normal SBINIT bring-up sequence in `sequences/sb_bringup_vseq.svh`. 
 - I still need to finish the LTSM agent and driver, connect the environment, and update the bring-up test. Compilation and simulation are pending.
+
+## Omar Hegab (18/12/2026: ~6AM til commit time)
+
+- A brief session, fixed some code in the agent.
+- Added the message catalogue alongside a generator for it, the README can be found within messages_gen. The messages are derived from the enc_dec RTL file and cross-checked with the reference. Should be fine for the most part.
+- Will type some helpers in vseq_base for my phylink agent so that I can start typing the base sequence (later today).

@@ -1,0 +1,198 @@
+name,spec_ref,msgcode,subcode,opcode,info_mask,data_mask,dest,implemented,msg_type,rtl_name,rtl_decoding,rtl_decoding_val,rtl_decoder,note
+LinkMgmt.RDI.Req.Active,Table 7-8 sheet 1,0x01,0x01,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,ACTIVE.LINKINIT state req,ACTIVE_LINKINIT_STATE_REQ,0x102,rx,
+Rx Init D to C sweep done with results,Table 7-11 sheet 3,0x81,0x0C,0x1B,0x0000,0x0000_0000_0000_FFFF,RX,Y,REQ,Rx Init D to C sweep done with results req,RX_INIT_DTC_SWEEP_DONE_RESULTS_REQ,0x18C,rx,
+LFSR_clear_error req,Table 7-9 sheet 1,0x85,0x02,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,LFSR_clear_error req,TX_INIT_DTC_LFSR_CLR_ERR_REQ,0x181,rx,
+Tx Init D to C results req,Table 7-9 sheet 1,0x85,0x03,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,Tx Init D to C results req,TX_INIT_DTC_RESULTS_REQ,0x183,rx,
+Start Tx Init D to C eye sweep req,Table 7-11 sheet 2,0x85,0x05,0x1B,0xFFFF,0x0FFF_FFFF_FFFF_FFFF,RX,Y,REQ,Start Tx Init D to C eye sweep req,TX_INIT_DTC_START_REQ,0x180,rx,
+End Tx Init D to C eye sweep req,Table 7-9 sheet 1,0x85,0x06,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,End Tx Init D to C eye sweep req,TX_INIT_DTC_END_REQ,0x184,rx,
+Rx Init D to C results req,Table 7-9 sheet 1,0x85,0x0B,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,Rx Init D to C results req,RX_INIT_DTC_RESULTS_REQ,0x18B,rx,
+Start Rx Init D to C eye sweep resp,Table 7-9 sheet 1,0x8A,0x0A,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,RESP,Start Rx Init D to C eye sweep resp,RX_INIT_DTC_START_RESP,0x188,rx,
+End Rx Init D to C eye sweep resp,Table 7-9 sheet 1,0x8A,0x0D,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,RESP,End Rx Init D to C eye sweep resp,RX_INIT_DTC_END_RESP,0x18D,rx,
+SBINIT out of Reset,Table 7-9 sheet 1,0x91,0x00,0x12,0x000F,0x0000_0000_0000_0000,RX,Y,REQ,SBINIT out of Reset,SBINIT_OUT_OF_RESET_REQ,0x8,rx,
+SBINIT done req,Table 7-9 sheet 1,0x95,0x01,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,SBINIT done req,SBINIT_DONE_REQ,0x9,rx,
+MBINIT.PARAM configuration req,Table 7-11 sheet 3,0xA5,0x00,0x1B,0x0000,0x0000_0000_0000_FFFF,RX,Y,REQ,MBINIT.PARAM Done req,MBINIT_PARAM_DONE_REQ,0x10,rx,
+MBINIT.CAL Done req,Table 7-9 sheet 1,0xA5,0x02,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.CAL Done req,MBINIT_CAL_DONE_REQ,0x18,rx,
+MBINIT.REPAIRCLK init req,Table 7-9 sheet 1,0xA5,0x03,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRCLK init req,MBINIT_REPAIRCLK_INIT_REQ,0x20,rx,
+MBINIT.REPAIRCLK result req,Table 7-9 sheet 1,0xA5,0x04,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRCLK result req,MBINIT_REPAIRCLK_RESULT_REQ,0x23,rx,
+MBINIT.REPAIRCLK done req,Table 7-9 sheet 2,0xA5,0x08,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRCLK done req,MBINIT_REPAIRCLK_DONE_REQ,0x24,rx,
+MBINIT.REPAIRVAL init req,Table 7-9 sheet 2,0xA5,0x09,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRVAL init req,MBINIT_REPAIRVAL_INIT_REQ,0x28,rx,
+MBINIT.REPAIRVAL result req,Table 7-9 sheet 2,0xA5,0x0A,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRVAL result req,MBINIT_REPAIRVAL_RESULT_REQ,0x2B,rx,
+MBINIT.REPAIRVAL done req,Table 7-9 sheet 2,0xA5,0x0C,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRVAL done req,MBINIT_REPAIRVAL_DONE_REQ,0x2C,rx,
+MBINIT.REVERSALMB init req,Table 7-9 sheet 2,0xA5,0x0D,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REVERSALMB init req,MBINIT_REVERSALMB_INIT_REQ,0x30,rx,
+MBINIT.REVERSALMB clear error req,Table 7-9 sheet 2,0xA5,0x0E,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REVERSALMB clear error req,MBINIT_REVERSALMB_CLR_ERR_REQ,0x31,rx,
+MBINIT.REVERSALMB result req,Table 7-9 sheet 2,0xA5,0x0F,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REVERSALMB result req,MBINIT_REVERSALMB_RESULT_REQ,0x33,rx,
+MBINIT.REVERSALMB done req,Table 7-9 sheet 2,0xA5,0x10,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REVERSALMB done req,MBINIT_REVERSALMB_DONE_REQ,0x34,rx,
+MBINIT.REPAIRMB start req,Table 7-9 sheet 2,0xA5,0x11,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRMB start req,MBINIT_REPAIRMB_START_REQ,0x38,rx,
+MBINIT.REPAIRMB end req,Table 7-9 sheet 2,0xA5,0x13,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRMB end req,MBINIT_REPAIRMB_END_REQ,0x3D,rx,
+MBINIT.REPAIRMB apply degrade req,Table 7-9 sheet 2,0xA5,0x14,0x12,0x0007,0x0000_0000_0000_0000,RX,Y,REQ,MBINIT.REPAIRMB apply degrade req,MBINIT_REPAIRMB_APPDEG_REQ,0x3C,rx,
+MBTRAIN.VALVREF start req,Table 7-9 sheet 3,0xB5,0x00,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.VALVREF start req,MBTRAIN_VALVREF_START_REQ,0x80,rx,
+MBTRAIN.VALVREF end req,Table 7-9 sheet 3,0xB5,0x01,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.VALVREF end req,MBTRAIN_VALVREF_END_REQ,0x82,rx,
+MBTRAIN.DATAVREF start req,Table 7-9 sheet 3,0xB5,0x02,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATAVREF start req,MBTRAIN_DATAVREF_START_REQ,0x88,rx,
+MBTRAIN.DATAVREF end req,Table 7-9 sheet 3,0xB5,0x03,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATAVREF end req,MBTRAIN_DATAVREF_END_REQ,0x8A,rx,
+MBTRAIN.SPEEDIDLE done req,Table 7-9 sheet 3,0xB5,0x04,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.SPEEDIDLE done req,MBTRAIN_SPEEDIDLE_DONE_REQ,0xCA,rx,
+MBTRAIN.TXSELFCAL Done req,Table 7-9 sheet 3,0xB5,0x05,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.TXSELFCAL Done req,MBTRAIN_TXSELFCAL_DONE_REQ,0xD0,rx,
+MBTRAIN.RXCLKCAL start req,Table 7-9 sheet 3,0xB5,0x06,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.RXCLKCAL start req,MBTRAIN_RXCLKCAL_START_REQ,0x98,rx,
+MBTRAIN.RXCLKCAL done req,Table 7-9 sheet 3,0xB5,0x07,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.RXCLKCAL done req,MBTRAIN_RXCLKCAL_DONE_REQ,0x9A,rx,
+MBTRAIN.VALTRAINCENTER start req,Table 7-9 sheet 3,0xB5,0x08,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.VALTRAINCENTER start req,MBTRAIN_VALTRAINCENTER_START_REQ,0xA0,rx,
+MBTRAIN.VALTRAINCENTER done req,Table 7-9 sheet 3,0xB5,0x09,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.VALTRAINCENTER done req,MBTRAIN_VALTRAINCENTER_DONE_REQ,0xA2,rx,
+MBTRAIN.VALTRAINVREF start req,Table 7-9 sheet 3,0xB5,0x0A,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.VALTRAINVREF start req,MBTRAIN_VALTRAINVREF_START_REQ,0xE8,rx,
+MBTRAIN.VALTRAINVREF done req,Table 7-9 sheet 3,0xB5,0x0B,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.VALTRAINVREF done req,MBTRAIN_VALTRAINVREF_DONE_REQ,0xEA,rx,
+MBTRAIN.DATATRAINCENTER1 start req,Table 7-9 sheet 3,0xB5,0x0C,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATATRAINCENTER1 start req,MBTRAIN_DATATRAINCENTER1_START_REQ,0x90,rx,
+MBTRAIN.DATATRAINCENTER1 end req,Table 7-9 sheet 3,0xB5,0x0D,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATATRAINCENTER1 end req,MBTRAIN_DATATRAINCENTER1_END_REQ,0x92,rx,
+MBTRAIN.DATATRAINVREF start req,Table 7-9 sheet 3,0xB5,0x0E,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATATRAINVREF start req,MBTRAIN_DATATRAINVREF_START_REQ,0xF0,rx,
+MBTRAIN.DATATRAINVREF end req,Table 7-9 sheet 3,0xB5,0x10,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATATRAINVREF end req,MBTRAIN_DATATRAINVREF_END_REQ,0xF2,rx,
+MBTRAIN.RXDESKEW start req,Table 7-9 sheet 3,0xB5,0x11,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.RXDESKEW start req,MBTRAIN_RXDESKEW_START_REQ,0xA8,rx,
+MBTRAIN.RXDESKEW end req,Table 7-9 sheet 3,0xB5,0x12,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.RXDESKEW end req,MBTRAIN_RXDESKEW_END_REQ,0xAC,rx,
+MBTRAIN.DATATRAINCENTER2 start req,Table 7-9 sheet 3,0xB5,0x13,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATATRAINCENTER2 start req,MBTRAIN_DATATRAINCENTER2_START_REQ,0xB0,rx,
+MBTRAIN.DATATRAINCENTER2 end req,Table 7-9 sheet 3,0xB5,0x14,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.DATATRAINCENTER2 end req,MBTRAIN_DATATRAINCENTER2_END_REQ,0xB2,rx,
+MBTRAIN.LINKSPEED start req,Table 7-9 sheet 4,0xB5,0x15,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.LINKSPEED start req,MBTRAIN_LINKSPEED_START_REQ,0xB8,rx,
+MBTRAIN.LINKSPEED error req,Table 7-9 sheet 4,0xB5,0x16,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.LINKSPEED error req,MBTRAIN_LINKSPEED_ERROR_REQ,0xBB,rx,
+MBTRAIN.LINKSPEED exit to repair req,Table 7-9 sheet 4,0xB5,0x17,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.LINKSPEED exit to repair req,MBTRAIN_LINKSPEED_EXIT_REPAIR_REQ,0xBD,rx,
+MBTRAIN.LINKSPEED exit to speed degrade req,Table 7-9 sheet 4,0xB5,0x18,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.LINKSPEED exit to speed degrade req,MBTRAIN_LINKSPEED_EXIT_DEGRADE_REQ,0xBE,rx,
+MBTRAIN.LINKSPEED done req,Table 7-9 sheet 4,0xB5,0x19,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.LINKSPEED done req,MBTRAIN_LINKSPEED_DONE_REQ,0xBA,rx,MsgInfo is 0000h (regular response)
+MBTRAIN.REPAIR init req,Table 7-9 sheet 4,0xB5,0x1B,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.REPAIR init req,MBTRAIN_REPAIR_INIT_REQ,0xC0,rx,
+MBTRAIN.REPAIR end req,Table 7-9 sheet 4,0xB5,0x1D,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.REPAIR end req,MBTRAIN_REPAIR_END_REQ,0xC2,rx,
+MBTRAIN.REPAIR Apply degrade req,Table 7-9 sheet 4,0xB5,0x1E,0x12,0x0007,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.REPAIR Apply degrade req,MBTRAIN_REPAIR_APPDEG_REQ,0xC1,rx,
+MBTRAIN.LINKSPEED exit to phy retrain req,Table 7-9 sheet 4,0xB5,0x1F,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,MBTRAIN.LINKSPEED exit to phy retrain req,MBTRAIN_LINKSPEED_EXIT_PHYRETRAIN_REQ,0xBC,rx,
+PHYRETRAIN.retrain start req,Table 7-9 sheet 5,0xC5,0x01,0x12,0x0007,0x0000_0000_0000_0000,RX,Y,REQ,PHYRETRAIN.retrain start req,PHYRETRAIN_START_REQ,0xDA,rx,
+TRAINERROR Entry req,Table 7-9 sheet 5,0xE5,0x00,0x12,0x0000,0x0000_0000_0000_0000,RX,Y,REQ,TRAINERROR Entry req,TRAINERROR_ENTRY_REQ,0x40,rx,
+LinkMgmt.RDI.Rsp.Active,Table 7-8 sheet 2,0x02,0x01,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,ACTIVE.LINKINIT state resp,ACTIVE_LINKINIT_STATE_RESP,0x102,tx,MsgInfo legal values 0000h (regular) or FFFFh (stall)
+Start Rx Init D to C eye sweep req,Table 7-11 sheet 3,0x85,0x0A,0x1B,0xFFFF,0x0FFF_FFFF_FFFF_FFFF,TX,Y,REQ,Start Rx Init D to C eye sweep req,RX_INIT_DTC_START_REQ,0x188,tx,
+End Rx Init D to C eye sweep req,Table 7-9 sheet 1,0x85,0x0D,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,REQ,End Rx Init D to C eye sweep req,RX_INIT_DTC_END_REQ,0x18D,tx,
+LFSR_clear_error resp,Table 7-9 sheet 1,0x8A,0x02,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,LFSR_clear_error resp,TX_INIT_DTC_LFSR_CLR_ERR_RESP,0x181,tx,
+Tx Init D to C results resp,Table 7-11 sheet 2,0x8A,0x03,0x1B,0x003F,0xFFFF_FFFF_FFFF_FFFF,TX,Y,RESP,Tx Init D to C results resp,TX_INIT_DTC_RESULTS_RESP,0x183,tx,Data upper bits are 0 for UCIe-S/x32 packages (package dependent)
+Start Tx Init D to C eye sweep resp,Table 7-9 sheet 1,0x8A,0x05,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,Start Tx Init D to C eye sweep resp,TX_INIT_DTC_START_RESP,0x180,tx,
+End Tx Init D to C eye sweep resp,Table 7-9 sheet 1,0x8A,0x06,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,End Tx Init D to C eye sweep resp,TX_INIT_DTC_END_RESP,0x184,tx,
+Rx Init D to C results resp,Table 7-11 sheet 3,0x8A,0x0B,0x1B,0x003F,0xFFFF_FFFF_FFFF_FFFF,TX,Y,RESP,Rx Init D to C results resp,RX_INIT_DTC_RESULTS_RESP,0x18B,tx,Data upper bits are 0 for UCIe-S/x32 packages (package dependent)
+SBINIT done resp,Table 7-9 sheet 1,0x9A,0x01,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,SBINIT done resp,SBINIT_DONE_RESP,0xA,tx,
+MBINIT.PARAM configuration resp,Table 7-11 sheet 4,0xAA,0x00,0x1B,0x0000,0x0000_0000_0000_C60F,TX,Y,RESP,MBINIT.PARAM Done resp,MBINIT_PARAM_DONE_RESP,0x10,tx,Data [13:11] and [8:4] are reserved
+MBINIT.CAL Done resp,Table 7-9 sheet 1,0xAA,0x02,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.CAL Done resp,MBINIT_CAL_DONE_RESP,0x18,tx,
+MBINIT.REPAIRCLK init resp,Table 7-9 sheet 1,0xAA,0x03,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRCLK init resp,MBINIT_REPAIRCLK_INIT_RESP,0x20,tx,
+MBINIT.REPAIRCLK result resp,Table 7-9 sheet 1,0xAA,0x04,0x12,0x000F,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRCLK result resp,MBINIT_REPAIRCLK_RESULT_RESP,0x22,tx,
+MBINIT.REPAIRCLK done resp,Table 7-9 sheet 2,0xAA,0x08,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRCLK done resp,MBINIT_REPAIRCLK_DONE_RESP,0x23,tx,
+MBINIT.REPAIRVAL init resp,Table 7-9 sheet 2,0xAA,0x09,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRVAL init resp,MBINIT_REPAIRVAL_INIT_RESP,0x28,tx,
+MBINIT.REPAIRVAL result resp,Table 7-9 sheet 2,0xAA,0x0A,0x12,0x0003,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRVAL result resp,MBINIT_REPAIRVAL_RESULT_RESP,0x2A,tx,
+MBINIT.REPAIRVAL done resp,Table 7-9 sheet 2,0xAA,0x0C,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRVAL done resp,MBINIT_REPAIRVAL_DONE_RESP,0x2B,tx,
+MBINIT.REVERSALMB init resp,Table 7-9 sheet 2,0xAA,0x0D,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REVERSALMB init resp,MBINIT_REVERSALMB_INIT_RESP,0x30,tx,
+MBINIT.REVERSALMB clear error resp,Table 7-9 sheet 2,0xAA,0x0E,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REVERSALMB clear error resp,MBINIT_REVERSALMB_CLR_ERR_RESP,0x31,tx,
+MBINIT.REVERSALMB result resp,Table 7-11 sheet 4,0xAA,0x0F,0x1B,0x000F,0xFFFF_FFFF_FFFF_FFFF,TX,Y,RESP,MBINIT.REVERSALMB result resp,MBINIT_REVERSALMB_RESULT_RESP,0x33,tx,
+MBINIT.REVERSALMB done resp,Table 7-9 sheet 2,0xAA,0x10,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REVERSALMB done resp,MBINIT_REVERSALMB_DONE_RESP,0x35,tx,
+MBINIT.REPAIRMB start resp,Table 7-9 sheet 2,0xAA,0x11,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRMB start resp,MBINIT_REPAIRMB_START_RESP,0x38,tx,
+MBINIT.REPAIRMB end resp,Table 7-9 sheet 2,0xAA,0x13,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRMB end resp,MBINIT_REPAIRMB_END_RESP,0x3B,tx,
+MBINIT.REPAIRMB apply degrade resp,Table 7-9 sheet 2,0xAA,0x14,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBINIT.REPAIRMB apply degrade resp,MBINIT_REPAIRMB_APPDEG_RESP,0x3A,tx,
+MBTRAIN.VALVREF start resp,Table 7-9 sheet 3,0xBA,0x00,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.VALVREF start resp,MBTRAIN_VALVREF_START_RESP,0x80,tx,
+MBTRAIN.VALVREF end resp,Table 7-9 sheet 3,0xBA,0x01,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.VALVREF end resp,MBTRAIN_VALVREF_END_RESP,0x82,tx,
+MBTRAIN.DATAVREF start resp,Table 7-9 sheet 3,0xBA,0x02,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATAVREF start resp,MBTRAIN_DATAVREF_START_RESP,0x88,tx,
+MBTRAIN.DATAVREF end resp,Table 7-9 sheet 3,0xBA,0x03,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATAVREF end resp,MBTRAIN_DATAVREF_END_RESP,0x8A,tx,
+MBTRAIN.SPEEDIDLE done resp,Table 7-9 sheet 3,0xBA,0x04,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.SPEEDIDLE done resp,MBTRAIN_SPEEDIDLE_DONE_RESP,0xCA,tx,
+MBTRAIN.TXSELFCAL Done resp,Table 7-9 sheet 3,0xBA,0x05,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.TXSELFCAL Done resp,MBTRAIN_TXSELFCAL_DONE_RESP,0xD1,tx,
+MBTRAIN.RXCLKCAL start resp,Table 7-9 sheet 3,0xBA,0x06,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.RXCLKCAL start resp,MBTRAIN_RXCLKCAL_START_RESP,0x98,tx,
+MBTRAIN.RXCLKCAL done resp,Table 7-9 sheet 3,0xBA,0x07,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.RXCLKCAL done resp,MBTRAIN_RXCLKCAL_DONE_RESP,0x9A,tx,
+MBTRAIN.VALTRAINCENTER start resp,Table 7-9 sheet 3,0xBA,0x08,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.VALTRAINCENTER start resp,MBTRAIN_VALTRAINCENTER_START_RESP,0xA0,tx,
+MBTRAIN.VALTRAINCENTER done resp,Table 7-9 sheet 3,0xBA,0x09,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.VALTRAINCENTER done resp,MBTRAIN_VALTRAINCENTER_DONE_RESP,0xA2,tx,
+MBTRAIN.VALTRAINVREF start resp,Table 7-9 sheet 3,0xBA,0x0A,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.VALTRAINVREF start resp,MBTRAIN_VALTRAINVREF_START_RESP,0xE8,tx,
+MBTRAIN.VALTRAINVREF done resp,Table 7-9 sheet 3,0xBA,0x0B,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.VALTRAINVREF done resp,MBTRAIN_VALTRAINVREF_DONE_RESP,0xEA,tx,
+MBTRAIN.DATATRAINCENTER1 start resp,Table 7-9 sheet 3,0xBA,0x0C,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATATRAINCENTER1 start resp,MBTRAIN_DATATRAINCENTER1_START_RESP,0x90,tx,
+MBTRAIN.DATATRAINCENTER1 end resp,Table 7-9 sheet 3,0xBA,0x0D,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATATRAINCENTER1 end resp,MBTRAIN_DATATRAINCENTER1_END_RESP,0x92,tx,
+MBTRAIN.DATATRAINVREF start resp,Table 7-9 sheet 3,0xBA,0x0E,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATATRAINVREF start resp,MBTRAIN_DATATRAINVREF_START_RESP,0xF0,tx,
+MBTRAIN.DATATRAINVREF end resp,Table 7-9 sheet 3,0xBA,0x10,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATATRAINVREF end resp,MBTRAIN_DATATRAINVREF_END_RESP,0xF2,tx,
+MBTRAIN.RXDESKEW start resp,Table 7-9 sheet 3,0xBA,0x11,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.RXDESKEW start resp,MBTRAIN_RXDESKEW_START_RESP,0xA8,tx,
+MBTRAIN.RXDESKEW end resp,Table 7-9 sheet 3,0xBA,0x12,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.RXDESKEW end resp,MBTRAIN_RXDESKEW_END_RESP,0xAC,tx,
+MBTRAIN.DATATRAINCENTER2 start resp,Table 7-9 sheet 3,0xBA,0x13,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATATRAINCENTER2 start resp,MBTRAIN_DATATRAINCENTER2_START_RESP,0xB0,tx,
+MBTRAIN.DATATRAINCENTER2 end resp,Table 7-9 sheet 3,0xBA,0x14,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.DATATRAINCENTER2 end resp,MBTRAIN_DATATRAINCENTER2_END_RESP,0xB2,tx,
+MBTRAIN.LINKSPEED start resp,Table 7-9 sheet 4,0xBA,0x15,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.LINKSPEED start resp,MBTRAIN_LINKSPEED_START_RESP,0xB8,tx,
+MBTRAIN.LINKSPEED error resp,Table 7-9 sheet 4,0xBA,0x16,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.LINKSPEED error resp,MBTRAIN_LINKSPEED_ERROR_RESP,0xBF,tx,
+MBTRAIN.LINKSPEED exit to repair resp,Table 7-9 sheet 4,0xBA,0x17,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.LINKSPEED exit to repair resp,MBTRAIN_LINKSPEED_EXIT_REPAIR_RESP,0xBD,tx,
+MBTRAIN.LINKSPEED exit to speed degrade resp,Table 7-9 sheet 4,0xBA,0x18,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.LINKSPEED exit to speed degrade resp,MBTRAIN_LINKSPEED_EXIT_DEGRADE_RESP,0xBE,tx,
+MBTRAIN.LINKSPEED done resp,Table 7-9 sheet 4,0xBA,0x19,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.LINKSPEED done resp,MBTRAIN_LINKSPEED_DONE_RESP,0xBA,tx,MsgInfo legal values 0000h (regular) or FFFFh (stall)
+MBTRAIN.REPAIR init resp,Table 7-9 sheet 4,0xBA,0x1B,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.REPAIR init resp,MBTRAIN_REPAIR_INIT_RESP,0xC0,tx,
+MBTRAIN.REPAIR end resp,Table 7-9 sheet 4,0xBA,0x1D,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.REPAIR end resp,MBTRAIN_REPAIR_END_RESP,0xC2,tx,
+MBTRAIN.REPAIR Apply degrade resp,Table 7-9 sheet 4,0xBA,0x1E,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.REPAIR Apply degrade resp,MBTRAIN_REPAIR_APPDEG_RESP,0xC1,tx,
+MBTRAIN.LINKSPEED exit to phy retrain resp,Table 7-9 sheet 4,0xBA,0x1F,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,MBTRAIN.LINKSPEED exit to phy retrain resp,MBTRAIN_LINKSPEED_EXIT_PHYRETRAIN_RESP,0xBC,tx,
+PHYRETRAIN.retrain start resp,Table 7-9 sheet 5,0xCA,0x01,0x12,0x0007,0x0000_0000_0000_0000,TX,Y,RESP,PHYRETRAIN.retrain start resp,PHYRETRAIN_START_RESP,0xDA,tx,
+TRAINERROR Entry resp,Table 7-9 sheet 5,0xEA,0x00,0x12,0x0000,0x0000_0000_0000_0000,TX,Y,RESP,TRAINERROR Entry resp,TRAINERROR_ENTRY_RESP,0x40,tx,
+Nop.Crd,Table 7-8 sheet 1,0x00,0x00,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0001h-0004h only (0000h reserved); Spec-defined, not decoded by RTL (ING_20)"
+AdvCap.Adapter,Table 7-10 sheet 1,0x01,0x00,0x1B,n/a,n/a,DROP,N,,,,,,"Payload masks not extracted (not implemented in RTL); Spec-defined, not decoded by RTL (ING_20)"
+AdvCap.CXL,Table 7-10 sheet 2,0x01,0x01,0x1B,n/a,n/a,RX,N,,,,,,"Same msgcode/subcode as LinkMgmt.RDI.Req.Active but opcode 11011b; Spec-defined, not decoded by RTL (ING_20)"
+MultiProtAdvCap.Adapter,Table 7-10 sheet 2,0x01,0x02,0x1B,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Req.L1,Table 7-8 sheet 1,0x01,0x04,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Req.L2,Table 7-8 sheet 1,0x01,0x08,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Req.LinkReset,Table 7-8 sheet 1,0x01,0x09,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Req.LinkError,Table 7-8 sheet 1,0x01,0x0A,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Req.Retrain,Table 7-8 sheet 1,0x01,0x0B,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Req.Disable,Table 7-8 sheet 1,0x01,0x0C,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+FinCap.Adapter,Table 7-10 sheet 1,0x02,0x00,0x1B,n/a,n/a,DROP,N,,,,,,"Payload masks not extracted (not implemented in RTL); Spec-defined, not decoded by RTL (ING_20)"
+FinCap.CXL,Table 7-10 sheet 2,0x02,0x01,0x1B,n/a,n/a,TX,N,,,,,,"Same msgcode/subcode as LinkMgmt.RDI.Rsp.Active but opcode 11011b; Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.PMNAK,Table 7-8 sheet 2,0x02,0x02,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+MultiProtFinCap.Adapter,Table 7-10 sheet 2,0x02,0x02,0x1B,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.L1,Table 7-8 sheet 2,0x02,0x04,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.L2,Table 7-8 sheet 2,0x02,0x08,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.LinkReset,Table 7-8 sheet 2,0x02,0x09,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.LinkError,Table 7-8 sheet 2,0x02,0x0A,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.Retrain,Table 7-8 sheet 2,0x02,0x0B,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.RDI.Rsp.Disable,Table 7-8 sheet 2,0x02,0x0C,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Req.Active,Table 7-8 sheet 2,0x03,0x01,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Req.L1,Table 7-8 sheet 2,0x03,0x04,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Req.L2,Table 7-8 sheet 2,0x03,0x08,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Req.LinkReset,Table 7-8 sheet 2,0x03,0x09,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Req.Disable,Table 7-8 sheet 2,0x03,0x0C,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Rsp.Active,Table 7-8 sheet 2,0x04,0x01,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Rsp.PMNAK,Table 7-8 sheet 2,0x04,0x02,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Rsp.L1,Table 7-8 sheet 2,0x04,0x04,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Rsp.L2,Table 7-8 sheet 2,0x04,0x08,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Rsp.LinkReset,Table 7-8 sheet 2,0x04,0x09,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter0.Rsp.Disable,Table 7-8 sheet 2,0x04,0x0C,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Req.Active,Table 7-8 sheet 2,0x05,0x01,0x12,n/a,n/a,RX,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Req.L1,Table 7-8 sheet 2,0x05,0x04,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Req.L2,Table 7-8 sheet 2,0x05,0x08,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Req.LinkReset,Table 7-8 sheet 2,0x05,0x09,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Req.Disable,Table 7-8 sheet 2,0x05,0x0C,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Rsp.Active,Table 7-8 sheet 3,0x06,0x01,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Rsp.PMNAK,Table 7-8 sheet 3,0x06,0x02,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Rsp.L1,Table 7-8 sheet 3,0x06,0x04,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Rsp.L2,Table 7-8 sheet 3,0x06,0x08,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Rsp.LinkReset,Table 7-8 sheet 3,0x06,0x09,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+LinkMgmt.Adapter1.Rsp.Disable,Table 7-8 sheet 3,0x06,0x0C,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+ParityFeature.Req,Table 7-8 sheet 3,0x07,0x00,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+ParityFeature.Ack,Table 7-8 sheet 3,0x08,0x00,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+ParityFeature.Nak,Table 7-8 sheet 3,0x08,0x01,0x12,n/a,n/a,DROP,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+ErrMsg.Correctable,Table 7-8 sheet 3,0x09,0x00,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+ErrMsg.Non-Fatal,Table 7-8 sheet 3,0x09,0x01,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+ErrMsg.Fatal,Table 7-8 sheet 3,0x09,0x02,0x12,n/a,n/a,DROP,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+Start Tx Init D to C point test req,Table 7-11 sheet 1,0x85,0x01,0x1B,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+End Tx Init D to C point test req,Table 7-9 sheet 1,0x85,0x04,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+Start Rx Init D to C point test req,Table 7-11 sheet 2,0x85,0x07,0x1B,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+Rx Init D to C Tx Count Done req,Table 7-9 sheet 1,0x85,0x08,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+End Rx Init D to C point test req,Table 7-9 sheet 1,0x85,0x09,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+Start Tx Init D to C point test resp,Table 7-9 sheet 1,0x8A,0x01,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+End Tx Init D to C point test resp,Table 7-9 sheet 1,0x8A,0x04,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+Start Rx Init D to C point test resp,Table 7-9 sheet 1,0x8A,0x07,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+Rx Init D to C Tx Count Done resp,Table 7-9 sheet 1,0x8A,0x08,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+End Rx Init D to C point test resp,Table 7-9 sheet 1,0x8A,0x09,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.PARAM SBFE req,Table 7-11 sheet 4,0xA5,0x01,0x1B,n/a,n/a,RX,N,,,,,,"MsgInfo 0000h (regular message); Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRCLK apply repair req,Table 7-9 sheet 1,0xA5,0x05,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRCLK check repair init req,Table 7-9 sheet 2,0xA5,0x06,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRCLK check results req,Table 7-9 sheet 2,0xA5,0x07,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRVAL apply repair req,Table 7-9 sheet 2,0xA5,0x0B,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRMB Apply repair req,Table 7-11 sheet 5,0xA5,0x12,0x1B,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.PARAM SBFE resp,Table 7-11 sheet 4,0xAA,0x01,0x1B,n/a,n/a,TX,N,,,,,,"MsgInfo legal values 0000h (regular) or FFFFh (stall); Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRCLK apply repair resp,Table 7-9 sheet 1,0xAA,0x05,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRCLK check repair init resp,Table 7-9 sheet 2,0xAA,0x06,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRCLK check results resp,Table 7-9 sheet 2,0xAA,0x07,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRVAL apply repair resp,Table 7-9 sheet 2,0xAA,0x0B,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBINIT.REPAIRMB Apply repair resp,Table 7-9 sheet 2,0xAA,0x12,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.REPAIR Apply repair req,Table 7-11 sheet 6,0xB5,0x1C,0x1B,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.RXDESKEW EQ Preset req,Table 7-9 sheet 4,0xB5,0x1F,0x12,n/a,n/a,RX,ALIAS,,,,,,Spec gives this message the same msgcode/subcode/opcode as an implemented one; indistinguishable on the wire except MsgInfo. Not an ING_20 case.
+MBTRAIN.RXDESKEW exit to DATATRAINCENTER1 req,Table 7-9 sheet 4,0xB5,0x20,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.RXCLKCAL TCKN_L shift req,Table 7-9 sheet 5,0xB5,0x21,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+RECAL.track tx adjust req,Table 7-9 sheet 5,0xB5,0x22,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.LINKSPEED multi-module disable module resp,Table 7-9 sheet 4,0xBA,0x1A,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.REPAIR Apply repair resp,Table 7-9 sheet 4,0xBA,0x1C,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.RXDESKEW EQ Preset resp,Table 7-9 sheet 4,0xBA,0x1F,0x12,n/a,n/a,TX,ALIAS,,,,,,Spec gives this message the same msgcode/subcode/opcode as an implemented one; indistinguishable on the wire except MsgInfo. Not an ING_20 case.
+MBTRAIN.RXDESKEW exit to DATATRAINCENTER1 resp,Table 7-9 sheet 4,0xBA,0x20,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+MBTRAIN.RXCLKCAL TCKN_L shift resp,Table 7-9 sheet 5,0xBA,0x21,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+RECAL.track tx adjust resp,Table 7-9 sheet 5,0xBA,0x22,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+RECAL.track pattern init req,Table 7-9 sheet 5,0xD5,0x00,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+RECAL.track pattern done req,Table 7-9 sheet 5,0xD5,0x01,0x12,n/a,n/a,RX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+RECAL.track pattern init resp,Table 7-9 sheet 5,0xDA,0x00,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"
+RECAL.track pattern done resp,Table 7-9 sheet 5,0xDA,0x01,0x12,n/a,n/a,TX,N,,,,,,"Spec-defined, not decoded by RTL (ING_20)"

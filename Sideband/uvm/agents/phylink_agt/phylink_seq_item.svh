@@ -1,8 +1,7 @@
 class phylink_seq_item extends uvm_sequence_item; 
   `uvm_object_utils(phylink_seq_item)
   
-    // typedef enum {packet, raw} kind_e; // Now defined in the package,
-
+//  typedef enum {packet, raw} kind_e; // Now defined in the package,
     kind_e kind = packet;
     rand bit [4: 0] opcode;
     rand bit [7: 0] msgcode;
@@ -45,7 +44,9 @@ class phylink_seq_item extends uvm_sequence_item;
         soft ppm == 0;
     }
 
-    // TODO: Add in a constraint for supported msgcodes and msgsubcodes.
+    constraint catalogue_c {
+    {msgcode, subcode, opcode} inside {CAT_KEY};
+    }
 
     function new (string name="phylink_seq_item");
         super.new(name);

@@ -49,3 +49,13 @@
 
 Needs to be checked:
 There is a potential RTL timing issue with the transition to EXTRA_ITERS. If the bring-up simulation gets stuck waiting for o_sb_ready, we should inspect that transition.
+
+## Ziad Mostafa (18/12/2026: 4PM til commit time)
+- I removed unecessary fork from tx_rx driver that handles reset even
+though it is already handled.
+- I added clocking blocks for o_tx_sb_clk and i_rx_sb_clk in phylink bfm.
+- I implemented phylink_monitor and it sends three phylink_seq_items through three different analysis ports.
+- I connected the three analysis ports in phylink_agent.
+- I added o_cur_msg_done member and unpack_bit() method to phylink_seq_item.
+
+Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it. 

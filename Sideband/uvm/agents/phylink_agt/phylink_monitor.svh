@@ -3,7 +3,14 @@ class phylink_monitor extends uvm_monitor;
 
   virtual phylink_bfm vif;
 
-  uvm_analysis_port #(trans1) ap;
+  uvm_analysis_port #(phylink_seq_item) input_ap;
+  uvm_analysis_port #(phylink_seq_item) output_ap;
+  uvm_analysis_port #(phylink_seq_item) done_ap;
+
+  phylink_seq_item input_tr;
+  phylink_seq_item output_tr;
+  int input_counter = 0;
+  int output_counter = 0;
 
   function new (string name, uvm_component parent);
     super.new(name, parent);
@@ -11,50 +18,77 @@ class phylink_monitor extends uvm_monitor;
 
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    ap = new("ap", this);
+    input_ap = new("input_ap", this);
+    output_ap = new("output_ap", this);
+    done_ap = new("done_ap", this);
   endfunction
 
   task run_phase(uvm_phase phase);
-    trans1 tr;
-    //---------------------------------------
-    forever begin
-      sample_dut(tr);
-      ap.write(tr);
-    end
+    fork 
+      sample_input();
+      sample_output();
+      message_done();
+      watch_reset();
+    join 
   endtask
 
 
-  task sample_dut (output trans1 tr);
-    trans1 t;
-    t = trans1::type_id::create("t");
-    //---------------------------------------------
-    // Assumption is that sample_dut() is already
-    // sync-ed to posedge clk
-    // Sample DUT inputs now (on posedge clk)
-    //---------------------------------------------
+  task sample_input();
+    bit done;
+    input_tr = phylink_seq_item::type_id::create("input_tr");
+    forever begin
+      @(vif.rx_cb);
+      if(vif.rx_cb.i_rx_sb_clk === 1'b1 && vif.i_rx_sb_clk === 1'b0 && !vif.i_reset) begin
+        input_tr.unpack_bit(vif.rx_cb.i_rx_sb_data, done, input_counter);
+        `uvm_info("PHYLINK_MON_INPUT", input_tr.convert2string(), UVM_FULL)
+        if(done) begin
+            input_ap.write(input_tr);
+            input_tr = phylink_seq_item::type_id::create("input_tr");
+        end
+        end
+    end
+  endtask
 
-    //// TO BE EDITED ////
-    t.din   = vif.din;
-    t.rst_n = vif.rst_n;
+  task sample_output();
+    bit done;
+    output_tr = phylink_seq_item::type_id::create("output_tr");
+    forever begin
+      @(vif.tx_cb);
+      if(vif.tx_cb.o_tx_sb_clk === 1'b1 && vif.o_tx_sb_clk === 1'b0 && !vif.i_reset) begin
+        output_tr.unpack_bit(vif.tx_cb.o_tx_sb_data, done, output_counter);
+        `uvm_info("PHYLINK_MON_OUTPUT", output_tr.convert2string(), UVM_FULL)
+        if(done) begin
+            output_ap.write(output_tr);
+            output_tr = phylink_seq_item::type_id::create("output_tr");
+        end
+      end
+    end
+  endtask
 
-    @vif.cb1;                // @(posedge vif.clk); 
-    //---------------------------------------------
-    // IF async-reset, Re-test async vif.rst_n and 
-    // re-assign t.rst_n if vif.rst_n is now low
-    //---------------------------------------------
-    if (!vif.rst_n) t.rst_n = '0;
-    //---------------------------------------------
-    // Sample DUT outputs #1step before posedge clk.
-    // Uses clocking block timing for #1step
-    //---------------------------------------------
-    t.dout   = vif.cb1.dout;
-    //---------------------------------------------
-    // Copy sampled signals to output tr
-    //---------------------------------------------
+  task message_done();
+    phylink_seq_item tr;
+    forever begin
+      @(posedge vif.o_sb_cur_msg_done);
+      if(vif.o_sb_cur_msg_done === 1'b1 && !vif.i_reset) begin
+        tr = phylink_seq_item::type_id::create("tr");
+        tr.o_sb_cur_msg_done = vif.o_sb_cur_msg_done;
+        done_ap.write(tr);
+        `uvm_info("PHYLINK_MON_DONE", tr.convert2string(), UVM_FULL)
+      end
+    end
+  endtask
 
-    //// TO BE EDITED ////
-
-    tr      = t;
-    `uvm_info("sample_dut", tr.convert2string(), UVM_FULL)
+  task watch_reset();
+    forever begin 
+      @(posedge vif.i_reset);
+      if(input_counter != 0) begin
+        input_tr = phylink_seq_item::type_id::create("input_tr");
+        input_counter = 0;
+      end
+      if(output_counter != 0) begin
+        output_tr = phylink_seq_item::type_id::create("output_tr");
+        output_counter = 0;
+      end
+    end
   endtask
 endclass

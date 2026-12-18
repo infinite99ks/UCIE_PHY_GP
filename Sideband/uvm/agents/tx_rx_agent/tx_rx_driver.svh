@@ -31,17 +31,7 @@ class tx_rx_driver #(type VIF = virtual tx_bfm.driver_mp) extends uvm_driver #(t
       wait (vif.i_reset === 1'b0);
       `uvm_info("DRV_RUN", "... getting next item ...", UVM_FULL)
       seq_item_port.get_next_item(tr);
-
-      fork
-        begin : drive_txn
-          drive_item(tr);
-        end
-        begin : reset_abort
-          @(posedge vif.i_reset);
-        end
-      join_any
-      disable fork;
-
+      drive_item(tr);
       seq_item_port.item_done();
       `uvm_info("DRV_RUN", "... next item done ...", UVM_FULL)
     end

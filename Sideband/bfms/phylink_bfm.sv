@@ -18,7 +18,7 @@ interface phylink_bfm (
     logic o_sb_cur_msg_done;
 
     realtime rx_ui = NOMINAL_UI;
-    bit rx_timing_initialized = 1'b0;
+    bit rx_timing_initialized = 1'b0; 
 
     task drive_bits(input bit bits[],
                 input int unsigned phase_ps = 0,
@@ -56,26 +56,26 @@ interface phylink_bfm (
             #(ui * rx_ui);
     endtask
 
+
     modport driver_mp (
         input i_clk, i_800MHz_clk, i_reset,
         import drive_bits, idle
     );
 
-    // *Needs checking*.
-    // Since we are driving via the tasks we got in the BFMs, we don't a clocking block for the the driver, only one is needed
-    // for the monitor.
-    clocking cb1 @(posedge i_clk);
-        default input #1step;
-        input i_rx_sb_clk;
-        input i_rx_sb_data;
+
+    clocking tx_cb @(negedge o_tx_sb_clk);
         input o_tx_sb_clk;
         input o_tx_sb_data;
         input o_sb_cur_msg_done;
-        input i_reset;
+    endclocking
+
+    clocking rx_cb @(negedge i_rx_sb_clk);
+        input i_rx_sb_clk;
+        input i_rx_sb_data;
     endclocking
 
     modport monitor_mp (
-        clocking cb1, input i_reset
+        clocking tx_cb, rx_cb, input i_reset
     );
 
 endinterface

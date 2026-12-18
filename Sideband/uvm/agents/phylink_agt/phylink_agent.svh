@@ -6,7 +6,10 @@ class phylink_agent extends uvm_agent;
 
   virtual phylink_bfm vif;
 
-  // uvm_analysis_port #(phylink_seq_item) ap; // Commented until the Egress seq item is provided.
+  uvm_analysis_port #(phylink_seq_item) input_ap;
+  uvm_analysis_port #(phylink_seq_item) output_ap;
+  uvm_analysis_port #(phylink_seq_item) done_ap;
+
   phylink_driver     drv;
   phylink_monitor    mon;
   phylink_sequencer  sqr;
@@ -22,7 +25,9 @@ class phylink_agent extends uvm_agent;
       sqr = phylink_sequencer::type_id::create("sqr", this);
     end
     mon   =   phylink_monitor::type_id::create("mon", this);
-    // ap    = new("ap", this); // Commented until the Egress sequence item is provided
+    input_ap    = new("input_ap", this);
+    output_ap = new("output_ap", this);
+    done_ap = new("done_ap", this);
     get_vif();
   endfunction
 
@@ -32,7 +37,9 @@ class phylink_agent extends uvm_agent;
       drv.seq_item_port.connect(sqr.seq_item_export);
       drv.vif = vif;
     end
-    // mon.ap.connect(ap);
+    mon.input_ap.connect(input_ap);
+    mon.output_ap.connect(output_ap);
+    mon.done_ap.connect(done_ap);
     mon.vif = vif;
   endfunction
 

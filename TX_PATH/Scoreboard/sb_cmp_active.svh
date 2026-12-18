@@ -10,18 +10,17 @@ function void sb_comparator::check_active_beat(
     logic                                 act_clk_n,
     logic                                 act_track
 );
-    // 1. Live clock & track check (TX-PATH46)
-    check_active_clk(act_clk_p, act_clk_n, act_track);
-
-    // 2. Idle vs. start of a new flit
+    // 1. Idle vs. start of a new flit (run before check_active_clk so beat 0 sets in_flit=1)
     if (!in_flit) begin
         if (act_valid === 1'b0) begin
-            // ACTIVE idle: active lanes == 0 (TX-PATH43), degraded lanes == Z (TX-PATH44)
+            // ACTIVE idle: check clock/track + active lanes == 0 (TX-PATH43), degraded == Z (TX-PATH44)
+            check_active_clk(act_clk_p, act_clk_n, act_track);
             check_active_idle(act_data);
             return;
         end else if (act_valid === 1'b1) begin
             // Flit started -> pop ONE expected active_flit_pkt from rdi_expfifo
             if (!rdi_expfifo.try_get(exp_pkt)) begin
+                check_active_clk(act_clk_p, act_clk_n, act_track);
                 `uvm_error("SB_ACTIVE_UNEXP",
                     $sformatf("DUT started ACTIVE flit but rdi_expfifo is empty! data=%4h valid=%b",
                               act_data, act_valid))
@@ -34,6 +33,7 @@ function void sb_comparator::check_active_beat(
             flit_err_cnt  = 0;
             flit_cnt++;
         end else begin
+            check_active_clk(act_clk_p, act_clk_n, act_track);
             `uvm_error("SB_ACTIVE_VALID",
                 $sformatf("o_valid is X/Z during ACTIVE idle: data=%4h valid=%b",
                           act_data, act_valid))
@@ -41,6 +41,9 @@ function void sb_comparator::check_active_beat(
             return;
         end
     end
+
+    // 2. Live clock & track check (TX-PATH46); in_flit is 1 here so beat 0..num_bits-1 clock errors fail this flit
+    check_active_clk(act_clk_p, act_clk_n, act_track);
 
     // 3. Early truncation detection (TX-IO-12)
     // Normal 1111_0000 framing has at most 4 consecutive lows; 5 lows = premature stop
@@ -128,11 +131,13 @@ function void sb_comparator::check_active_clk(logic act_clk_p, logic act_clk_n, 
                 $sformatf("Diff clk/track error: clk_p=%b clk_n=%b track=%b",
                           act_clk_p, act_clk_n, act_track))
             VECT_CNT++; ERROR_CNT++;
+            if (in_flit) flit_err_cnt++;
         end else if (clk_ref_valid && act_clk_p !== ~prev_clk_p) begin
             `uvm_error("SB_ACTIVE_CLK",
                 $sformatf("Diff clk did not toggle: prev=%b cur=%b",
                           prev_clk_p, act_clk_p))
             VECT_CNT++; ERROR_CNT++;
+            if (in_flit) flit_err_cnt++;
         end
         prev_clk_p    = act_clk_p;
         clk_ref_valid = 1'b1;
@@ -151,11 +156,13 @@ function void sb_comparator::check_active_clk(logic act_clk_p, logic act_clk_n, 
                 $sformatf("Quad track error: clk_p=%b track=%b",
                           act_clk_p, act_track))
             VECT_CNT++; ERROR_CNT++;
+            if (in_flit) flit_err_cnt++;
         end else if (clk_ref_valid && cur_quad !== exp_quad) begin
             `uvm_error("SB_ACTIVE_CLK",
                 $sformatf("Quad phase error: prev=%2b exp=%2b act=%2b",
                           prev_quad, exp_quad, cur_quad))
             VECT_CNT++; ERROR_CNT++;
+            if (in_flit) flit_err_cnt++;
         end
         prev_quad     = cur_quad;
         clk_ref_valid = 1'b1;

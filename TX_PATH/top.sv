@@ -68,6 +68,21 @@ module top;
         .enable_lfsr   (enable_lfsr)
     );
 
+    bind tx_path tx_active_link_sva #(
+        .pNUM_LANES (pNUM_LANES)
+    ) my_tx_active_link_sva (
+        .i_clk_l         (i_clk_l),
+        .i_dclk          (i_dclk),
+        .i_reset         (i_reset),
+        .i_tx_encoding   (i_tx_encoding),
+        .i_lane_map_code (i_lane_map_code),
+        .i_lp_valid      (i_lp_valid),
+        .i_lp_irdy       (i_lp_irdy),
+        .o_pl_trdy       (o_pl_trdy),
+        .o_valid         (o_valid),
+        .o_data_out      (o_data_out)
+    );
+
     initial begin
         uvm_resource_db#(virtual ltsm_if)::set("*", "ltsm_vif", ltsm_if);  
         uvm_resource_db#(virtual rdi_if)::set("*", "rdi_vif", rdi_if);

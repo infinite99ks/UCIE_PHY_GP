@@ -68,8 +68,12 @@ class sb_predictor extends uvm_component;
     cur_halfrate  = t.i_halfrate;
     cur_state_enc = t.i_tx_encoding;
     cur_map_code  = t.i_lane_map_code;
+    //
+    if(t.reset||t.i_tx_encoding inside{ENC_RESET,ENC_LINKINIT,ENC_TX_EYE_LFSR_CLEAR,ENC_RX_EYE_LFSR_CLEAR})begin
+      reload_lfsr();
+    end
     // 2. For pattern-gen / training states, generate expected link_seq_item(s)
-    exp_link_tr   = sb_calc_exp(t);
+    exp_link_tr = sb_calc_exp(t);
 
     //    and push via results_ap.write(exp_tr);
     results_ap.write(exp_link_tr);
@@ -77,6 +81,10 @@ class sb_predictor extends uvm_component;
 
   function void write_rdi_prd(rdi_seq_item t);
     // When cur_state == ENC_ACTIVE and t.i_lp_irdy && t.i_lp_valid:
+    if (t.reset) begin
+      reload_lfsr();
+      return;
+    end
     if (cur_state_enc == ENC_ACTIVE && t.i_lp_irdy && t.i_lp_valid && t.o_pl_trdy) begin
       active_flit_pkt exp_flit_pkt;
       // serialize/map t.i_lp_data using cur_map & cur_halfrate

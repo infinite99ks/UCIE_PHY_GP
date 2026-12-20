@@ -42,6 +42,7 @@
 - Will type some helpers in vseq_base for my phylink agent so that I can start typing the base sequence (later today).
 
 ## Jomana Mohsen (18/12/2026: 9AM til commit time)
+
 - I implemented the basic LTSM driver, agent and monitor and updated ltsm_seq_item.svh with the fields needed by the monitor.
 - I connected the LTSM and PHYLink sequencers to the virtual sequencer in env.svh.
 - I temporarily commented out the unfinished scoreboard, coverage and unused template includes in tb_pkg.sv.
@@ -51,6 +52,7 @@ Needs to be checked:
 There is a potential RTL timing issue with the transition to EXTRA_ITERS. If the bring-up simulation gets stuck waiting for o_sb_ready, we should inspect that transition.
 
 ## Ziad Mostafa (18/12/2026: 4PM til commit time)
+
 - I removed unecessary fork from tx_rx driver that handles reset even
 though it is already handled.
 - I added clocking blocks for o_tx_sb_clk and i_rx_sb_clk in phylink bfm.
@@ -59,3 +61,9 @@ though it is already handled.
 - I added o_cur_msg_done member and unpack_bit() method to phylink_seq_item.
 
 Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it. 
+
+## Omar Hegab (20/12/2026: 2:30PM til commit time)
+
+- Built the ing_base_vseq class, alongside all the needed helper functions.
+- Now we can build sequences as far as I know for the ingress path.
+- Up next is the scoreboard for the ingress path, followed by the sequences and the SVAs.

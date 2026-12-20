@@ -45,6 +45,7 @@ package tb_pkg;
   // Virtual sequencer and base sequence
   `include "sb_virtual_sequencer.svh"
   `include "sequences/sb_base_vseq.svh"
+  `include "sequences/ing_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
 
   // `include "sb_predictor.svh"

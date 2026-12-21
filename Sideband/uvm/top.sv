@@ -1,6 +1,6 @@
 `include "CYCLE.sv"
 `include "uvm_macros.svh"
-module top #(parameter int unsigned I_CLK_PHASE_PS = 0);
+module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
   import uvm_pkg::*; // import uvm base  classes
   import  tb_pkg::*; // import testbench classes
 

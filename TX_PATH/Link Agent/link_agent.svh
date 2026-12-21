@@ -10,7 +10,8 @@ class link_agent extends uvm_agent;
 	// is_active flag declaration inherited from uvm_agent
 	// uvm_active_passive_enum is_active = UVM_ACTIVE;
 
-	virtual link_if vif;
+	virtual link_if link_vif;
+	virtual ltsm_if ltsm_vif;
 
 	uvm_analysis_port #(link_seq_item) ap;
 	link_monitor    mon;
@@ -37,13 +38,16 @@ class link_agent extends uvm_agent;
 		// drv.vif = vif;
 		// end
 		mon.ap.connect(ap);
-		mon.vif = vif;
+		mon.link_vif = link_vif;
+		mon.ltsm_vif = ltsm_vif;
 	endfunction
 
 	function void get_vif();
 		string passwd = get_full_name();
-		if(!uvm_resource_db#(virtual link_if)::read_by_name(passwd, "link_vif", vif, this))
+		if(!uvm_resource_db#(virtual link_if)::read_by_name(passwd, "link_vif", link_vif, this))
 			`uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".link_vif"})
+		if (!uvm_resource_db#(virtual ltsm_if)::read_by_name(passwd, "ltsm_vif", ltsm_vif, this))
+    		`uvm_fatal("NOVIF", "ltsm_vif not found")
 	endfunction
 
 	//---------------------------------------------------------------------------

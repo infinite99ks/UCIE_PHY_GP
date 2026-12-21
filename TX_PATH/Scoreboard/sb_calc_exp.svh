@@ -1,12 +1,12 @@
 function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr); 
     link_seq_item expected = link_seq_item::type_id::create("expected");
 
-    static logic [link_seq_item::pNUM_LANES-1:0] o_data_out;
-	static logic                      o_clk_p;
-	static logic                      o_clk_n;
-	static logic                      o_track;
-	static logic                      o_valid;
-	static logic 					  o_tx_done;
+    static logic [link_seq_item::pNUM_CYCLES-1:0][link_seq_item::pNUM_LANES-1:0] o_data_out;
+	static logic [link_seq_item::pNUM_CYCLES-1:0]    o_clk_p;
+	static logic [link_seq_item::pNUM_CYCLES-1:0]     o_clk_n;
+	static logic [link_seq_item::pNUM_CYCLES-1:0]     o_track;
+	static logic [link_seq_item::pNUM_CYCLES-1:0]     o_valid;
+	static logic [link_seq_item::pNUM_CYCLES-1:0]	  o_tx_done;
     //1) fetch current encoding
     ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
     ltsm_map_encodings_e map_code = ltsm_tr.i_lane_map_code;
@@ -15,17 +15,19 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
 
     //2) if new state enc -> reset pattern counter
     //if(ltsm_tr.do_deep_compare(prev_tr))
-    if(prev_state_enc != current_enc) begin
+    if(ltsm_tr.reset || prev_state_enc != current_enc) begin
         pattern_counter = 0;
         iterations_counter = 0;
 
-        if(current_enc == ENC_RESET) begin
+        if(ltsm_tr.reset || current_enc == ENC_RESET) begin
             reversal_applied = 1'b0;
             degrade_applied = 1'b0;
         end
             
         if(current_enc == ENC_MBINIT_REVERSAL_APPLY) reversal_applied = 1'b1;
-        if(current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE) degrade_applied = 1'b1;
+        if( current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE || 
+            current_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE ) 
+                degrade_applied = 1'b1;
     end
     
 
@@ -54,8 +56,13 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
     end
     //Calc Proper Tx_done
 
+    //Store previous values in static vars
     prev_state_enc = current_enc;
-
+    o_clk_p = expected.o_clk_p;
+    o_clk_n = expected.o_clk_n;
+    o_data_out = expected.o_data_out;
+    o_track = expected.o_track;
+    o_tx_done = expected.o_tx_done;
     `uvm_info("CALC #2", expected.convert2string(), UVM_FULL)
     return(expected);
 endfunction
@@ -71,7 +78,7 @@ function void sb_predictor::calc_impedance(link_seq_item expected);
         
         expected.o_data_out = 'b0; 
         expected.o_clk_p = 'b0;
-        expected.o_clk_n = 'b1;
+        expected.o_clk_n = 64'hFFFF_FFFF_FFFF_FFFF;
         expected.o_valid = 'b0;
         expected.o_track = 'b0;  
 
@@ -90,7 +97,7 @@ function void sb_predictor::calc_impedance(link_seq_item expected);
             ENC_LINKINIT, ENC_PHYRETRAIN: begin
                 expected.o_data_out = 'b0;
                 expected.o_clk_p    = 'b0;
-                expected.o_clk_n    = 'b1;
+                expected.o_clk_n    = 64'hFFFF_FFFF_FFFF_FFFF;
                 expected.o_track    = 'b0;
                 expected.o_valid    = 'b0;
             end
@@ -145,14 +152,6 @@ function bit sb_predictor::is_parent_state(ltsm_encodings_e enc);
         ENC_MBTRAIN_DATATRAINVREF,ENC_LINKINIT,ENC_ACTIVE,ENC_L1: begin
             return 1'b1;
         end
-        // ENC_MBINIT_REPAIRCLK_PAT_GEN ,
-        // ENC_MBINIT_REPAIRVAL_PAT_GEN ,   
-        // ENC_MBINIT_REVERSAL_PER_LANE ,
-        // ENC_MBINIT_REVERSAL_APPLY,// ENC_MBINIT_REPAIRMB_APPLY_DEGRADE ,// ENC_MBTRAIN_REPAIR_APPLY_DEGRADE ,
-        // ENC_TX_EYE_LFSR_CLEAR        ,
-        // ENC_TX_EYE_PAT_GEN           ,
-        // ENC_RX_EYE_LFSR_CLEAR        ,
-        // ENC_RX_EYE_PAT_GEN: 
         default: return 1'b0;
     endcase
 endfunction
@@ -162,27 +161,45 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
     
     ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
     
-    // For pattern regs i write it mirrored 
-    // because i will send bits from right(LSB) to left (MSB) 
+    logic [63:0] forward_clk_pat = {32{2'b10}};
 
     //=======================================
     // REPAIR_CLK PATTERN 
     // TX-PATH 04
     //=======================================
     if( current_enc == ENC_MBINIT_REPAIRCLK_PAT_GEN) begin
-        logic [23:0] pattern = { { 8{1'b0} }, { 8{2'b01} } };
+        logic [47:0] pattern = {{ 16{2'b10} },{ 8{2'b00} }};
         //128 iterations of repairclk_pat_gen
-        expected.o_clk_p = pattern[pattern_counter];
-        expected.o_clk_n = ~pattern[pattern_counter];
-        expected.o_track = pattern[pattern_counter];
-        
-        pattern_counter += 1;
-        if(pattern_counter == 24) begin 
-            iterations_counter += 1; 
-            pattern_counter = 0;
-        end
+        // the pattern doesnt fit in 64 bits
+        // there will be overlapping between successive transactions sampled from monitor
+        // the pattern will be divided over 3 successive transactions
+        logic [63:0] item0 = {pattern , {pattern[47:32]}};
+        logic [63:0] item1 = {pattern[31:0], pattern[47:16]};
+        logic [63:0] item2 = {pattern[15:0], pattern};
+
+        case (pattern_counter % 3)
+            0: begin
+                expected.o_clk_p = item0;
+                expected.o_clk_n = ~item0;
+                expected.o_track = item0;
+            end
+            1: begin
+                expected.o_clk_p = item1;
+                expected.o_clk_n = ~item1;
+                expected.o_track = item1;
+            end
+            2: begin
+                expected.o_clk_p = item2;
+                expected.o_clk_n = ~item2;
+                expected.o_track = item2;
+
+                iterations_counter += 4;
+            end
+            default: ;
+        endcase
+        pattern_counter +=1;
         if(iterations_counter == 128) begin
-            expected.o_tx_done = 'b1;
+            expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
 
             iterations_counter = 0;
         end
@@ -193,25 +210,23 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
 
     //=======================================
     // VALID PATTERN 1111_0000 with forwarded clock
-    // TX-Path 07
+    // TX-Path 07/24/32/33
     //=======================================
     else if((current_enc == ENC_MBINIT_REPAIRVAL_PAT_GEN) ||
-            (parent_state_enc == ENC_MBTRAIN_VALVREF && current_enc == ENC_RX_EYE_PAT_GEN) ) begin
-        logic [7:0] pattern = 8'h0F;
+            (parent_state_enc == ENC_MBTRAIN_VALVREF && current_enc == ENC_RX_EYE_PAT_GEN) || 
+            (parent_state_enc == ENC_MBTRAIN_VALTRAINCENTER && current_enc == ENC_TX_EYE_PAT_GEN)||
+            (parent_state_enc == ENC_MBTRAIN_VALTRAINVREF && current_enc == ENC_RX_EYE_PAT_GEN)) begin
+        logic [63:0] pattern = {8{ 8'hF0 }};
         //128 iterations of valid pattern  1111_0000
-        expected.o_valid = pattern[pattern_counter];
+        expected.o_valid = pattern;
         //forwarded clock
-        expected.o_clk_p = o_clk_p;
-        expected.o_clk_n = o_clk_n;
+        expected.o_clk_p = forward_clk_pat;
+        expected.o_clk_n = ~forward_clk_pat;
 
-        pattern_counter += 1;
-        if(pattern_counter == 8) begin 
-            iterations_counter += 1; 
-            pattern_counter = 0;
-        end
+        iterations_counter += 8;
 
         if(iterations_counter == 128) begin
-            expected.o_tx_done = 'b1;
+            expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
             iterations_counter = 0;
         end
         else begin 
@@ -226,32 +241,29 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
     //=======================================
     else if(current_enc == ENC_MBINIT_REVERSAL_PER_LANE ||
             (parent_state_enc == ENC_MBINIT_REPAIRMB && current_enc == ENC_TX_EYE_PAT_GEN) ) begin
-        // Valid pattern repeats every 8 bits (twice per 16-bit Lane ID pattern)
-        logic [15:0] pattern = 16'h0F0F;
+        // Valid pattern 
+        logic [63:0] pattern = {8{ 8'hF0 }};
         // Generate the 16 pattern regs
-        reg [15:0] lane_pattern [0:15];
+        reg [63:0] lane_pattern [0:15];
 
         for (int i = 0; i < 16; i++) begin
-            lane_pattern[i] = {4'hA, 8'(i), 4'hA};
+            lane_pattern[i] = {4{4'h5, {<<{8'(i)}}, 4'h5}};
         end
         // Per Lane ID pattern
         for (int i = 0; i < 16; i++) begin
-            expected.o_data_out[i] = lane_pattern[i][pattern_counter];
+            expected.set_lane_word(i, lane_pattern[i]);
         end
         // 128 iterations of valid pattern framing 1111_0000_1111_0000
-        expected.o_valid = pattern[pattern_counter];
+        expected.o_valid = pattern;
         //forwarded clock
-        expected.o_clk_p = o_clk_p;
-        expected.o_clk_n = o_clk_n;
+        expected.o_clk_p = forward_clk_pat;
+        expected.o_clk_n = ~forward_clk_pat;
         
         // Increment Counters
-        pattern_counter += 1;
-        if(pattern_counter == 16) begin 
-            iterations_counter += 1; 
-            pattern_counter = 0;
-        end
+        iterations_counter += 4; 
+
         if(iterations_counter == 128) begin
-            expected.o_tx_done = 'b1;
+            expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
 
             iterations_counter = 0;
         end
@@ -261,38 +273,37 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
     end
 
     //=======================================
-    // 
+    // LFSR based Patterns
+    //
+    // TX-Path 26/27/....
     //=======================================
     else begin
-        expected.o_tx_done = 1;
+        expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
     end
 endfunction
 
 function void sb_predictor::apply_reversal(link_seq_item expected);
-    logic [link_seq_item::pNUM_LANES-1:0] orig_data = expected.o_data_out;
-    for (int i = 0; i < link_seq_item::pNUM_LANES; i++) begin
-        expected.o_data_out[i] = orig_data[link_seq_item::pNUM_LANES - 1 - i];
+    logic [link_seq_item::pNUM_CYCLES-1:0][link_seq_item::pNUM_LANES-1:0] orig_data = expected.o_data_out;
+    for (int cycle = 0; cycle < link_seq_item::pNUM_CYCLES; cycle++) begin
+        for (int lane = 0; lane < link_seq_item::pNUM_LANES; lane++) begin
+            expected.o_data_out[cycle][lane] = orig_data[cycle][link_seq_item::pNUM_LANES - 1 - lane];
+        end
     end
+        
 endfunction
 
-// function automatic void apply_reversal(link_seq_item expected);
-//     reverse_expected.do_copy(expected);
-//     for (int i = 0; i < 16; i++) begin
-//         reverse_expected.o_data_out[i] = expected.o_data_out[15-i];
-
-// endfunction
-
 function void sb_predictor::apply_degrade(ltsm_map_encodings_e i_lane_map_code, link_seq_item expected);
-    case (i_lane_map_code)
-        DEGRADE_TO_0_7_LANES  : expected.o_data_out[15:8] = 'bz;
-        DEGRADE_TO_8_15_LANES : expected.o_data_out[7:0] = 'bz;
-        DEGRADE_TO_0_3_LANES  : expected.o_data_out[15:4] = 'bz;
-        DEGRADE_TO_4_7_LANES  : begin
-            expected.o_data_out[3:0] = 'bz;
-            expected.o_data_out[15:8] = 'bz;
-        end
-        DEGRADE_NOT_POSSIBLE: expected.o_data_out = 'bz;
-        default               : ;
-    endcase
-
+    for (int cycle = 0; cycle < link_seq_item::pNUM_CYCLES; cycle++) begin
+        case (i_lane_map_code)
+            DEGRADE_TO_0_7_LANES  : expected.o_data_out[cycle][15:8] = 'bz;
+            DEGRADE_TO_8_15_LANES : expected.o_data_out[cycle][7:0] = 'bz;
+            DEGRADE_TO_0_3_LANES  : expected.o_data_out[cycle][15:4] = 'bz;
+            DEGRADE_TO_4_7_LANES  : begin
+                expected.o_data_out[cycle][3:0] = 'bz;
+                expected.o_data_out[cycle][15:8] = 'bz;
+            end
+            DEGRADE_NOT_POSSIBLE: expected.o_data_out[cycle] = 'bz;
+            default               : ;
+        endcase
+    end
 endfunction

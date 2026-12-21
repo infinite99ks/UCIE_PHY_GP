@@ -95,7 +95,7 @@ class sb_predictor extends uvm_component;
   endfunction
 
   extern function link_seq_item sb_calc_exp(ltsm_seq_item ltsm_tr);
-  extern function void calc_impedance(ltsm_seq_item ltsm_tr, link_seq_item expected);
+  extern function void calc_impedance(link_seq_item expected);
   extern function bit is_parent_state(ltsm_encodings_e enc);
   extern function void calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item expected);
   extern function void apply_reversal(link_seq_item expected);

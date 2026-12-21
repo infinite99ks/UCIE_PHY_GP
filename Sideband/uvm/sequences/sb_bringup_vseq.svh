@@ -13,14 +13,13 @@ class sb_bringup_vseq extends sb_base_vseq;
 
     send_pattern();
 
-    send_ltsm(ltsm_seq_item::WAIT_READY);
+    send_ltsm(ltsm_seq_item::WAIT_READY, 0, 1000);
     send_ltsm(ltsm_seq_item::SET_INIT_START, 0);
 
   endtask
 
 
-  task send_ltsm(ltsm_seq_item::ltsm_operation_e operation,
-                 bit init_start = 0);
+  task send_ltsm(ltsm_seq_item::ltsm_operation_e operation,bit init_start = 0,int unsigned timeout_cycles = 1000);
 
     ltsm_seq_item tr;
     tr = ltsm_seq_item::type_id::create("tr");
@@ -30,6 +29,7 @@ class sb_bringup_vseq extends sb_base_vseq;
     tr.operation    = operation;
     tr.init_start   = init_start;
     tr.reset_cycles = 3;
+    tr.timeout_cycles = timeout_cycles;
 
     finish_item(tr);
 

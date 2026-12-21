@@ -67,3 +67,10 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Built the ing_base_vseq class, alongside all the needed helper functions.
 - Now we can build sequences as far as I know for the ingress path.
 - Up next is the scoreboard for the ingress path, followed by the sequences and the SVAs.
+
+## Jomana Mohsen (21/12/2026: Unkown hour til commit time)
+
+- Added `wait_ready` with timeout support.
+- Updated `ltsm_agt` (`ltsm_seq_item.svh`, `tb_driver.svh`, `tb_monitor.svh`, `tb_agent.svh`, `tb_sequencer.svh`).
+- Updated `sequences/sb_bringup_vseq.svh` to have `WAIT_READY` (1000 cycles).
+- Ran `test1` in QuestaSim and investigating an error.

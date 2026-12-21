@@ -41,11 +41,5 @@ class tb_agent extends uvm_agent;
     if(!uvm_resource_db#(virtual ltsm_bfm)::read_by_name(passwd, "vif", vif, this))
         `uvm_fatal("NOVIF",{"virtual interface must be set for:", passwd,".vif"})
   endfunction
-
-    //---------------------------------------------------------------------------
-    // Could also replace above uvm_resource_db command with one of the 
-    // following commands
-    //---------------------------------------------------------------------------
-    //if(!uvm_config_db#(virtual dut_if)::get(this, "", "vif", vif))
-    //if(!uvm_resource_db#(virtual dut_if)::read_by_type(passwd,        vif, this))
+  
 endclass

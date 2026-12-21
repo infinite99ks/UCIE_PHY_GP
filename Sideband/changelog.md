@@ -74,3 +74,7 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Updated `ltsm_agt` (`ltsm_seq_item.svh`, `tb_driver.svh`, `tb_monitor.svh`, `tb_agent.svh`, `tb_sequencer.svh`).
 - Updated `sequences/sb_bringup_vseq.svh` to have `WAIT_READY` (1000 cycles).
 - Ran `test1` in QuestaSim and investigating an error.
+
+## Jomana Mohsen (21/12/2026: 4PM til commit time)
+
+- Ran simulation on `test1` (`sb_bringup_vseq`), found Bug #1, modified (`I_CLK_PHASE_PS = 625`) in `Sideband/uvm/top.sv` so SBINIT exits `CYCLING` (see `bug.md`).

@@ -93,7 +93,7 @@ package ltsm_shared_pkg;
         ENC_LINKINIT_LP_WAKE_REQ_HND     = 9'h101,  // 9'h101  Wake adapter
         ENC_LINKINIT_STATE_REQ_HND       = 9'h102,  // 9'h102  RDI state exchange
 
-        ENC_ACTIVE                       = 9'h108,
+        ENC_ACTIVE                       = 9'h108, 
         ENC_L1                           = 9'h110,
         ENC_L1_STATE                     = 9'h111,  // 9'h111  Low power state
         ENC_EXIT_HS_HND                  = 9'h11A,  // 9'h11A  Wakeup from L1

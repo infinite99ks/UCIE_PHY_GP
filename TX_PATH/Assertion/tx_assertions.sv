@@ -8,12 +8,13 @@ module tx_assertions #(
     input logic                  i_reset,
     input logic [8:0]            i_tx_encoding,
     input logic                  i_halfrate,
+    input  logic [2:0]           i_lane_map_code,
     input logic                  o_clk_p,
     input logic                  o_clk_n,
     input logic                  o_track,
     input logic                  o_tx_done,
     input logic                  o_valid,
-    input logic [15:0]           o_data_out,   
+    input logic [pNUM_LANES-1:0]   o_data_out,   
     // Internal tx_path signal (accessible via bind!)
     input logic [pNUM_LANES-1:0] enable_lfsr
 );
@@ -26,23 +27,65 @@ module tx_assertions #(
     //--------------
 
     ltsm_encodings_e parent_main_state;
+    ltsm_encodings_e prev_main_state;
+    ltsm_encodings_e tx_enc;
+    ltsm_map_encodings_e map_enc;
+    
+    assign tx_enc = ltsm_encodings_e'(i_tx_encoding);
+
     always_ff @(posedge i_clk_l or posedge i_reset) begin
-        if (i_reset)
+        if (i_reset)begin
             parent_main_state <= ENC_RESET;
-        else if ((i_tx_encoding[8:7] != 2'b11) && (i_tx_encoding[2:0] == 3'b000))
-            parent_main_state <= ltsm_encodings_e'(i_tx_encoding);
+             prev_main_state   <= ENC_RESET;
+            map_enc <= 3'b011; // default full x16
+        end
+        else begin
+            if (((i_tx_encoding[8:7] != 2'b11) && (i_tx_encoding[2:0] == 3'b000))&& (tx_enc != parent_main_state)) begin
+                parent_main_state <= tx_enc;
+                prev_main_state   <= parent_main_state;
+            end
+            //track applied lane_map_code on degrade apply substates
+            if (((tx_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE) || (tx_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE)) &&
+                (i_lane_map_code == 3'b001 || i_lane_map_code == 3'b010 || i_lane_map_code == 3'b011 || i_lane_map_code == 3'b100 || i_lane_map_code == 3'b101))
+                map_enc <= ltsm_map_encodings_e'(i_lane_map_code);
+        end
     end
 
-    wire in_repairclk    = (ltsm_encodings_e'(i_tx_encoding) == ENC_MBINIT_REPAIRCLK_PAT_GEN);
-    wire in_repairval    = (ltsm_encodings_e'(i_tx_encoding) == ENC_MBINIT_REPAIRVAL_PAT_GEN);
-    wire in_reversal_pat = (ltsm_encodings_e'(i_tx_encoding) == ENC_MBINIT_REVERSAL_PER_LANE);
-    wire in_eye_pat      = (ltsm_encodings_e'(i_tx_encoding) == ENC_TX_EYE_PAT_GEN) ||
-                            (ltsm_encodings_e'(i_tx_encoding) == ENC_RX_EYE_PAT_GEN);
-    wire in_active       = (ltsm_encodings_e'(i_tx_encoding) == ENC_ACTIVE);
+    function automatic bit data_held_low_for_map(
+    ltsm_map_encodings_e   map,
+    logic [pNUM_LANES-1:0] data
+);
+    case (map)
+        DEGRADE_TO_0_15_LANES: return (data === 16'h0000);
+        DEGRADE_TO_0_7_LANES : return (data[7:0]  === 8'h00) && (data[15:8] === 8'bz);
+        DEGRADE_TO_8_15_LANES: return (data[15:8] === 8'h00) && (data[7:0]  === 8'bz);
+        DEGRADE_TO_0_3_LANES : return (data[3:0]  === 4'h0)  && (data[15:4] === 12'bz);
+        DEGRADE_TO_4_7_LANES : return (data[7:4]  === 4'h0)  && (data[15:8] === 8'bz) && (data[3:0] === 4'bz);
+        default              : return 1'b1;
+    endcase
+    endfunction
+
+    wire in_repairclk    = (tx_enc == ENC_MBINIT_REPAIRCLK_PAT_GEN);
+    wire in_repairval    = (tx_enc == ENC_MBINIT_REPAIRVAL_PAT_GEN);
+    wire in_reversal_pat = (tx_enc == ENC_MBINIT_REVERSAL_PER_LANE);
+    wire in_eye_pat      = (tx_enc == ENC_TX_EYE_PAT_GEN) ||
+                            (tx_enc == ENC_RX_EYE_PAT_GEN);
+    wire in_active       = (tx_enc == ENC_ACTIVE);
     wire in_per_lane_pat = (in_reversal_pat || (parent_main_state == ENC_MBINIT_REPAIRMB && in_eye_pat));
 
     wire in_fwd_clk_cont = in_repairval || in_reversal_pat || in_eye_pat || in_active;
     wire in_any_clk_pat  = in_repairclk || in_fwd_clk_cont;
+
+    wire in_all_tristate  = (tx_enc == ENC_RESET || tx_enc == ENC_SBINIT || tx_enc == ENC_MBINIT_PARAM || tx_enc == ENC_MBINIT_CAL || 
+                            tx_enc == ENC_MBTRAIN_TXSELFCAL || tx_enc == ENC_TRAINERROR || tx_enc == ENC_L1);
+
+    wire in_all_held_low  = (tx_enc == ENC_MBTRAIN_SPEEDIDLE || tx_enc == ENC_SPEEDIDLE_END_HND|| tx_enc == ENC_MBTRAIN_REPAIR || 
+                             tx_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE || tx_enc == ENC_REPAIR_END_HND || 
+                             tx_enc == ENC_LINKINIT || tx_enc == ENC_LINKINIT_LP_WAKE_REQ_HND || tx_enc == ENC_LINKINIT_STATE_REQ_HND);
+    wire in_phyretrain     = (tx_enc == ENC_PHYRETRAIN || tx_enc == ENC_PHYRETRAIN_RETRAIN_HND || tx_enc== ENC_PHYRETRAIN_START_REQ_HND);
+    wire in_mbtrain_data_parent = (parent_main_state == ENC_MBTRAIN_DATAVREF) || (parent_main_state == ENC_MBTRAIN_DTC1)          ||
+                                  (parent_main_state == ENC_MBTRAIN_DTC2) || (parent_main_state == ENC_MBTRAIN_DATATRAINVREF) ||
+                                  (parent_main_state == ENC_MBTRAIN_RXDESKEW) || (parent_main_state == ENC_MBTRAIN_LINKSPEED);
     // wire in_valid_framing_pat = 
     
     
@@ -200,7 +243,145 @@ module tx_assertions #(
         in_per_lane_pat |-> (enable_lfsr == '0);
     endproperty
 
+    //----------------------------------------------------------------------------------------//
+    // output lanes assertions //
+    property p_lanes_all_tristate;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_all_tristate && i_halfrate) |-> (o_clk_p === 1'bz) && (o_track === 1'bz) && (o_valid === 1'bz) && (o_data_out === {pNUM_LANES{1'bz}});
+    endproperty
+    // 2 cycles (2-FF synchronizer) + 0–1 cycle (half-rate latch) or 0–2 cycles (quarter-rate latch) [8 (or 4 tight) margin]
+    property p_lanes_all_held_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_all_held_low && i_halfrate) [*8]|-> (o_clk_p === 1'b0) && (o_track === 1'b0) && (o_valid === 1'b0) && data_held_low_for_map(map_code,o_data_out);
+    endproperty
 
+    property p_repairclk_data_val_tristate;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_repairclk && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRCLK)) |-> (o_valid === 1'bz) && (o_data_out === {pNUM_LANES{1'bz}});
+    endproperty
+
+    // no data_out is transmitted in repairval state so the fifo is already empty
+    property p_repairval_idle_lanes;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_repairval && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRVAL))|-> data_held_low_for_map(map_code,o_data_out);
+    endproperty
+
+    // 2 cycles (2-FF synchronizer) + 0–1 cycle (half-rate latch) or 0–2 cycles (quarter-rate latch) [8 (or 4 tight) margin]
+    //Clock Transmitters are held differential low (for differential clocking) or simultaneous low (for Quadrature clocking)
+    //When not transmitting the VALTRAIN pattern, the transmitters for TVLD_L is disabled (tri-stated)
+    property p_repairval_no_action_enc;
+        @(posedge i_dclk) disable iff (i_reset)
+        (!in_repairval && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRCLK))|-> (o_track === 1'bz) ##[0:8] (o_clk_p === 1'b0);
+    endproperty
+
+    property p_reversal_track_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_reversal_pat && i_halfrate && parent_main_state == ENC_MBINIT_REVERSAL )[*8]|-> (o_track === 1'b0) ;
+    endproperty
+
+    property p_reversal_no_action_ctrl_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (!in_reversal_pat && i_halfrate && (parent_main_state == ENC_MBINIT_REVERSAL))[*8]
+            |-> (o_clk_p === 1'b0) && (o_track === 1'b0) && (o_valid === 1'b0);
+    endproperty
+    // even though the new encoding has already been sent, the FIFO + serializer still have that last 64-bit word in flight for up to 70 i_dclk cycles (3 FIFO CDC + 2 serializer load + 64 bits + 1 return to ST_IDLE)
+    property p_reversal_no_action_data_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (!in_reversal_pat && i_halfrate && (parent_main_state == ENC_MBINIT_REVERSAL))[*70]
+            |-> (o_data_out === {pNUM_LANES{1'b0}});
+    endproperty
+                                                  
+    //degraded lane MBINIT.REPAIRMB Per-Lane ID
+    property p_repairmb_0_7_degrade_tristate;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_TX_INIT_HND) && (prev_main_state == ENC_MBINIT_REPAIRMB)&&(map_code == DEGRADE_TO_0_7_LANES))|->  
+                                                                                                                                    (o_data_out[15:8] === 8'bzzzz_zzzz) ;
+    endproperty
+    property p_repairmb_8_15_degrade_tristate;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_TX_INIT_HND) && (prev_main_state == ENC_MBINIT_REPAIRMB) && (map_code == DEGRADE_TO_8_15_LANES))|-> (o_data_out[7:0] === 8'bzzzz_zzzz) ;
+    endproperty
+    property p_repairmb_0_3_degrade_tristate;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_TX_INIT_HND) && (prev_main_state == ENC_MBINIT_REPAIRMB) && (map_code == DEGRADE_TO_0_3_LANES))|-> (o_data_out[12:0] === 12'bzzzz_zzzz_zzzz)  ;
+    endproperty
+    property p_repairmb_4_7_degrade_tristate;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_TX_INIT_HND) && (prev_main_state == ENC_MBINIT_REPAIRMB) && (map_code == DEGRADE_TO_4_7_LANES))|-> ((o_data_out[15:8] === 8'bzzzz_zzzz) && (o_data_out[3:0] === 4'bzzzz));
+    endproperty
+    property p_repairmb_track_low;
+    @(posedge i_dclk) disable iff (i_reset)
+    (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_TX_INIT_HND) && (prev_main_state == ENC_MBINIT_REPAIRMB))[*8]|-> (o_track === 1'b0);
+    endproperty
+
+    property p_repairmb_no_action_ctrl_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (!in_eye_pat && i_halfrate && ((parent_main_state == ENC_MBINIT_REPAIRMB)||((parent_main_state == ENC_D2C_TX_INIT_HND) && (prev_main_state == ENC_MBINIT_REPAIRMB))))[*8]
+                                                                                                            |-> (o_clk_p === 1'b0) && (o_track === 1'b0) && (o_valid === 1'b0);
+    endproperty
+    // even though the new encoding has already been sent, the FIFO + serializer still have that last 64-bit word in flight for up to 70 i_dclk cycles (3 FIFO CDC + 2 serializer load + 64 bits + 1 return to ST_IDLE)
+    property p_repairmb_no_action_data_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (!in_eye_pat && i_halfrate && ((parent_main_state == ENC_MBINIT_REPAIRMB)||((parent_main_state == ENC_D2C_TX_INIT_HND)&& (prev_main_state == ENC_MBINIT_REPAIRMB))))[*70]
+                                                                                                            |-> data_held_low_for_map(o_data_out, map_enc);
+    endproperty
+ 
+
+    //MBTRAIN.VALVREF Data & Track low
+    property p_valvref_data_track_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_RX_INIT_HND)&& (prev_main_state ==ENC_MBTRAIN_VALVREF))[*8]|->(o_track === 1'b0) && data_held_low_for_map(map_code,o_data_out);
+    endproperty
+
+    property p_valvref_no_action_enc;
+        @(posedge i_dclk) disable iff (i_reset)
+        (!in_eye_pat && i_halfrate && ((parent_main_state == ENC_MBTRAIN_VALVREF)|| ((parent_main_state == ENC_D2C_RX_INIT_HND)&& (prev_main_state ==ENC_MBTRAIN_VALVREF))))[*8]|->(o_clk_p===1'b0);
+    endproperty
+
+    //MBTRAIN.RXCLKCAL, Data & Valid low
+    property p_rxclkcal_data_val_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (tx_enc == ENC_RXCLKCAL_CLK_SHIFT_OP && i_halfrate && parent_main_state == ENC_MBTRAIN_RXCLKCAL)[*8]|-> (o_valid === 1'b0)&& data_held_low_for_map(map_code,o_data_out);
+    endproperty
+    // //-------------------------------------
+    // //MBTRAIN.VALTRAINCENTER, Data & Track low
+    // property p_valtrain_data_track_low;
+    //     @(posedge i_dclk) disable iff (i_reset)
+    //     (in_eye_pat && i_halfrate && (parent_main_state == ENC_MBTRAIN_VALTRAINCENTER || parent_main_state == ENC_MBTRAIN_VALTRAINVREF))[*8]|->(o_track === 1'b0)&& data_held_low_for_map(map_code,o_data_out);
+    // endproperty
+
+    // property p_valtrain_no_action_enc;
+    //     @(posedge i_dclk) disable iff (i_reset)
+    //     (!in_eye_pat && i_halfrate && (parent_main_state == ENC_MBTRAIN_VALTRAINCENTER || parent_main_state == ENC_MBTRAIN_VALTRAINVREF))[*8]|->(o_clk_p===1'b0);
+    // endproperty
+     
+    // //MBTRAIN.DATAVREF, DTC1/2, DATATRAINVREF, RXDESKEW, LINKSPEED Track low
+    // property p_mbtrain_track_low;
+    //     @(posedge i_dclk) disable iff (i_reset)
+    //     (in_eye_pat && i_halfrate && (parent_main_state == ENC_MBTRAIN_DATAVREF || parent_main_state ==ENC_MBTRAIN_DTC1 || parent_main_state ==ENC_MBTRAIN_DTC2 || 
+    //                     parent_main_state == ENC_MBTRAIN_DATATRAINVREF||parent_main_state == ENC_MBTRAIN_LINKSPEED|| parent_main_state ==ENC_MBTRAIN_RXDESKEW))[*8]|->(o_track === 1'b0);
+    // endproperty
+    // property p_mbtrain_not_in_eyePat_ctrl_low;
+    //     @(posedge i_dclk) disable iff (i_reset)
+    //     (!in_eye_pat && i_halfrate && in_mbtrain_data_parent)[*8]
+    //         |-> (o_clk_p === 1'b0) && (o_track === 1'b0) && (o_valid === 1'b0);
+    // endproperty
+
+    // property p_mbtrain_not_in_eyePat_data_low;
+    //     @(posedge i_dclk) disable iff (i_reset)
+    //     (!in_eye_pat && i_halfrate && in_mbtrain_data_parent)[*70]
+    //         |-> data_held_low_for_map(o_data_out, map_enc);
+    // endproperty
+    // //--------------------------------
+    //70-cycle margin handles direct ACTIVE -> PHYRETRAIN data complete transmitting before helding low
+    property p_phyretrain_from_active_data_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_phyretrain && i_halfrate && (parent_main_state == ENC_PHYRETRAIN) && (prev_main_state == ENC_ACTIVE))[*70] |-> data_held_low_for_map(o_data_out, map_enc);
+    endproperty
+    property p_phyretrain_ctrl_low;
+        @(posedge i_dclk) disable iff (i_reset)
+        (in_phyretrain && i_halfrate)[*8] |-> (o_clk_p === 1'b0) && (o_track === 1'b0) && (o_valid === 1'b0);
+    endproperty
 ///////////////////////////////////////////////////////////////////////////////////
 // COVER AND ASSERT PROPERTIES
 /////////////////////////////////////////////////////////////////////////////////
@@ -271,6 +452,69 @@ module tx_assertions #(
 
     covr_laneid_lfsr_bypass : cover  property (p_laneid_lfsr_bypass);
     asrt_laneid_lfsr_bypass : assert property (p_laneid_lfsr_bypass)
-        else `uvm_error("SVA_LANEID", "Per-Lane ID had LFSR enabled (should be unscrambled)")
+        else `uvm_error("SVA_LANEID", "Per-Lane ID had LFSR enabled (should be unscrambled)")  
 
+    //--------------------------------------------------------------------------------//
+
+    // All lanes tri-state
+    covr_lanes_all_tristate      : cover  property (p_lanes_all_tristate);
+    asrt_lanes_all_tristate      : assert property (p_lanes_all_tristate)
+        else `uvm_error("SVA_TX_LANES", "Expected all TX lanes tri-stated (Z)")
+
+    // All lanes held low
+    covr_lanes_all_held_low      : cover  property (p_lanes_all_held_low);
+    asrt_lanes_all_held_low      : assert property (p_lanes_all_held_low)
+        else `uvm_error("SVA_TX_LANES", "Expected all TX lanes held low")
+
+    // MBINIT.REPAIRCLK data & valid tri-state
+    covr_repairclk_data_val_z    : cover  property (p_repairclk_data_val_tristate);
+    asrt_repairclk_data_val_z    : assert property (p_repairclk_data_val_tristate)
+        else `uvm_error("SVA_REPAIRCLK", "o_valid and o_data_out must be tri-stated in REPAIRCLK")
+
+    // MBINIT.REPAIRVAL idle data low
+    covr_repairval_idle_lanes    : cover  property (p_repairval_idle_lanes);
+    asrt_repairval_idle_lanes    : assert property (p_repairval_idle_lanes)
+        else `uvm_error("SVA_REPAIRVAL", "o_data_out must be low in REPAIRVAL")
+
+    // MBINIT.REVERSAL track low
+    covr_reversal_track_low      : cover  property (p_reversal_track_low);
+    asrt_reversal_track_low      : assert property (p_reversal_track_low)
+        else `uvm_error("SVA_REVERSAL", "o_track must be low in REVERSAL per-lane pattern")
+
+    // MBINIT.REPAIRMB degraded lane tri-state checks
+    covr_repairmb_0_7_degrade_z  : cover  property (p_repairmb_0_7_degrade_tristate);
+    asrt_repairmb_0_7_degrade_z  : assert property (p_repairmb_0_7_degrade_tristate)
+        else `uvm_error("SVA_REPAIRMB", "o_data_out[15:8] must be Z for DEGRADE_TO_0_7_LANES")
+
+    covr_repairmb_8_15_degrade_z : cover  property (p_repairmb_8_15_degrade_tristate);
+    asrt_repairmb_8_15_degrade_z : assert property (p_repairmb_8_15_degrade_tristate)
+        else `uvm_error("SVA_REPAIRMB", "o_data_out[7:0] must be Z for DEGRADE_TO_8_15_LANES")
+
+    covr_repairmb_0_3_degrade_z  : cover  property (p_repairmb_0_3_degrade_tristate);
+    asrt_repairmb_0_3_degrade_z  : assert property (p_repairmb_0_3_degrade_tristate)
+        else `uvm_error("SVA_REPAIRMB", "o_data_out[12:0] must be Z for DEGRADE_TO_0_3_LANES")
+
+    covr_repairmb_4_7_degrade_z  : cover  property (p_repairmb_4_7_degrade_tristate);
+    asrt_repairmb_4_7_degrade_z  : assert property (p_repairmb_4_7_degrade_tristate)
+        else `uvm_error("SVA_REPAIRMB", "o_data_out[15:8] and [3:0] must be Z for DEGRADE_TO_4_7_LANES")
+
+    // MBTRAIN.VALVREF data & track low
+    covr_valvref_data_trk_low    : cover  property (p_valvref_data_track_low);
+    asrt_valvref_data_trk_low    : assert property (p_valvref_data_track_low)
+        else `uvm_error("SVA_VALVREF", "o_track and o_data_out must be low in VALVREF")
+
+    // MBTRAIN.RXCLKCAL data & valid low
+    covr_rxclkcal_data_val_low   : cover  property (p_rxclkcal_data_val_low);
+    asrt_rxclkcal_data_val_low   : assert property (p_rxclkcal_data_val_low)
+        else `uvm_error("SVA_RXCLKCAL", "o_valid and o_data_out must be low in RXCLKCAL")
+
+    // MBTRAIN.VALTRAINCENTER data & track low
+    covr_valtrainctr_data_trk_low: cover  property (p_valtraincenter_data_track_low);
+    asrt_valtrainctr_data_trk_low: assert property (p_valtraincenter_data_track_low)
+        else `uvm_error("SVA_VALTRAINCENTER", "o_track and o_data_out must be low in VALTRAINCENTER")
+
+    // MBTRAIN DATAVREF / DTC1 / DTC2 / DATATRAINVREF / RXDESKEW / LINKSPEED track low
+    covr_mbtrain_track_low       : cover  property (p_mbtrain_track_low);
+    asrt_mbtrain_track_low       : assert property (p_mbtrain_track_low)
+        else `uvm_error("SVA_MBTRAIN", "o_track must be low in MBTRAIN states (MBTRAIN DATAVREF / DTC1 / DTC2 / DATATRAINVREF / RXDESKEW / LINKSPEED) ")
 endmodule

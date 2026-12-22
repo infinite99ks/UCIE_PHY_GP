@@ -105,7 +105,7 @@ interface rx_bfm (
     );
         do begin
             @cb1;
-        end while (cb1.i_reset || !(cb1.o_rx_valid && (cb1.o_sb_rx_req || cb1.o_sb_rx_rsp) && cb1.i_rx_sb_done));
+        end while (cb1.i_reset || !((cb1.o_sb_rx_req || cb1.o_sb_rx_rsp) && cb1.i_rx_sb_done));
 
         is_req   = cb1.o_sb_rx_req;
         is_rsp   = cb1.o_sb_rx_rsp;

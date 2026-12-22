@@ -109,7 +109,7 @@ interface tx_bfm (
     );
         do begin
             @cb1;
-        end while (cb1.i_reset || !(cb1.o_tx_valid && (cb1.o_sb_tx_req || cb1.o_sb_tx_rsp) && cb1.i_tx_sb_done));
+        end while (cb1.i_reset || !((cb1.o_sb_tx_req || cb1.o_sb_tx_rsp) && cb1.i_tx_sb_done));
 
         is_req   = cb1.o_sb_tx_req;
         is_rsp   = cb1.o_sb_tx_rsp;

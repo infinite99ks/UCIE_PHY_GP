@@ -162,15 +162,16 @@ endfunction
 function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item expected);
     
     ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
+    logic [63:0] fwd_clk_pat_p;
+    logic [63:0] fwd_clk_pat_n;
     if(cur_halfrate == DIFFERENTAIL_CLOCK) begin
-        logic [63:0] fwd_clk_pat_p = {32{2'b10}};
-        logic [63:0] fwd_clk_pat_n = {32{2'b01}};
+        fwd_clk_pat_p = {32{2'b10}};
+        fwd_clk_pat_n = {32{2'b01}};
     end
     else if(cur_halfrate == QUADRATURE_CLOCK) begin
-        logic [63:0] fwd_clk_pat_p = {16{4'b1100}};
-        logic [63:0] forward_clk_pat_qr = {16{4'b0110}};
+        fwd_clk_pat_p = {16{4'b1100}};
+        forward_clk_pat_qr = {16{4'b0110}};
     end
-    
 
     //=======================================
     // REPAIR_CLK PATTERN 
@@ -338,30 +339,24 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
             (parent_state_enc == ENC_MBTRAIN_DTC2 && current_enc == ENC_TX_EYE_PAT_GEN)||
             (parent_state_enc == ENC_MBTRAIN_RXDESKEW && current_enc == ENC_RX_EYE_PAT_GEN)||
             (parent_state_enc == ENC_MBTRAIN_LINKSPEED && current_enc == ENC_TX_EYE_PAT_GEN)) begin
-        // Valid pattern 
+        // Valid framing pattern (8 frames of 1111_0000 per 64-UI window)
         logic [63:0] pattern = {8{ 8'hF0 }};
-        // Generate the 16 pattern regs
-        reg [63:0] lane_pattern [0:15];
 
+        // Seed is reloaded in write_ltsm_prd() on ENC_TX/RX_EYE_LFSR_CLEAR
+        lfsr_pattern_model();
+
+        // Write each lane's 64-bit word (lfsr_pattern[i][0] maps to o_data_out[63][i])
         for (int i = 0; i < 16; i++) begin
-            lane_pattern[i] = {4{4'h5, {<<{8'(i)}}, 4'h5}};
+            expected.set_lane_word(i, {<<{lfsr_pattern[i]}});
         end
-        // Per Lane ID pattern
-        for (int i = 0; i < 16; i++) begin
-            expected.set_lane_word(i, lane_pattern[i]);
-        end
-        // 128 iterations of valid pattern framing 1111_0000_1111_0000
         expected.o_valid = pattern;
-        //forwarded clock
         expected.o_clk_p = fwd_clk_pat_p;
         expected.o_clk_n = fwd_clk_pat_n;
-        
-        // Increment Counters
-        iterations_counter += 4; 
+        //4K UI of continuous mode LFSR pattern (bit by bit )
+        iterations_counter += 64; 
 
-        if(iterations_counter == 128) begin
+        if(iterations_counter == 4096) begin
             expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
-
             iterations_counter = 0;
         end
         else begin 

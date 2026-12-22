@@ -33,6 +33,7 @@ package tb_pkg;
   `include "agents/phylink_agt/phylink_seq_item.svh"
   `include "agents/phylink_agt/phylink_sequencer.svh"
   `include "agents/phylink_agt/phylink_driver.svh"
+  `include "agents/phylink_agt/phylink_burst_item.svh"
   `include "agents/phylink_agt/phylink_monitor.svh"
   `include "agents/phylink_agt/phylink_agent.svh"
 

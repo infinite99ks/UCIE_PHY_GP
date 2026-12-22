@@ -34,6 +34,7 @@ module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
     phylink_bfm phy (
         .i_clk         (i_clk),
         .i_800MHz_clk   (i_800MHz_clk),
+        .i_sb_init_start(ltsm.i_sb_init_start),
         .i_reset       (ltsm.i_reset)
     );
 

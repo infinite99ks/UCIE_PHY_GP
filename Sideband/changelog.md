@@ -35,7 +35,7 @@
 - I wrote the normal SBINIT bring-up sequence in `sequences/sb_bringup_vseq.svh`. 
 - I still need to finish the LTSM agent and driver, connect the environment, and update the bring-up test. Compilation and simulation are pending.
 
-## Omar Hegab (`18/12/2026`: `~6AM` til commit time)
+## Omar Hegab (`18/12/2026`: `6AM` til commit time)
 
 - A brief session, fixed some code in the agent.
 - Added the message catalogue alongside a generator for it, the README can be found within messages_gen. The messages are derived from the enc_dec RTL file and cross-checked with the reference. Should be fine for the most part.
@@ -60,7 +60,7 @@ though it is already handled.
 - I connected the three analysis ports in phylink_agent.
 - I added o_cur_msg_done member and unpack_bit() method to phylink_seq_item.
 
-Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it. 
+Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it.
 
 ## Omar Hegab (`20/12/2026`: `2:30PM` til commit time)
 
@@ -87,3 +87,16 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Still using `rx_stub` until `delivered_msg`/`tx_rx_item`/`side_e` are pushed by Egress.
 - Hopefully by tomorrow I would be done with the scoreboard (comparator and all), followed by the sequences and coverage/SVAs.
 - And I'd obviously check all that was done today to avoid any issues.
+
+## Ziad Mostafa (`21/12/2026`: `5PM` til commit time)
+
+- I added phylink_burst_item sequence item and put unpack_bit() in it.
+- I corrected errors in phylink monitor and made it completely functional.
+- I made the phylink agent only use two analysis ports instead of three.
+- I made SVA checks for o_sb_cur_msg_done in phylink bfm.
+- I added i_sb_init_start as an input signal to phylink_bfm, as phylink_monitor needs it
+ to correctly drive pattern_flag bit in phylink_burst_item.
+
+## Omar Hegab (`22/12/2026`: `12:00 PM` til `12:30 PM`)
+
+- Fixed the merge conflicts that happened with the last commit.

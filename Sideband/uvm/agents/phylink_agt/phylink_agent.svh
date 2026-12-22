@@ -6,9 +6,8 @@ class phylink_agent extends uvm_agent;
 
   virtual phylink_bfm vif;
 
-  uvm_analysis_port #(phylink_seq_item) input_ap;
-  uvm_analysis_port #(phylink_seq_item) output_ap;
-  uvm_analysis_port #(phylink_seq_item) done_ap;
+  uvm_analysis_port #(phylink_burst_item) input_ap;
+  uvm_analysis_port #(phylink_burst_item) output_ap;
   uvm_analysis_port #(phylink_seq_item) sent_ap;
 
   phylink_driver     drv;
@@ -28,7 +27,6 @@ class phylink_agent extends uvm_agent;
     mon   =   phylink_monitor::type_id::create("mon", this);
     input_ap    = new("input_ap", this);
     output_ap = new("output_ap", this);
-    done_ap = new("done_ap", this);
     sent_ap = new("sent_ap", this);
     get_vif();
   endfunction
@@ -37,12 +35,11 @@ class phylink_agent extends uvm_agent;
     super.connect_phase(phase);
     if (is_active == UVM_ACTIVE) begin
       drv.seq_item_port.connect(sqr.seq_item_export);
-      drv.sent_ap.connect(sent_ap)
+      drv.sent_ap.connect(sent_ap);
       drv.vif = vif;
     end
     mon.input_ap.connect(input_ap);
     mon.output_ap.connect(output_ap);
-    mon.done_ap.connect(done_ap);
     mon.vif = vif;
   endfunction
 

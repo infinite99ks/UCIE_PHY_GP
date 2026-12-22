@@ -109,4 +109,10 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 
 ## Ziad Mostafa (`22/12/2026`: `4PM` til commit time)
 
-- I added delivered_msg sequence item and solved a minor bug in tx_bfm and rx_bfm
+- I added delivered_msg sequence item and solved a minor bug in tx_bfm and rx_bfm.
+
+## Omar Hegab (`22/12/2026`: `7PM` til commit time)
+
+- Fixed some typos in `delivered_msg`, and replaced the stubs in the Ingress path scoreboard.
+- `side_e` still remains for Egress, so the code won't compile for now at least.
+- Now ready for sequences, coverage and SVAs.

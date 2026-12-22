@@ -1,14 +1,14 @@
 class ing_comparator extends uvm_component; 
   `uvm_component_utils(ing_comparator) 
   
-  rx_stub exp_tr, act_tr; // Will replace rx_stub once Egress delivers.
+  delivered_msg exp_tr, act_tr; 
   int unsigned match_cnt, err_cnt;
 
-  uvm_analysis_export   #(rx_stub) exp_ap;
-  uvm_analysis_export   #(rx_stub) act_ap;
+  uvm_analysis_export   #(delivered_msg) exp_ap;
+  uvm_analysis_export   #(delivered_msg) act_ap;
 
-  uvm_tlm_analysis_fifo #(rx_stub) exp_fifo;
-  uvm_tlm_analysis_fifo #(rx_stub) act_fifo;
+  uvm_tlm_analysis_fifo #(delivered_msg) exp_fifo;
+  uvm_tlm_analysis_fifo #(delivered_msg) act_fifo;
   
   function new (string name, uvm_component parent);
     super.new(name, parent);

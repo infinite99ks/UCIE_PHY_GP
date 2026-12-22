@@ -7,8 +7,8 @@
 class ing_predictor extends uvm_subscriber #(phylink_seq_item);
   `uvm_component_utils(ing_predictor) 
   
-  uvm_analysis_port #(rx_stub) exp_tx_ap; // Expected messages to the TX interface.
-  uvm_analysis_port #(rx_stub) exp_rx_ap; // Expected messages going to the RX interface.
+  uvm_analysis_port #(delivered_msg) exp_tx_ap; // Expected messages to the TX interface.
+  uvm_analysis_port #(delivered_msg) exp_rx_ap; // Expected messages going to the RX interface.
   bit bit_q[$]; // Accumulate every bit sent on the wire.
   bit wait_data; // 2-state pairing FSM (0 = WAIT_HDR, 1 = WAIT_DATA)
   bit [63: 0] saved_hdr; // Holds the header while waiting for the data word.
@@ -106,7 +106,7 @@ class ing_predictor extends uvm_subscriber #(phylink_seq_item);
     bit valid; // Valid if the calculated equal the delivered in the header.
     
     // Expected output.
-    rx_stub expected_out;
+    delivered_msg expected_out;
 
     // Checking for valid ids.
     if(srcid != 3'b010 || dstid != 3'b110) return;
@@ -122,7 +122,7 @@ class ing_predictor extends uvm_subscriber #(phylink_seq_item);
     valid = (rx_cp == calc_cp && rx_dp == calc_dp);
 
     // Building the expected out.
-    expected_out = rx_stub::type_id::create("expected_out");
+    expected_out = delivered_msg::type_id::create("expected_out");
     expected_out.decoding = CAT_DEC[found_idx];
     expected_out.is_req = CAT_IS_REQ[found_idx];
     expected_out.is_rsp = !CAT_IS_REQ[found_idx];

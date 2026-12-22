@@ -13,8 +13,8 @@ class ing_scoreboard extends uvm_scoreboard;
   ing_comparator rx_cmp;
 
   uvm_analysis_export #(phylink_seq_item) sent_ap;
-  uvm_analysis_export #(rx_stub) act_tx_ap;
-  uvm_analysis_export #(rx_stub) act_rx_ap;
+  uvm_analysis_export #(delivered_msg) act_tx_ap;
+  uvm_analysis_export #(delivered_msg) act_rx_ap;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);

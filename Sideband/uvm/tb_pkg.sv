@@ -40,6 +40,7 @@ package tb_pkg;
   // Shared TX/RX agent
   `include "agents/tx_rx_agent/tx_rx_sequencer.svh"
   `include "agents/tx_rx_agent/tx_rx_driver.svh"
+  `include "agents/tx_rx_agent/delivered_msg.svh"
   `include "agents/tx_rx_agent/tx_rx_monitor.svh"
   `include "agents/tx_rx_agent/tx_rx_agent.svh"
 

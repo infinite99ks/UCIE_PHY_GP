@@ -32,18 +32,22 @@ module tx_assertions #(
     ltsm_map_encodings_e map_enc;
     
     assign tx_enc = ltsm_encodings_e'(i_tx_encoding);
+    always_latch begin
+        if (i_reset) begin
+            parent_main_state = ENC_RESET;
+            prev_main_state   = ENC_RESET;
+        end
+        else if ((i_tx_encoding[8:7] != 2'b11) && (i_tx_encoding[2:0] == 3'b000) && (tx_enc != parent_main_state)) begin
+            prev_main_state   = parent_main_state; // must come BEFORE updating parent_main_state
+            parent_main_state = tx_enc;
+        end
+    end
 
     always_ff @(posedge i_clk_l or posedge i_reset) begin
         if (i_reset)begin
-            parent_main_state <= ENC_RESET;
-             prev_main_state   <= ENC_RESET;
             map_enc <= 3'b011; // default full x16
         end
         else begin
-            if (((i_tx_encoding[8:7] != 2'b11) && (i_tx_encoding[2:0] == 3'b000))&& (tx_enc != parent_main_state)) begin
-                parent_main_state <= tx_enc;
-                prev_main_state   <= parent_main_state;
-            end
             //track applied lane_map_code on degrade apply substates
             if (((tx_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE) || (tx_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE)) &&
                 (i_lane_map_code == 3'b001 || i_lane_map_code == 3'b010 || i_lane_map_code == 3'b011 || i_lane_map_code == 3'b100 || i_lane_map_code == 3'b101))
@@ -565,5 +569,6 @@ module tx_assertions #(
 
     covr_phyretrain_ctrl_low     : cover  property (p_phyretrain_ctrl_low);
     asrt_phyretrain_ctrl_low     : assert property (p_phyretrain_ctrl_low)
-        else `uvm_error("SVA_PHYRETRAIN", "o_clk_p, o_track, and o_valid must be low in PHYRETRAIN") ")
+        else `uvm_error("SVA_PHYRETRAIN", "o_clk_p, o_track, and o_valid must be low in PHYRETRAIN")
+
 endmodule

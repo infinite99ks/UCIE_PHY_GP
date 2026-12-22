@@ -78,7 +78,8 @@ function void sb_predictor::calc_impedance(link_seq_item expected);
         
         expected.o_data_out = 'b0; 
         expected.o_clk_p = 'b0;
-        expected.o_clk_n = 64'hFFFF_FFFF_FFFF_FFFF;
+        expected.o_clk_n = (cur_halfrate == DIFFERENTAIL_CLOCK)?
+                        64'hFFFF_FFFF_FFFF_FFFF: 64'h0;
         expected.o_valid = 'b0;
         expected.o_track = 'b0;  
 
@@ -97,7 +98,8 @@ function void sb_predictor::calc_impedance(link_seq_item expected);
             ENC_LINKINIT, ENC_PHYRETRAIN: begin
                 expected.o_data_out = 'b0;
                 expected.o_clk_p    = 'b0;
-                expected.o_clk_n    = 64'hFFFF_FFFF_FFFF_FFFF;
+                expected.o_clk_n    = (cur_halfrate == DIFFERENTAIL_CLOCK)?
+                                        64'hFFFF_FFFF_FFFF_FFFF: 64'h0;
                 expected.o_track    = 'b0;
                 expected.o_valid    = 'b0;
             end
@@ -160,43 +162,95 @@ endfunction
 function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item expected);
     
     ltsm_encodings_e current_enc = ltsm_tr.i_tx_encoding;
+    if(cur_halfrate == DIFFERENTAIL_CLOCK) begin
+        logic [63:0] fwd_clk_pat_p = {32{2'b10}};
+        logic [63:0] fwd_clk_pat_n = {32{2'b01}};
+    end
+    else if(cur_halfrate == QUADRATURE_CLOCK) begin
+        logic [63:0] fwd_clk_pat_p = {16{4'b1100}};
+        logic [63:0] forward_clk_pat_qr = {16{4'b0110}};
+    end
     
-    logic [63:0] forward_clk_pat = {32{2'b10}};
 
     //=======================================
     // REPAIR_CLK PATTERN 
     // TX-PATH 04
     //=======================================
     if( current_enc == ENC_MBINIT_REPAIRCLK_PAT_GEN) begin
-        logic [47:0] pattern = {{ 16{2'b10} },{ 8{2'b00} }};
-        //128 iterations of repairclk_pat_gen
-        // the pattern doesnt fit in 64 bits
-        // there will be overlapping between successive transactions sampled from monitor
-        // the pattern will be divided over 3 successive transactions
-        logic [63:0] item0 = {pattern , {pattern[47:32]}};
-        logic [63:0] item1 = {pattern[31:0], pattern[47:16]};
-        logic [63:0] item2 = {pattern[15:0], pattern};
+        
+        // Differential clock mode
+        if(cur_halfrate == DIFFERENTAIL_CLOCK) begin
+            //128 iterations of repairclk_pat_gen
+            // the pattern doesnt fit in 64 bits
+            // there will be overlapping between successive transactions sampled from monitor
+            // the pattern (4 iteraitons) will be divided over 3 successive transactions
+            logic [47:0] pattern = {{ 16{2'b10} },{ 8{2'b00} }};
+            logic [63:0] item0 = {pattern , {pattern[47:32]}};
+            logic [63:0] item1 = {pattern[31:0], pattern[47:16]};
+            logic [63:0] item2 = {pattern[15:0], pattern};
 
-        case (pattern_counter % 3)
-            0: begin
-                expected.o_clk_p = item0;
-                expected.o_clk_n = ~item0;
-                expected.o_track = item0;
-            end
-            1: begin
-                expected.o_clk_p = item1;
-                expected.o_clk_n = ~item1;
-                expected.o_track = item1;
-            end
-            2: begin
-                expected.o_clk_p = item2;
-                expected.o_clk_n = ~item2;
-                expected.o_track = item2;
+            case (pattern_counter % 3)
+                0: begin
+                    expected.o_clk_p = item0;
+                    expected.o_clk_n = ~item0;
+                    expected.o_track = item0;
+                end
+                1: begin
+                    expected.o_clk_p = item1;
+                    expected.o_clk_n = ~item1;
+                    expected.o_track = item1;
+                end
+                2: begin
+                    expected.o_clk_p = item2;
+                    expected.o_clk_n = ~item2;
+                    expected.o_track = item2;
 
-                iterations_counter += 4;
-            end
-            default: ;
-        endcase
+                    iterations_counter += 4;
+                end
+                default: ;
+            endcase
+        end
+
+        // Quad rate mode
+        else if(cur_halfrate == QUADRATURE_CLOCK) begin
+            //128 iterations of repairclk_pat_gen
+            // the pattern doesnt fit in 64 bits
+            // there will be overlapping between successive transactions sampled from monitor
+            // the pattern (2 iterations) will be divided over 3 successive transactions
+            logic [95:0] pattern_q_p = {{ 16{4'b1100} },{ 8{4'b0000} }};
+            logic [95:0] pattern_q_n = {1'b0,pattern_q_p[95:1]}; // 90 deg phase diff
+            
+            logic [63:0] item0_p = {pattern_q_p[95:32]};
+            logic [63:0] item1_p = {pattern_q_p[31:0], pattern_q_p[95:64]};
+            logic [63:0] item2_p = {pattern_q_p[63:0]};
+
+            logic [63:0] item0_n = {pattern_q_n[95:32]};
+            logic [63:0] item1_n = {pattern_q_n[31:0], pattern_q_n[95:64]};
+            logic [63:0] item2_n = {pattern_q_n[63:0]};
+
+            case (pattern_counter % 3)
+                0: begin
+                    expected.o_clk_p = item0_p;
+                    expected.o_clk_n = item0_n;
+                    expected.o_track = item0_p;
+                end
+                1: begin
+                    expected.o_clk_p = item1_p;
+                    expected.o_clk_n = item1_n;
+                    expected.o_track = item1_p;
+                end
+                2: begin
+                    expected.o_clk_p = item2_p;
+                    expected.o_clk_n = item2_n;
+                    expected.o_track = item2_p;
+
+                    iterations_counter += 2;
+                end
+                default: ;
+            endcase
+        end
+
+        //common  iteration increment steps for both modes
         pattern_counter +=1;
         if(iterations_counter == 128) begin
             expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
@@ -220,8 +274,8 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
         //128 iterations of valid pattern  1111_0000
         expected.o_valid = pattern;
         //forwarded clock
-        expected.o_clk_p = forward_clk_pat;
-        expected.o_clk_n = ~forward_clk_pat;
+        expected.o_clk_p = fwd_clk_pat_p;
+        expected.o_clk_n = fwd_clk_pat_n;
 
         iterations_counter += 8;
 
@@ -256,8 +310,8 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
         // 128 iterations of valid pattern framing 1111_0000_1111_0000
         expected.o_valid = pattern;
         //forwarded clock
-        expected.o_clk_p = forward_clk_pat;
-        expected.o_clk_n = ~forward_clk_pat;
+        expected.o_clk_p = fwd_clk_pat_p;
+        expected.o_clk_n = fwd_clk_pat_n;
         
         // Increment Counters
         iterations_counter += 4; 
@@ -273,13 +327,63 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
     end
 
     //=======================================
-    // LFSR based Patterns
-    //
-    // TX-Path 26/27/....
+    // LFSR based Patterns with valid framing and forward clocks
+    // TX-Path 26/27 (MBTRAIN.DATAVREF) RX init
+    // Tx-Path 35 (MBTRAIN.DATATRAINCENTER1,2 TX init/ MBTRAIN.DATATRAINVREF RX init)
+    // Tx-Path 36/38 (RXDESKEW RX init / LinkSpeed TX init)
     //=======================================
+    else if((parent_state_enc == ENC_MBTRAIN_DATAVREF && current_enc == ENC_RX_EYE_PAT_GEN) || 
+            (parent_state_enc == ENC_MBTRAIN_DATATRAINVREF && current_enc == ENC_RX_EYE_PAT_GEN)||
+            (parent_state_enc == ENC_MBTRAIN_DTC1 && current_enc == ENC_TX_EYE_PAT_GEN)||
+            (parent_state_enc == ENC_MBTRAIN_DTC2 && current_enc == ENC_TX_EYE_PAT_GEN)||
+            (parent_state_enc == ENC_MBTRAIN_RXDESKEW && current_enc == ENC_RX_EYE_PAT_GEN)||
+            (parent_state_enc == ENC_MBTRAIN_LINKSPEED && current_enc == ENC_TX_EYE_PAT_GEN)) begin
+        // Valid pattern 
+        logic [63:0] pattern = {8{ 8'hF0 }};
+        // Generate the 16 pattern regs
+        reg [63:0] lane_pattern [0:15];
+
+        for (int i = 0; i < 16; i++) begin
+            lane_pattern[i] = {4{4'h5, {<<{8'(i)}}, 4'h5}};
+        end
+        // Per Lane ID pattern
+        for (int i = 0; i < 16; i++) begin
+            expected.set_lane_word(i, lane_pattern[i]);
+        end
+        // 128 iterations of valid pattern framing 1111_0000_1111_0000
+        expected.o_valid = pattern;
+        //forwarded clock
+        expected.o_clk_p = fwd_clk_pat_p;
+        expected.o_clk_n = fwd_clk_pat_n;
+        
+        // Increment Counters
+        iterations_counter += 4; 
+
+        if(iterations_counter == 128) begin
+            expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
+
+            iterations_counter = 0;
+        end
+        else begin 
+            expected.o_tx_done = 'b0;
+        end 
+    end
+
+    //=============================
+    //RX CLK CAL free running clock
+    //=============================
+    else if(current_enc == ENC_RXCLKCAL_CLK_SHIFT_OP  ) begin
+        //forwarded clock
+        expected.o_clk_p = fwd_clk_pat_p;
+        expected.o_clk_n = fwd_clk_pat_n; 
+        expected.o_track = fwd_clk_pat_p;
+        expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
+    end
+    
     else begin
         expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
     end
+
 endfunction
 
 function void sb_predictor::apply_reversal(link_seq_item expected);

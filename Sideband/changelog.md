@@ -106,3 +106,7 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Fixed some minor issues in the phylink agent.
 - Fixed some minor issues in the Ingress path predictor.
 - Implemented the Ingress path comparator, currently has stubs for the RX sequence item, will be changed once Egress provides it.
+
+## Ziad Mostafa (`22/12/2026`: `4PM` til commit time)
+
+- I added delivered_msg sequence item and solved a minor bug in tx_bfm and rx_bfm

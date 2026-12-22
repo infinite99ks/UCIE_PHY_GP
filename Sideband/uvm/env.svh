@@ -32,6 +32,7 @@ class env extends uvm_env;
     super.connect_phase(phase);
     vseqr.ltsm_sqr    = agnt.sqr;
     vseqr.phylink_sqr = phy_agnt.sqr;
+    // sbd.prd.ltsm_vif = agnt.vif;
     // agnt.ap.connect(sbd.axp);
     // agnt.ap.connect(cov.analysis_export);
   endfunction

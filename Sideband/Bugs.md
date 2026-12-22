@@ -1,4 +1,6 @@
-## Bug #1
+# Bugs Discovered
+
+## BUG #1
 
 * **Test case:** `sb_bringup_vseq` (`test1`); RX side is fine (`rx_init_done` asserts after two 64-bit bursts hit `pattern_cnt >= 127`)
 * **Bug & cause:** In `ucie_sb_tx_path.sv` with `I_CLK_PHASE_PS = 0` (`clkgen.sv` / `top.sv`), aligned 8:1 rising edges make `i_s_clk` lag `IDLE -> CYCLING` by 1 cycle, so `posedge i_clk` only samples `ui_counter` = `6, 14, 22, ..., 94` (wrapping to `6`), misses `95`, stays stuck in `CYCLING`, and times out `wait_ready(1000)`

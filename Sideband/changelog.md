@@ -1,6 +1,6 @@
 # Changelog
 
-## Omar Hegab (12/9/2026: ~12AM til commit time.)
+## Omar Hegab (`9/12/2026`: `~12AM` til commit time.)
 
 - I imported the sunburst template, I retrofitted the files that were already in the environment.
 - I also labelled the bits of code that are supposed to be altered in the suburst template.
@@ -10,13 +10,13 @@
 - The base sunburst document should be adapted into the vseq_base_seq one we got, or the other way around, or it should be gotten rid of altogether.
 - I won't consider this a whole lot of things done, but this should get the ball rolling.
 
-## Ziad Mostafa (12/11/2026: 5PM til commit time)
+## Ziad Mostafa (`11/12/2026`: `5PM` til commit time)
 
 - I deleted the tx agent and rx agent folders and added tx_rx agent folder.
 - The new folder has one parametrized tx_rx agent, this agent can be for tx or rx depending on parameters.
 - I added a sample() task to both tx and rx bfms to use in tx_rx monitor
 
-## Omar Hegab (15/12/2026: 3AM til commit time.)
+## Omar Hegab (`15/12/2026`: `3AM` til commit time.)
 
 - I implemented the phylink_agent alongside the phylink's own sequence item as well as the driver.
 - I also built the bits sender within the sequence item.
@@ -24,7 +24,7 @@
 - There was a certain enum I needed, I added it to the pkg.
 - Will review again to check for any typos.
 
-## Jomana Mohsen (15/12/2026: 10:30AM til commit time)
+## Jomana Mohsen (`15/12/2026`: `10:30AM` til commit time)
 
 - I set up the Sideband testbench top and clocks in `CYCLE.sv`, `clkgen.sv`, and `top.sv`.
 - I moved the clocking blocks above the tasks in `tx_bfm.sv` and `rx_bfm.sv`. 
@@ -35,13 +35,13 @@
 - I wrote the normal SBINIT bring-up sequence in `sequences/sb_bringup_vseq.svh`. 
 - I still need to finish the LTSM agent and driver, connect the environment, and update the bring-up test. Compilation and simulation are pending.
 
-## Omar Hegab (18/12/2026: ~6AM til commit time)
+## Omar Hegab (`18/12/2026`: `~6AM` til commit time)
 
 - A brief session, fixed some code in the agent.
 - Added the message catalogue alongside a generator for it, the README can be found within messages_gen. The messages are derived from the enc_dec RTL file and cross-checked with the reference. Should be fine for the most part.
 - Will type some helpers in vseq_base for my phylink agent so that I can start typing the base sequence (later today).
 
-## Jomana Mohsen (18/12/2026: 9AM til commit time)
+## Jomana Mohsen (`18/12/2026`: `9AM` til commit time)
 
 - I implemented the basic LTSM driver, agent and monitor and updated ltsm_seq_item.svh with the fields needed by the monitor.
 - I connected the LTSM and PHYLink sequencers to the virtual sequencer in env.svh.
@@ -51,7 +51,7 @@
 Needs to be checked:
 There is a potential RTL timing issue with the transition to EXTRA_ITERS. If the bring-up simulation gets stuck waiting for o_sb_ready, we should inspect that transition.
 
-## Ziad Mostafa (18/12/2026: 4PM til commit time)
+## Ziad Mostafa (`18/12/2026`: `4PM` til commit time)
 
 - I removed unecessary fork from tx_rx driver that handles reset even
 though it is already handled.
@@ -62,19 +62,28 @@ though it is already handled.
 
 Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it. 
 
-## Omar Hegab (20/12/2026: 2:30PM til commit time)
+## Omar Hegab (`20/12/2026`: `2:30PM` til commit time)
 
 - Built the ing_base_vseq class, alongside all the needed helper functions.
 - Now we can build sequences as far as I know for the ingress path.
 - Up next is the scoreboard for the ingress path, followed by the sequences and the SVAs.
 
-## Jomana Mohsen (21/12/2026: Unkown hour til commit time)
+## Jomana Mohsen (`21/12/2026`: `Unkown hour` til commit time)
 
 - Added `wait_ready` with timeout support.
 - Updated `ltsm_agt` (`ltsm_seq_item.svh`, `tb_driver.svh`, `tb_monitor.svh`, `tb_agent.svh`, `tb_sequencer.svh`).
 - Updated `sequences/sb_bringup_vseq.svh` to have `WAIT_READY` (1000 cycles).
 - Ran `test1` in QuestaSim and investigating an error.
 
-## Jomana Mohsen (21/12/2026: 4PM til commit time)
+## Jomana Mohsen (`21/12/2026`: `4PM` til commit time)
 
 - Ran simulation on `test1` (`sb_bringup_vseq`), found Bug #1, modified (`I_CLK_PHASE_PS = 625`) in `Sideband/uvm/top.sv` so SBINIT exits `CYCLING` (see `bug.md`).
+
+## Omar Hegab (`21/12/2026`: `9PM` til `2:36AM`)
+
+- Added `CAT_DEC` (catalogue decode) and `CAT_IS_REQ` to the generator and regenerated `catalogue_gen.svh`.
+- Added `sent_ap` analysis port to `phylink_driver.svh` (published a deep copy of each sent item) and connected it through `phylink_agent.svh`.
+- Replaced template `sb_predictor.svh` with `ing_predictor.svh` (bit-level 64-bit slicer, `WAIT-HDR`/`WAIT-DATA` pairing, ID filter, catalogue lookup, parity check, `exp_tx_ap`/`exp_rx_ap`, and read-only `ltsm_vif` for live `i_sb_init_start` gating and async `i_reset` flush).
+- Still using `rx_stub` until `delivered_msg`/`tx_rx_item`/`side_e` are pushed by Egress.
+- Hopefully by tomorrow I would be done with the scoreboard (comparator and all), followed by the sequences and coverage/SVAs.
+- And I'd obviously check all that was done today to avoid any issues.

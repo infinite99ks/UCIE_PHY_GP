@@ -29,6 +29,8 @@ def main(src, dst):
     for r in Y:
         assert re.fullmatch(r'0x[0-9A-Fa-f]{4}', r['info_mask']), f"bad info_mask: {r['name']}"
         assert re.fullmatch(r'0x([0-9A-Fa-f]{4}_){3}[0-9A-Fa-f]{4}', r['data_mask']), f"bad data_mask: {r['name']}"
+        assert r['msg_type'] in ('REQ', 'RESP'), f"bad msg_type: {r['name']}"
+        assert 0 <= int(r['rtl_decoding_val'], 16) <= 0x1FF, f"bad rtl_decoding_val: {r['name']}"
         assert r['dest'] in ('TX', 'RX'), f"bad dest: {r['name']}"
         if int(r['opcode'], 16) == 0x12:
             assert int(r['data_mask'].replace('_', ''), 16) == 0, f"no-data message with data mask: {r['name']}"
@@ -51,6 +53,10 @@ def main(src, dst):
 
     names = [r['name'] for r in Y]
     arr("localparam bit [20:0] CAT_KEY [CAT_N]", [f"21'h{key(r):06X}" for r in Y], names)
+    L.append("// 9-bit RTL decoding value (o_tx_decoding / o_rx_decoding).")
+    arr("localparam bit [8:0] CAT_DEC [CAT_N]", [f"9'h{int(r['rtl_decoding_val'], 16):03X}" for r in Y], names)
+    L.append("// Message type: 1 = REQ, 0 = RESP.")
+    arr("localparam bit CAT_IS_REQ [CAT_N]", [f"1'b{1 if r['msg_type'] == 'REQ' else 0}" for r in Y], names)
     L.append("// Destination: 1 = TX, 0 = RX.")
     arr("localparam bit CAT_DEST_TX [CAT_N]", [f"1'b{1 if r['dest'] == 'TX' else 0}" for r in Y], names)
     L.append("// MsgInfo / data bits the spec defines (1 = defined). Undefined bits must be sent as 0.")

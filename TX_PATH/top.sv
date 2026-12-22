@@ -81,7 +81,8 @@ module top;
         .i_lp_irdy       (i_lp_irdy),
         .o_pl_trdy       (o_pl_trdy),
         .o_valid         (o_valid),
-        .o_data_out      (o_data_out)
+        .o_data_out      (o_data_out),
+        .no_data         (no_data)
     );
 
     initial begin

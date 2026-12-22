@@ -58,4 +58,12 @@ though it is already handled.
 - I connected the three analysis ports in phylink_agent.
 - I added o_cur_msg_done member and unpack_bit() method to phylink_seq_item.
 
-Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it. 
+Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is not true in some test cases, so I still need to modify it.
+
+## Ziad Mostafa (21/12/2026: 5PM til commit time)
+- I added phylink_burst_item sequence item and put unpack_bit() in it.
+- I corrected errors in phylink monitor and made it completely functional.
+- I made the phylink agent only use two analysis ports instead of three.
+- I made SVA checks for o_sb_cur_msg_done in phylink bfm.
+- I added i_sb_init_start as an input signal to phylink_bfm, as phylink_monitor needs it
+ to correctly drive pattern_flag bit in phylink_burst_item.

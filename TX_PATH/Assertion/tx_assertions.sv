@@ -456,7 +456,7 @@ module tx_assertions #(
 
     //--------------------------------------------------------------------------------//
 
-    // All lanes tri-state
+        // All lanes tri-state
     covr_lanes_all_tristate      : cover  property (p_lanes_all_tristate);
     asrt_lanes_all_tristate      : assert property (p_lanes_all_tristate)
         else `uvm_error("SVA_TX_LANES", "Expected all TX lanes tri-stated (Z)")
@@ -464,24 +464,36 @@ module tx_assertions #(
     // All lanes held low
     covr_lanes_all_held_low      : cover  property (p_lanes_all_held_low);
     asrt_lanes_all_held_low      : assert property (p_lanes_all_held_low)
-        else `uvm_error("SVA_TX_LANES", "Expected all TX lanes held low")
+        else `uvm_error("SVA_TX_LANES", "Expected all active TX lanes held low")
 
     // MBINIT.REPAIRCLK data & valid tri-state
     covr_repairclk_data_val_z    : cover  property (p_repairclk_data_val_tristate);
     asrt_repairclk_data_val_z    : assert property (p_repairclk_data_val_tristate)
         else `uvm_error("SVA_REPAIRCLK", "o_valid and o_data_out must be tri-stated in REPAIRCLK")
 
-    // MBINIT.REPAIRVAL idle data low
+    // MBINIT.REPAIRVAL
     covr_repairval_idle_lanes    : cover  property (p_repairval_idle_lanes);
     asrt_repairval_idle_lanes    : assert property (p_repairval_idle_lanes)
         else `uvm_error("SVA_REPAIRVAL", "o_data_out must be low in REPAIRVAL")
 
-    // MBINIT.REVERSAL track low
+    covr_repairval_no_action     : cover  property (p_repairval_no_action_enc);
+    asrt_repairval_no_action     : assert property (p_repairval_no_action_enc)
+        else `uvm_error("SVA_REPAIRVAL", "Expected REPAIRVAL no-action lanes tri-stated/low")
+
+    // MBINIT.REVERSAL
     covr_reversal_track_low      : cover  property (p_reversal_track_low);
     asrt_reversal_track_low      : assert property (p_reversal_track_low)
         else `uvm_error("SVA_REVERSAL", "o_track must be low in REVERSAL per-lane pattern")
 
-    // MBINIT.REPAIRMB degraded lane tri-state checks
+    covr_reversal_no_act_ctrl    : cover  property (p_reversal_no_action_ctrl_low);
+    asrt_reversal_no_act_ctrl    : assert property (p_reversal_no_action_ctrl_low)
+        else `uvm_error("SVA_REVERSAL", "o_clk_p, o_track, and o_valid must be low in REVERSAL no-action")
+
+    covr_reversal_no_act_data    : cover  property (p_reversal_no_action_data_low);
+    asrt_reversal_no_act_data    : assert property (p_reversal_no_action_data_low)
+        else `uvm_error("SVA_REVERSAL", "o_data_out must be low in REVERSAL no-action after drain")
+
+    // MBINIT.REPAIRMB degraded lane tri-state, track & no-action
     covr_repairmb_0_7_degrade_z  : cover  property (p_repairmb_0_7_degrade_tristate);
     asrt_repairmb_0_7_degrade_z  : assert property (p_repairmb_0_7_degrade_tristate)
         else `uvm_error("SVA_REPAIRMB", "o_data_out[15:8] must be Z for DEGRADE_TO_0_7_LANES")
@@ -492,29 +504,66 @@ module tx_assertions #(
 
     covr_repairmb_0_3_degrade_z  : cover  property (p_repairmb_0_3_degrade_tristate);
     asrt_repairmb_0_3_degrade_z  : assert property (p_repairmb_0_3_degrade_tristate)
-        else `uvm_error("SVA_REPAIRMB", "o_data_out[12:0] must be Z for DEGRADE_TO_0_3_LANES")
+        else `uvm_error("SVA_REPAIRMB", "o_data_out[15:4] must be Z for DEGRADE_TO_0_3_LANES")
 
     covr_repairmb_4_7_degrade_z  : cover  property (p_repairmb_4_7_degrade_tristate);
     asrt_repairmb_4_7_degrade_z  : assert property (p_repairmb_4_7_degrade_tristate)
         else `uvm_error("SVA_REPAIRMB", "o_data_out[15:8] and [3:0] must be Z for DEGRADE_TO_4_7_LANES")
 
-    // MBTRAIN.VALVREF data & track low
+    covr_repairmb_track_low      : cover  property (p_repairmb_track_low);
+    asrt_repairmb_track_low      : assert property (p_repairmb_track_low)
+        else `uvm_error("SVA_REPAIRMB", "o_track must be low during REPAIRMB eye pattern")
+
+    covr_repairmb_no_act_ctrl    : cover  property (p_repairmb_no_action_ctrl_low);
+    asrt_repairmb_no_act_ctrl    : assert property (p_repairmb_no_action_ctrl_low)
+        else `uvm_error("SVA_REPAIRMB", "o_clk_p, o_track, and o_valid must be low in REPAIRMB no-action")
+
+    covr_repairmb_no_act_data    : cover  property (p_repairmb_no_action_data_low);
+    asrt_repairmb_no_act_data    : assert property (p_repairmb_no_action_data_low)
+        else `uvm_error("SVA_REPAIRMB", "o_data_out must be low (active) / Z (degraded) in REPAIRMB no-action")
+
+    // MBTRAIN.VALVREF
     covr_valvref_data_trk_low    : cover  property (p_valvref_data_track_low);
     asrt_valvref_data_trk_low    : assert property (p_valvref_data_track_low)
-        else `uvm_error("SVA_VALVREF", "o_track and o_data_out must be low in VALVREF")
+        else `uvm_error("SVA_VALVREF", "o_track and active o_data_out must be low in VALVREF")
 
-    // MBTRAIN.RXCLKCAL data & valid low
+    covr_valvref_no_action       : cover  property (p_valvref_no_action_enc);
+    asrt_valvref_no_action       : assert property (p_valvref_no_action_enc)
+        else `uvm_error("SVA_VALVREF", "o_clk_p must be low in VALVREF no-action")
+
+    // MBTRAIN.RXCLKCAL
     covr_rxclkcal_data_val_low   : cover  property (p_rxclkcal_data_val_low);
     asrt_rxclkcal_data_val_low   : assert property (p_rxclkcal_data_val_low)
-        else `uvm_error("SVA_RXCLKCAL", "o_valid and o_data_out must be low in RXCLKCAL")
+        else `uvm_error("SVA_RXCLKCAL", "o_valid and active o_data_out must be low in RXCLKCAL")
 
-    // MBTRAIN.VALTRAINCENTER data & track low
-    covr_valtrainctr_data_trk_low: cover  property (p_valtraincenter_data_track_low);
-    asrt_valtrainctr_data_trk_low: assert property (p_valtraincenter_data_track_low)
-        else `uvm_error("SVA_VALTRAINCENTER", "o_track and o_data_out must be low in VALTRAINCENTER")
+    // MBTRAIN.VALTRAINCENTER / VALTRAINVREF
+    covr_valtrain_data_trk_low   : cover  property (p_valtrain_data_track_low);
+    asrt_valtrain_data_trk_low   : assert property (p_valtrain_data_track_low)
+        else `uvm_error("SVA_VALTRAIN", "o_track and active o_data_out must be low in VALTRAINCENTER/VALTRAINVREF")
 
-    // MBTRAIN DATAVREF / DTC1 / DTC2 / DATATRAINVREF / RXDESKEW / LINKSPEED track low
+    covr_valtrain_no_action      : cover  property (p_valtrain_no_action_enc);
+    asrt_valtrain_no_action      : assert property (p_valtrain_no_action_enc)
+        else `uvm_error("SVA_VALTRAIN", "o_clk_p must be low in VALTRAINCENTER/VALTRAINVREF no-action")
+
+    // MBTRAIN DATAVREF / DTC1 / DTC2 / DATATRAINVREF / RXDESKEW / LINKSPEED
     covr_mbtrain_track_low       : cover  property (p_mbtrain_track_low);
     asrt_mbtrain_track_low       : assert property (p_mbtrain_track_low)
-        else `uvm_error("SVA_MBTRAIN", "o_track must be low in MBTRAIN states (MBTRAIN DATAVREF / DTC1 / DTC2 / DATATRAINVREF / RXDESKEW / LINKSPEED) ")
+        else `uvm_error("SVA_MBTRAIN", "o_track must be low during MBTRAIN data eye patterns")
+
+    covr_mbtrain_no_eye_ctrl     : cover  property (p_mbtrain_not_in_eyePat_ctrl_low);
+    asrt_mbtrain_no_eye_ctrl     : assert property (p_mbtrain_not_in_eyePat_ctrl_low)
+        else `uvm_error("SVA_MBTRAIN", "o_clk_p, o_track, and o_valid must be low outside eye pattern in MBTRAIN")
+
+    covr_mbtrain_no_eye_data     : cover  property (p_mbtrain_not_in_eyePat_data_low);
+    asrt_mbtrain_no_eye_data     : assert property (p_mbtrain_not_in_eyePat_data_low)
+        else `uvm_error("SVA_MBTRAIN", "o_data_out must be low (active) / Z (degraded) outside eye pattern in MBTRAIN")
+
+    // PHYRETRAIN
+    covr_phyretrain_act_data     : cover  property (p_phyretrain_from_active_data_low);
+    asrt_phyretrain_act_data     : assert property (p_phyretrain_from_active_data_low)
+        else `uvm_error("SVA_PHYRETRAIN", "o_data_out must be low (active) / Z (degraded) in PHYRETRAIN after ACTIVE drain")
+
+    covr_phyretrain_ctrl_low     : cover  property (p_phyretrain_ctrl_low);
+    asrt_phyretrain_ctrl_low     : assert property (p_phyretrain_ctrl_low)
+        else `uvm_error("SVA_PHYRETRAIN", "o_clk_p, o_track, and o_valid must be low in PHYRETRAIN") ")
 endmodule

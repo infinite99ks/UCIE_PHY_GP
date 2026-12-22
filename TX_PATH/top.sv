@@ -59,6 +59,7 @@ module top;
         .i_reset       (i_reset),
         .i_tx_encoding (i_tx_encoding),
         .i_halfrate    (i_halfrate),
+        .i_lane_map_code(i_lane_map_code)
         .o_clk_p       (o_clk_p),
         .o_clk_n       (o_clk_n),
         .o_track       (o_track),

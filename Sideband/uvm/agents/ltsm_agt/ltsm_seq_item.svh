@@ -8,9 +8,11 @@ class ltsm_seq_item extends uvm_sequence_item;
       WAIT_READY
   } ltsm_operation_e;
 
-  ltsm_operation_e   operation;
-  int unsigned reset_cycles; // Set in the sequence when operation is RESET.
-  bit          init_start;
+  ltsm_operation_e operation;
+  int unsigned reset_cycles=3;
+  bit init_start=1'b0;
+  int unsigned timeout_cycles = 1000;
+
 
   // Signals sampled by the monitor.
   logic i_reset;
@@ -22,51 +24,22 @@ class ltsm_seq_item extends uvm_sequence_item;
     super.new(name);
   endfunction
 
-  //commented for now to compile code
+  function void do_copy(uvm_object rhs);
+    ltsm_seq_item tr;
+    if(!$cast(tr, rhs)) `uvm_fatal("ltsm_seq_item", "ILLEGAL do_copy() cast")
+    super.do_copy(rhs);
+    operation       = tr.operation;
+    reset_cycles    = tr.reset_cycles;
+    init_start      = tr.init_start;
+    timeout_cycles  = tr.timeout_cycles;
+    i_reset         = tr.i_reset;
+    i_sb_init_start = tr.i_sb_init_start;
+    i_timer_1ms     = tr.i_timer_1ms;
+    o_sb_ready      = tr.o_sb_ready;
+  endfunction
 
-//   function void do_copy(uvm_object rhs);
-//     seq_item tr;
-//     if(!$cast(tr, rhs)) `uvm_fatal("trans1", "ILLEGAL do_copy() cast")
-//     super.do_copy(rhs);
-
-//     //// CODE TO BE EDITED ////
-//     dout  = tr.dout;
-//     din   = tr.din;
-//     rst_n = tr.rst_n;
-//     //// CODE TO BE EDITED ////
-    
-//   endfunction
-
-//   function bit do_compare(uvm_object rhs, uvm_comparer comparer);
-//     seq_item tr;
-//     bit    eq;
-//     if(!$cast(tr, rhs)) `uvm_fatal("trans1", "ILLEGAL do_compare() cast")
-//     //// CODE TO BE EDITED ////
-//     eq  = super.do_compare(rhs, comparer);
-//     eq &= (dout === tr.dout);
-//     //// CODE TO BE EDITED ////
-//     return(eq);
-//   endfunction
-
-//   function void do_print(uvm_printer printer);
-//     $display("\n\n\t\t*** print() and sprint() are not implemented ",
-//              "for this transaction type ***\n\n");
-//   endfunction
-
-//   virtual function string input2string();
-//   //// CODE TO BE EDITED ////
-//     return($sformatf("din=%4h  rst_n=%b", 
-//                       din,     rst_n));
-//   //// CODE TO BE EDITED ////
-//   endfunction
-
-//   virtual function string output2string();
-//   //// CODE TO BE EDITED ////
-//     return($sformatf("dout=%4h", dout));
-//   //// CODE TO BE EDITED ////
-//   endfunction
-
-//   virtual function string convert2string();
-//     return({input2string(), "  ", output2string()});
-//   endfunction
+  virtual function string convert2string();
+    return $sformatf("op=%s rst_cyc=%0d init_en=%0b | i_reset=%b i_sb_init_start=%b i_timer_1ms=%b o_sb_ready=%b",
+    operation.name(), reset_cycles, init_start,i_reset, i_sb_init_start, i_timer_1ms, o_sb_ready);
+  endfunction
 endclass

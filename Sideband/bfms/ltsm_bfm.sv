@@ -21,6 +21,7 @@ interface ltsm_bfm (
     endtask
 
     task set_init_start(input bit enable);
+        @(negedge i_clk);
         i_sb_init_start <= enable;
     endtask
 
@@ -32,8 +33,13 @@ interface ltsm_bfm (
         i_timer_1ms = 1'b0;
     endtask
 
-    task wait_ready();
-        wait (o_sb_ready === 1'b1);
+    task automatic wait_ready(output bit timed_out, input  int unsigned timeout_cycles = 1000);
+        int unsigned cnt = 0;
+        while (o_sb_ready !== 1'b1 && cnt < timeout_cycles) begin
+        @(negedge i_clk);
+        cnt++;
+        end
+        timed_out = (o_sb_ready !== 1'b1);
     endtask
 
     modport driver_mp (

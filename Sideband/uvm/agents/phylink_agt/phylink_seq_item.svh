@@ -18,7 +18,6 @@ class phylink_seq_item extends uvm_sequence_item;
     rand bit [63: 0] hdr_flip, data_flip;
     rand int unsigned gap_hd = 32;
     rand int unsigned gap_msg = 32;
-    bit o_sb_cur_msg_done;
 
     // Raw mode.
     bit raw_bits[$]; // No size, filled by sequence.
@@ -90,44 +89,6 @@ class phylink_seq_item extends uvm_sequence_item;
         end
     endfunction
 
-    function void unpack_bit(input bit serial_in, output bit done, inout int counter);
-        if(counter >= 0 && counter < 5) begin
-            opcode = {serial_in, opcode[4:1]};
-            if(counter == 4)
-                has_data = (opcode == 5'b11011);
-        end
-        else if(counter >= 5 && counter < 14)
-            rsvd_lo  = {serial_in, rsvd_lo[8:1]};
-        else if(counter >= 14 && counter < 22)
-            msgcode = {serial_in, msgcode[7:1]};
-        else if(counter >= 22 && counter < 29)
-            rsvd_mid = {serial_in, rsvd_mid[6:1]};
-        else if(counter >= 29 && counter < 32)
-            srcid = {serial_in, srcid[2:1]};
-        else if(counter >= 32 && counter < 40)
-            subcode = {serial_in, subcode[7:1]};
-        else if(counter >= 40 && counter < 56)
-            info = {serial_in, info[15:1]};
-        else if(counter >= 56 && counter < 59)
-            dstid = {serial_in, dstid[2:1]};
-        else if(counter >= 59 && counter < 62)
-            rsvd_hi = {serial_in, rsvd_hi[2:1]};
-        else if(counter == 62)
-            cp = serial_in;
-        else if (counter == 63)
-            dp = serial_in;
-        else if(counter >= 64 && counter < 128)
-            data = {serial_in, data[63:1]};
-
-        if ((counter == 63 && !has_data) || counter == 127) begin
-            counter = 0;
-            done = 1'b1;
-        end
-        else begin
-            counter = counter + 1;
-            done = 1'b0;
-        end
-    endfunction
 
     function void do_copy(uvm_object rhs);
         phylink_seq_item tr;
@@ -154,7 +115,6 @@ class phylink_seq_item extends uvm_sequence_item;
         raw_bits = tr.raw_bits;
         phase_ps = tr.phase_ps;
         ppm = tr.ppm;
-        o_sb_cur_msg_done = tr.o_sb_cur_msg_done;
     endfunction
 
     virtual function string convert2string();
@@ -163,8 +123,8 @@ class phylink_seq_item extends uvm_sequence_item;
             $sformat(s, "FIELDS: KIND: %0s | RAW_BITS: %0d | GAP_MSG: %0d | PHASE_PS: %0d | PPM: %0d", kind.name(), raw_bits.size(),gap_msg, phase_ps, ppm);
         end
         else begin
-            $sformat(s, "FIELDS: KIND:%0s | OPCODE: %0b | MSGCODE: %0h | SUBCODE: %0h | SRCID: %0b | DSTID: %0b  | INFO: %0h | DATA: %0h | HAS_DATA = %0b | CP = %0b | DP: %0b | GAP_HDR: %0d | GAP_MSG: %0d | HDR_FLIP: %0h | DATA_FLIP: %0h | PPM: %0d | PHASE_PS: %0d | o_sb_cur_msg_done: %0b", kind.name(), opcode, msgcode, subcode, srcid, dstid, info, 
-            data, has_data, cp, dp, gap_hd, gap_msg, hdr_flip, data_flip, ppm, phase_ps, o_sb_cur_msg_done);
+            $sformat(s, "FIELDS: KIND:%0s | OPCODE: %0b | MSGCODE: %0h | SUBCODE: %0h | SRCID: %0b | DSTID: %0b  | INFO: %0h | DATA: %0h | HAS_DATA = %0b | CP = %0b | DP: %0b | GAP_HDR: %0d | GAP_MSG: %0d | HDR_FLIP: %0h | DATA_FLIP: %0h | PPM: %0d | PHASE_PS: %0d", kind.name(), opcode, msgcode, subcode, srcid, dstid, info, 
+            data, has_data, cp, dp, gap_hd, gap_msg, hdr_flip, data_flip, ppm, phase_ps);
         end
         return s;
     endfunction

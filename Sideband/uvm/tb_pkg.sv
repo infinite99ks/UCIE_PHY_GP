@@ -52,6 +52,10 @@ package tb_pkg;
   // `include "sb_predictor.svh"
   // `include "sb_comparator.svh"
   // `include "tb_scoreboard.svh"
+
+  // `include "ing_predictor.svh"
+  // `include "ing_comparator.svh"
+  // `include "ing_scoreboard.svh" // Commented untill Egress packet is done. 
   `include "env.svh"
 
   //`include "tr_sequence.svh"

@@ -100,3 +100,9 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 ## Omar Hegab (`22/12/2026`: `12:00 PM` til `12:30 PM`)
 
 - Fixed the merge conflicts that happened with the last commit.
+
+## Omar Hegab (`22/12/2026`: `12:30PM` til `1:45 PM`)
+
+- Fixed some minor issues in the phylink agent.
+- Fixed some minor issues in the Ingress path predictor.
+- Implemented the Ingress path comparator, currently has stubs for the RX sequence item, will be changed once Egress provides it.

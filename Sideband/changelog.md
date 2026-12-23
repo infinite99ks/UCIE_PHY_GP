@@ -116,3 +116,10 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Fixed some typos in `delivered_msg`, and replaced the stubs in the Ingress path scoreboard.
 - `side_e` still remains for Egress, so the code won't compile for now at least.
 - Now ready for sequences, coverage and SVAs.
+
+## Ziad Mostafa (`22/12/2026`: `4PM` til commit time)
+
+- Added side_e enum to tb_pkg.
+- Fixed some bugs in delivered_msg.
+- Fixed some SVA check in phylink_bfm and added uvm macros to the bfm to use `uvm_error.
+- Added SVA checks on o_sb_*_done in tx and rx bfms. 

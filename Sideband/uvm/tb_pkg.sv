@@ -15,6 +15,7 @@ package tb_pkg;
   import uvm_pkg::*;
 
   typedef enum {packet, raw} kind_e; // For phylink agent.
+  typedef enum {TX, RX} side_e;
 
   // Boilerplate template files.
   //`include "seq_item_temp.svh"

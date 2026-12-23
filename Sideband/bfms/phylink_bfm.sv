@@ -7,6 +7,9 @@ interface phylink_bfm (
     timeunit 1ns;
     timeprecision 1fs;
 
+    import uvm_pkg::*;
+    `include "uvm_macros.svh"
+
     localparam realtime NOMINAL_UI = 1.25ns;
 
     // Partner TX -> DUT RX
@@ -75,39 +78,38 @@ interface phylink_bfm (
     endclocking
 
     property property_1;
-       @(negedge i_800MHz_clk) i_reset |-> o_sb_cur_msg_done;
-    endproperty
-
-    property property_2;
        @(negedge i_800MHz_clk) i_sb_init_start |-> o_sb_cur_msg_done;
     endproperty
 
-    property property_3;
+    property property_2;
        @(negedge i_800MHz_clk) disable iff (i_reset || i_sb_init_start)
        o_sb_cur_msg_done |-> !o_tx_sb_clk;
     endproperty
 
-    property property_4;
+    property property_3;
        @(negedge i_800MHz_clk) disable iff (i_reset || i_sb_init_start)
        $rose(o_tx_sb_clk) |-> (o_tx_sb_clk && !o_sb_cur_msg_done)[*64] ##1 !o_tx_sb_clk;
     endproperty
 
-    property property_5;
+    property property_4;
        @(negedge i_800MHz_clk) disable iff (i_reset || i_sb_init_start)
        ($fell(o_tx_sb_clk) && !o_sb_cur_msg_done) || $fell(o_sb_cur_msg_done) |->
         (!o_tx_sb_clk && !o_sb_cur_msg_done)[*32] ##1 o_tx_sb_clk;
     endproperty
 
     assert_1: assert property (property_1)
-        else $error("Assertion assert_1 failed! in phylink bfm");
+        else `uvm_error("phylink_bfm", "assert_1 failed")
     assert_2: assert property (property_2)
-        else $error("Assertion assert_2 failed! in phylink bfm");
+        else `uvm_error("phylink_bfm", "assert_2 failed")
     assert_3: assert property (property_3)
-        else $error("Assertion assert_3 failed! in phylink bfm");
+        else `uvm_error("phylink_bfm", "assert_3 failed")
     assert_4: assert property (property_4)
-        else $error("Assertion assert_4 failed! in phylink bfm");
-    assert_5: assert property (property_5)
-        else $error("Assertion assert_5 failed! in phylink bfm");
+        else `uvm_error("phylink_bfm", "assert_4 failed")
+
+    always_comb begin
+        assert_5: assert final (i_reset !== 1'b1 || o_sb_cur_msg_done === 1'b1)
+        else $error("assert_5 failed in phylink_bfm");
+    end
 
     modport monitor_mp (
         clocking tx_cb, rx_cb, input i_reset, input i_sb_init_start

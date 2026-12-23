@@ -6,6 +6,9 @@ interface rx_bfm (
     timeunit 1ns;
     timeprecision 1ps;
 
+    import uvm_pkg::*;
+    `include "uvm_macros.svh"
+
     bit done_withheld = 1'b0;
 
     // TB -> DUT
@@ -100,7 +103,7 @@ interface rx_bfm (
         output logic [8:0]  decoding,
         output logic [15:0] info,
         output logic [63:0] data,
-        output bit          valid,
+        output logic        valid,
         output time         ts
     );
         do begin
@@ -115,6 +118,33 @@ interface rx_bfm (
         valid    = cb1.o_rx_valid;
         ts       = $time;
     endtask
+
+    property property_1;
+        @(negedge i_clk) disable iff(i_reset)
+        $rose(i_rx_sb_req || i_rx_sb_rsp) |-> ##2 o_sb_rx_done;
+    endproperty
+
+    property property_2;
+        @(negedge i_clk) disable iff(i_reset)
+        $fell(i_rx_sb_req || i_rx_sb_rsp) |-> ##[0:1] !o_sb_rx_done;
+    endproperty
+
+    property property_3;
+        @(negedge i_clk) disable iff(i_reset)
+        ($past(o_sb_rx_done) && (i_rx_sb_req || i_rx_sb_rsp)) |-> o_sb_rx_done;
+    endproperty
+    
+    assert_1: assert property (property_1)
+        else `uvm_error("rx_bfm", "assert_1 failed")
+    assert_2: assert property (property_2)
+        else `uvm_error("rx_bfm", "assert_2 failed")
+    assert_3: assert property (property_3)
+        else `uvm_error("rx_bfm", "assert_3 failed")
+
+    always_comb begin
+        assert_4: assert final (i_reset !== 1'b1 || o_sb_rx_done === 1'b0)
+        else $error("assert_4 failed in rx_bfm");
+    end
 
     modport driver_mp (
         input i_clk, i_800MHz_clk, i_reset,

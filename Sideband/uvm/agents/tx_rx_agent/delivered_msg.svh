@@ -8,7 +8,7 @@ class delivered_msg extends uvm_sequence_item;
     logic[8:0] decoding;
     logic[15:0] info;
     logic valid;
-    realtime timestamp; 
+    time timestamp; 
     
     function new (string name="delivered_msg");
         super.new(name);
@@ -30,8 +30,8 @@ class delivered_msg extends uvm_sequence_item;
 
     virtual function string convert2string();
         string s;
-        $sformat(s, "FIELDS: SIDE: %0b | REQ: %0b | RSP: %0b | DATA: %0h | DECODING: %0h | INFO: %0h | VALID: %0b | TIMESTAMP: %0t",
-          side, is_req, is_rsp, data, decoding, info, valid, timestamp);
+        $sformat(s, "FIELDS: SIDE: %0s | REQ: %0b | RSP: %0b | DATA: %0h | DECODING: %0h | INFO: %0h | VALID: %0b | TIMESTAMP: %0t",
+          side.name(), is_req, is_rsp, data, decoding, info, valid, timestamp);
         return s;
     endfunction
 endclass

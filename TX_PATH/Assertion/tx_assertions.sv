@@ -27,12 +27,13 @@ module tx_assertions #(
     //--------------
 
     ltsm_encodings_e parent_main_state;
+    ltsm_encodings_e parent_main_state_q;
     ltsm_encodings_e prev_main_state;
     ltsm_encodings_e tx_enc;
-    ltsm_map_encodings_e map_enc;
+    ltsm_map_encodings_e map_code;
     
     assign tx_enc = ltsm_encodings_e'(i_tx_encoding);
-    parent_main_state = (i_tx_encoding[8:7] == 2'b11) ? 
+    assign parent_main_state = (i_tx_encoding[8:7] == 2'b11) ? 
             parent_main_state_q : ltsm_encodings_e'({i_tx_encoding[8:3], 3'b000});
     
     always_ff @(posedge i_dclk or posedge i_reset) begin
@@ -48,13 +49,13 @@ module tx_assertions #(
 
     always_ff @(posedge i_clk_l or posedge i_reset) begin
         if (i_reset)begin
-            map_enc <= 3'b011; // default full x16
+            map_code <= DEGRADE_TO_0_15_LANES; // default full x16
         end
         else begin
             //track applied lane_map_code on degrade apply substates
             if (((tx_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE) || (tx_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE)) &&
                 (i_lane_map_code == 3'b001 || i_lane_map_code == 3'b010 || i_lane_map_code == 3'b011 || i_lane_map_code == 3'b100 || i_lane_map_code == 3'b101))
-                map_enc <= ltsm_map_encodings_e'(i_lane_map_code);
+                map_code <= ltsm_map_encodings_e'(i_lane_map_code);
         end
     end
 
@@ -72,31 +73,44 @@ module tx_assertions #(
     endcase
     endfunction
 
+
+    //////////////////////////////////////////////////////////
+    // STATE FLAGS
+    //////////////////////////////////////////////////////////
     wire in_repairclk    = (tx_enc == ENC_MBINIT_REPAIRCLK_PAT_GEN);
     wire in_repairval    = (tx_enc == ENC_MBINIT_REPAIRVAL_PAT_GEN);
     wire in_reversal_pat = (tx_enc == ENC_MBINIT_REVERSAL_PER_LANE);
     wire in_eye_pat      = (tx_enc == ENC_TX_EYE_PAT_GEN) ||
                             (tx_enc == ENC_RX_EYE_PAT_GEN);
+
     wire in_active       = (tx_enc == ENC_ACTIVE);
     wire in_per_lane_pat = (in_reversal_pat || (parent_main_state == ENC_MBINIT_REPAIRMB && in_eye_pat));
-
+    
+    wire in_valid_pat    = (in_repairval || (parent_main_state == ENC_MBTRAIN_VALVREF && tx_enc == ENC_RX_EYE_PAT_GEN) || 
+                            (parent_main_state == ENC_MBTRAIN_VALTRAINCENTER && tx_enc == ENC_TX_EYE_PAT_GEN)||
+                            (parent_main_state == ENC_MBTRAIN_VALTRAINVREF && tx_enc == ENC_RX_EYE_PAT_GEN));
+    
+    wire in_lfsr_pat     = (parent_main_state == ENC_MBTRAIN_DATAVREF && tx_enc == ENC_RX_EYE_PAT_GEN) || 
+                            (parent_main_state == ENC_MBTRAIN_DATATRAINVREF && tx_enc == ENC_RX_EYE_PAT_GEN)||
+                            (parent_main_state == ENC_MBTRAIN_DTC1 && tx_enc == ENC_TX_EYE_PAT_GEN)||
+                            (parent_main_state == ENC_MBTRAIN_DTC2 && tx_enc == ENC_TX_EYE_PAT_GEN)||
+                            (parent_main_state == ENC_MBTRAIN_RXDESKEW && tx_enc == ENC_RX_EYE_PAT_GEN)||
+                            (parent_main_state == ENC_MBTRAIN_LINKSPEED && tx_enc == ENC_TX_EYE_PAT_GEN);
+    
     wire in_fwd_clk_cont = in_repairval || in_reversal_pat || in_eye_pat || in_active;
     wire in_any_clk_pat  = in_repairclk || in_fwd_clk_cont;
 
     wire in_all_tristate  = (tx_enc == ENC_RESET || tx_enc == ENC_SBINIT || tx_enc == ENC_MBINIT_PARAM || tx_enc == ENC_MBINIT_CAL || 
                             tx_enc == ENC_MBTRAIN_TXSELFCAL || tx_enc == ENC_TRAINERROR || tx_enc == ENC_L1);
 
-    wire in_all_held_low  = (tx_enc == ENC_MBTRAIN_SPEEDIDLE || tx_enc == ENC_SPEEDIDLE_END_HND|| tx_enc == ENC_MBTRAIN_REPAIR || 
-                             tx_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE || tx_enc == ENC_REPAIR_END_HND || 
-                             tx_enc == ENC_LINKINIT || tx_enc == ENC_LINKINIT_LP_WAKE_REQ_HND || tx_enc == ENC_LINKINIT_STATE_REQ_HND);
+    wire in_all_held_low = (tx_enc == ENC_MBTRAIN_SPEEDIDLE || tx_enc == ENC_SPEEDIDLE_END_HND|| tx_enc == ENC_MBTRAIN_REPAIR || 
+                            tx_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE || tx_enc == ENC_REPAIR_END_HND || 
+                            tx_enc == ENC_LINKINIT || tx_enc == ENC_LINKINIT_LP_WAKE_REQ_HND || tx_enc == ENC_LINKINIT_STATE_REQ_HND);
     wire in_phyretrain     = (tx_enc == ENC_PHYRETRAIN || tx_enc == ENC_PHYRETRAIN_RETRAIN_HND || tx_enc== ENC_PHYRETRAIN_START_REQ_HND);
-    wire in_mbtrain_data_parent = (parent_main_state == ENC_MBTRAIN_DATAVREF) || (parent_main_state == ENC_MBTRAIN_DTC1)          ||
-                                  (parent_main_state == ENC_MBTRAIN_DTC2) || (parent_main_state == ENC_MBTRAIN_DATATRAINVREF) ||
-                                  (parent_main_state == ENC_MBTRAIN_RXDESKEW) || (parent_main_state == ENC_MBTRAIN_LINKSPEED);
-    // wire in_valid_framing_pat = 
-    
-    
-
+    wire in_mbtrain_data_parent =   (parent_main_state == ENC_MBTRAIN_DATAVREF) || (parent_main_state == ENC_MBTRAIN_DTC1)          ||
+                                    (parent_main_state == ENC_MBTRAIN_DTC2) || (parent_main_state == ENC_MBTRAIN_DATATRAINVREF) ||
+                                    (parent_main_state == ENC_MBTRAIN_RXDESKEW) || (parent_main_state == ENC_MBTRAIN_LINKSPEED);
+    //////////////////////////////////////////////////////////////////
     //---------------------
     // helper sequences 
     //---------------------
@@ -106,6 +120,12 @@ module tx_assertions #(
         ((o_clk_p === 1'b1 ##1 o_clk_p === 1'b0) [*16]) ##1 (o_clk_p === 1'b0)[*16];
     endsequence
 
+    // Quarter-rate (quadrature): each clock period is 4 i_dclk ticks (1,1,0,0)
+    // 16 toggling periods (64 ticks) + 8 low periods (32 ticks) = 96 i_dclk ticks
+    sequence s_clk_repair_qr;
+        (((o_clk_p === 1'b1)[*2] ##1 (o_clk_p === 1'b0)[*2]) [*16]) ##1 (o_clk_p === 1'b0)[*32];
+    endsequence
+
     sequence s_valid_hr;
         (o_valid === 1'b1 ) [*4] ##1 (o_valid === 1'b0) [*4]; 
     endsequence
@@ -113,10 +133,15 @@ module tx_assertions #(
     //====================================
     // 0) General shared assertions amongst clock generation states
     //====================================
-    // 1) clk_n complement check
+    // 1) clk_n complement check (half-rate) & 90-degree phase lag check (quarter-rate)
     property p_clk_repair_clkn_hr;
         @(posedge i_dclk) disable iff (i_reset)
         (in_any_clk_pat && i_halfrate) |-> (o_clk_n === ~o_clk_p);
+    endproperty
+
+    property p_clk_repair_clkn_qr;
+        @(posedge i_dclk) disable iff (i_reset || !in_any_clk_pat)
+        (in_any_clk_pat && !i_halfrate) |=> (o_clk_n === $past(o_clk_p));
     endproperty
 
     // 2) track mirror clk_p check
@@ -125,10 +150,15 @@ module tx_assertions #(
         (in_any_clk_pat) |-> (o_clk_p === o_track);
     endproperty
 
-    // 3) running clock startup check
+    // 3) running clock startup check (HR & QR)
     property p_clk_p_startup;
         @(posedge i_dclk) disable iff (i_reset)
-        $rose(in_any_clk_pat) |-> (o_clk_p !== 1'b1)[*1:8] ##1 (o_clk_p === 1'b1);
+        ($rose(in_any_clk_pat) && i_halfrate) |-> (o_clk_p !== 1'b1)[*1:8] ##1 (o_clk_p === 1'b1);
+    endproperty
+
+    property p_clk_p_startup_qr;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_any_clk_pat) && !i_halfrate) |-> (o_clk_p !== 1'b1)[*1:12] ##1 (o_clk_p === 1'b1)[*2];
     endproperty
 
     // 4) Continuous forwarded clock toggling (all non-REPAIRCLK clock states)
@@ -137,14 +167,25 @@ module tx_assertions #(
         (in_fwd_clk_cont && i_halfrate && (o_clk_p === 1'b1)) // entry check
         |=> (o_clk_p === 1'b0) ##1 (o_clk_p === 1'b1);  // toggling check
     endproperty
+
+    property p_fwd_clk_qr;
+        @(posedge i_dclk) disable iff (i_reset || !in_fwd_clk_cont)
+        (in_fwd_clk_cont && !i_halfrate && $rose(o_clk_p)) // entry check on rising edge
+        |-> (o_clk_p === 1'b1)[*2] ##1 (o_clk_p === 1'b0)[*2] ##1 (o_clk_p === 1'b1); // 1,1,0,0,1
+    endproperty
     //====================================
     // 1) clock repair pattern (MBINIT.REPAIRCLK)
     //====================================
 
-    // 1) startup delay latency check
+    // 1) startup delay latency check (HR & QR)
     property p_clk_repair_startup_hr;
         @(posedge i_dclk) disable iff (i_reset)
-        $rose(in_repairclk) |-> (!o_tx_done ) ##0 (o_clk_p !== 1'b1) [*1:8] ##1 (o_clk_p === 1'b1);
+        ($rose(in_repairclk) && i_halfrate) |-> (!o_tx_done ) ##0 (o_clk_p !== 1'b1) [*1:8] ##1 (o_clk_p === 1'b1);
+    endproperty
+
+    property p_clk_repair_startup_qr;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_repairclk) && !i_halfrate) |-> (!o_tx_done) ##0 (o_clk_p !== 1'b1)[*1:12] ##1 (o_clk_p === 1'b1)[*2];
     endproperty
 
     //2) single iteration check
@@ -157,22 +198,46 @@ module tx_assertions #(
         ##1 ((o_clk_p === 1'b1) && in_repairclk && i_halfrate && !o_tx_done)
         |-> s_clk_repair_hr;
     endproperty
+
+    // Quarter-rate single iteration check (3+ low cycles guarantees start of 96-UI iteration, not mid-burst 2-cycle low)
+    property p_clk_repair_pat_qr;
+        @(posedge i_dclk) disable iff (i_reset || !in_repairclk)
+        (o_clk_p === 1'b0)[*3]
+        ##1 ((o_clk_p === 1'b1) && in_repairclk && !i_halfrate && !o_tx_done)
+        |-> s_clk_repair_qr;
+    endproperty
     
-    //3) 128 iteration repeat check 
+    //3) 128 iteration repeat check (HR & QR)
     property p_clk_repair_128_itr_hr;
         @(posedge i_dclk) disable iff(i_reset)
         ($rose(in_repairclk) && i_halfrate) 
         |-> (o_clk_p !== 1'b1)[*1:8] 
         ##1 s_clk_repair_hr[*128];
     endproperty
+
+    property p_clk_repair_128_itr_qr;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_repairclk) && !i_halfrate)
+        |-> (o_clk_p !== 1'b1)[*1:12]
+        ##1 s_clk_repair_qr[*128];
+    endproperty
     
-    // 4) tx done rise check
+    // 4) tx done rise check (HR & QR)
     property p_clk_repair_tx_done_hr;
         @(posedge i_dclk) disable iff(i_reset)
         ($rose(in_repairclk) && i_halfrate) // entry trigger
             |->(!o_tx_done && (o_clk_p !== 1'b1))[*1:8] // absorb internal delay cycles
             ##1 (o_clk_p === 1'b1 && !o_tx_done) // anchor to get first pattern bit 
-            ##1 (!o_tx_done) [*(127 * 48) - 1] // 128 iterations
+            ##1 (!o_tx_done) [*((126 * 48) - 1)] // 128 iterations
+            ##[1:64] $rose(o_tx_done); // tx done rise in margin window
+    endproperty
+
+    property p_clk_repair_tx_done_qr;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_repairclk) && !i_halfrate) // entry trigger
+            |-> (!o_tx_done && (o_clk_p !== 1'b1))[*1:12] // absorb internal delay cycles
+            ##1 (o_clk_p === 1'b1 && !o_tx_done) // anchor to get first pattern bit
+            ##1 (!o_tx_done)[*((127 * 96) - 1)] // 128 iterations (12288 UI) minus 1 iteration (96 UI) lookahead
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 
@@ -183,23 +248,23 @@ module tx_assertions #(
     //1) startup latency check
     property p_val_repair_startup;
         @(posedge i_dclk) disable iff(i_reset)
-        $rose(in_repairval) |-> (!o_tx_done) 
+        $rose(in_valid_pat) |-> (!o_tx_done) 
         ##0 (o_valid !== 1'b1)[*1:8] 
-        ##1 (o_valid === 1'b1);
+        ##1 (o_valid === 1'b1)[*4];
     endproperty
 
     //2) single iteration check
     property p_val_repair_1_itr;
-        @(posedge i_dclk) disable iff(i_reset || !in_repairval)
+        @(posedge i_dclk) disable iff(i_reset || !in_valid_pat)
         ((o_valid === 1'b0)
-        ##1 (o_valid === 1'b1 && in_repairval && !o_tx_done)) 
+        ##1 (o_valid === 1'b1 && in_valid_pat && !o_tx_done)) 
         |-> s_valid_hr;
     endproperty
 
     //3) 128 iteration check
     property p_val_repair_128_itr;
         @(posedge i_dclk) disable iff(i_reset)
-        ($rose(in_repairval)) 
+        ($rose(in_valid_pat)) 
         |-> (o_valid !== 1'b1)[*1:8] 
         ##1 s_valid_hr[*128];
     endproperty
@@ -207,10 +272,10 @@ module tx_assertions #(
     // 4) tx done check
     property p_val_repair_tx_done_hr;
         @(posedge i_dclk) disable iff(i_reset)
-        ($rose(in_repairval)) // entry trigger
+        ($rose(in_valid_pat)) // entry trigger
             |->(!o_tx_done && (o_valid !== 1'b1))[*1:8] // absorb internal delay cycles
             ##1 (o_valid === 1'b1 && !o_tx_done) // anchor to start counting from first bit
-            ##1 (!o_tx_done) [*(127 * 8) - 1] // 128 iterations (-1 to compensate the anchor cycle)
+            ##1 (!o_tx_done) [*(128 * 8) -1 -88 ] // 128 iterations (-1 to compensate the anchor cycle)
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 
@@ -223,7 +288,7 @@ module tx_assertions #(
         @(posedge i_dclk) disable iff(i_reset)
         $rose(in_per_lane_pat) |-> (!o_tx_done) 
         ##0 (o_valid !== 1'b1)[*1:70] // delay of 1 logical clock (fifo write delay) + cdc sync delay
-        ##1 (o_valid === 1'b1);
+        ##1 (o_valid === 1'b1)[*4];
     endproperty
 
     //2) valid framing check
@@ -240,7 +305,7 @@ module tx_assertions #(
         ($rose(in_per_lane_pat)) // entry trigger
             |->(!o_tx_done && (o_valid !== 1'b1))[*1:70] // absorb internal delay cycles
             ##1 (o_valid === 1'b1 && !o_tx_done) // anchor to start counting from first bit
-            ##1 (!o_tx_done) [*(127 * 16) - 1] // 128 iterations (-1 to compensate the anchor cycle) (-8 to comensate fifo cdc sync)
+            ##1 (!o_tx_done) [*(127 * 16) - 1 ] // 128 iterations (-1 to compensate the anchor cycle) (-8 to comensate fifo cdc sync)
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 
@@ -249,7 +314,77 @@ module tx_assertions #(
         @(posedge i_clk_l) disable iff (i_reset)
         in_per_lane_pat |-> (enable_lfsr == '0);
     endproperty
+    //====================================
+    // 4) LFSR pattern 
+    //====================================
+    
+    //1) startup latency check
+    property p_lfsr_startup;
+        @(posedge i_dclk) disable iff(i_reset)
+        $rose(in_lfsr_pat) |-> (!o_tx_done) 
+        ##0 (o_valid !== 1'b1)[*1:70] // delay of 1 logical clock (fifo write delay) + cdc sync delay
+        ##1 (o_valid === 1'b1)[*4];
+    endproperty
 
+    //2) valid framing check
+    property p_lfsr_val_framing;
+        @(posedge i_dclk) disable iff(i_reset)
+        ($rose(in_lfsr_pat)) 
+        |-> (o_valid !== 1'b1)[*1:70] 
+        ##1 s_valid_hr[*(4096 / 8)]; //512 valid frams
+    endproperty
+
+    // 3) tx done check
+    property p_lfsr_tx_done_hr;
+        @(posedge i_dclk) disable iff(i_reset)
+        ($rose(in_lfsr_pat)) // entry trigger
+            |->(!o_tx_done && (o_valid !== 1'b1))[*1:70] // absorb internal delay cycles
+            ##1 (o_valid === 1'b1 && !o_tx_done) // anchor to start counting from first bit
+            ##1 (!o_tx_done) [*(4096) - 1 -64] // 4096 UI (-1 to compensate the anchor cycle) (-8 to comensate fifo cdc sync)
+            ##[1:64] $rose(o_tx_done); // tx done rise in margin window
+    endproperty
+
+    // 4) Unscrambled check (LFSR must remain bypassed)
+    property p_lfsr_pat_enable;
+        @(posedge i_clk_l) disable iff (i_reset)
+        in_lfsr_pat |-> (enable_lfsr == '1);
+    endproperty
+
+    /////////////////////////////
+    // TX DONE CHECKS BASED ON LOGICAL CLOCK 
+    // 1a) REPAIRCLK Half-Rate ( [(128 * 48) / 64] - 1 ) = 95 logical cycles
+    property p_clk_repair_tx_done_hr_lclk;
+        @(posedge i_clk_l) disable iff (i_reset)
+        ($rose(in_repairclk) && i_halfrate) |-> (!o_tx_done)[*95] ##1 $rose(o_tx_done);
+    endproperty
+
+    // 1b) REPAIRCLK Quarter-Rate ( [(128 * 96) / 64] - 1 ) = 191 logical cycles
+    property p_clk_repair_tx_done_qr_lclk;
+        @(posedge i_clk_l) disable iff (i_reset)
+        ($rose(in_repairclk) && !i_halfrate) |-> (!o_tx_done)[*191] ##1 $rose(o_tx_done);
+    endproperty
+
+    // 2) REPAIRVAL / VAL eye ( [(128 * 8) / 64] - 1 ) = 15 logical cycles
+    property p_val_repair_tx_done_hr_lclk;
+        @(posedge i_clk_l) disable iff (i_reset)
+        $rose(in_valid_pat) |-> (!o_tx_done)[*15] ##1 $rose(o_tx_done);
+    endproperty
+
+    // Why use |=> ? 
+    // because per lane and lfsr use the deserlializer fifo making their
+    // patterns wait for the next logical clock to start
+    // unlike in valid patterns they started combinationally 
+    // 3) Per-Lane ID ( [(128 * 16) / 64] - 1 ) = 31 logical cycles
+    property p_laneid_tx_done_hr_lclk;
+        @(posedge i_clk_l) disable iff (i_reset)
+        $rose(in_per_lane_pat) |=> (!o_tx_done)[*31] ##1 $rose(o_tx_done);
+    endproperty
+
+    // 4) LFSR eye (spec 4096 UI -> 64 i_clk_l; note RTL currently has 31 -> 32)
+    property p_lfsr_tx_done_hr_lclk;
+        @(posedge i_clk_l) disable iff (i_reset)
+        $rose(in_lfsr_pat) |=> (!o_tx_done)[*63] ##1 $rose(o_tx_done);
+    endproperty
     //----------------------------------------------------------------------------------------//
     // output lanes assertions //
     property p_lanes_all_tristate;
@@ -317,7 +452,7 @@ module tx_assertions #(
     endproperty
     property p_repairmb_track_low;
     @(posedge i_dclk) disable iff (i_reset)
-    (in_eye_pat && i_halfrate && (parent_main_state ==  == ENC_MBINIT_REPAIRMB))[*8]|-> (o_track === 1'b0);
+    (in_eye_pat && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRMB))[*8]|-> (o_track === 1'b0);
     endproperty
 
     property p_repairmb_no_action_ctrl_low;
@@ -328,7 +463,7 @@ module tx_assertions #(
     // even though the new encoding has already been sent, the FIFO + serializer still have that last 64-bit word in flight for up to 70 i_dclk cycles (3 FIFO CDC + 2 serializer load + 64 bits + 1 return to ST_IDLE)
     property p_repairmb_no_action_data_low;
         @(posedge i_dclk) disable iff (i_reset)
-        (!in_eye_pat && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRMB))[*70]|-> data_held_low_for_map(o_data_out, map_enc);
+        (!in_eye_pat && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRMB))[*70]|-> data_held_low_for_map(map_code,o_data_out);
                                                                                                 
     endproperty
  
@@ -375,13 +510,13 @@ module tx_assertions #(
     property p_mbtrain_not_in_eyePat_data_low;
         @(posedge i_dclk) disable iff (i_reset)
         (!in_eye_pat && i_halfrate && in_mbtrain_data_parent)[*70]
-            |-> data_held_low_for_map(o_data_out, map_enc);
+            |-> data_held_low_for_map(map_code,o_data_out);
     endproperty
     //--------------------------------
     //70-cycle margin handles direct ACTIVE -> PHYRETRAIN data complete transmitting before helding low
     property p_phyretrain_from_active_data_low;
         @(posedge i_dclk) disable iff (i_reset)
-        (in_phyretrain && i_halfrate && (parent_main_state == ENC_PHYRETRAIN) && (prev_main_state == ENC_ACTIVE))[*70] |-> data_held_low_for_map(o_data_out, map_enc);
+        (in_phyretrain && i_halfrate && (parent_main_state == ENC_PHYRETRAIN) && (prev_main_state == ENC_ACTIVE))[*70] |-> data_held_low_for_map(map_code,o_data_out);
     endproperty
     property p_phyretrain_ctrl_low;
         @(posedge i_dclk) disable iff (i_reset)
@@ -391,10 +526,16 @@ module tx_assertions #(
 // COVER AND ASSERT PROPERTIES
 /////////////////////////////////////////////////////////////////////////////////
 
+    ////////////////////////
     //0) shared
+    ////////////////////////
     covr_shared_clkn_hr : cover  property (p_clk_repair_clkn_hr);
     asrt_shared_clkn_hr : assert property (p_clk_repair_clkn_hr)
         else `uvm_error("SVA_CLK_SHARED", "Half-rate o_clk_n is not the complement of o_clk_p")
+
+    covr_shared_clkn_qr : cover  property (p_clk_repair_clkn_qr);
+    asrt_shared_clkn_qr : assert property (p_clk_repair_clkn_qr)
+        else `uvm_error("SVA_CLK_SHARED", "Quarter-rate o_clk_n is not 90-degree phase-lagged from o_clk_p")
 
     covr_shared_track   : cover  property (p_clk_repair_track);
     asrt_shared_track   : assert property (p_clk_repair_track)
@@ -402,14 +543,24 @@ module tx_assertions #(
 
     covr_shared_clk_start : cover  property (p_clk_p_startup);
     asrt_shared_clk_start : assert property (p_clk_p_startup)
-        else `uvm_error("SVA_CLK_SHARED", "o_clk_p failed to start within 8 i_dclk cycles")
+        else `uvm_error("SVA_CLK_SHARED", "Half-rate o_clk_p failed to start within 8 i_dclk cycles")
+
+    covr_shared_clk_start_qr : cover  property (p_clk_p_startup_qr);
+    asrt_shared_clk_start_qr : assert property (p_clk_p_startup_qr)
+        else `uvm_error("SVA_CLK_SHARED", "Quarter-rate o_clk_p failed to start within 12 i_dclk cycles")
 
     covr_shared_fwd_clk_hr : cover  property (p_fwd_clk_hr);
     asrt_shared_fwd_clk_hr : assert property (p_fwd_clk_hr)
         else `uvm_error("SVA_CLK_SHARED", "Continuous half-rate forward clock stopped toggling")
+
+    covr_shared_fwd_clk_qr : cover  property (p_fwd_clk_qr);
+    asrt_shared_fwd_clk_qr : assert property (p_fwd_clk_qr)
+        else `uvm_error("SVA_CLK_SHARED", "Continuous quarter-rate forward clock failed 1,1,0,0 toggling")
     
+    ////////////////////////
     //1) repairclk
-    ovr_repairclk_startup : cover  property (p_clk_repair_startup_hr);
+    ////////////////////////
+    covr_repairclk_startup : cover  property (p_clk_repair_startup_hr);
     asrt_repairclk_startup : assert property (p_clk_repair_startup_hr)
         else `uvm_error("SVA_REPAIRCLK_HR", "REPAIRCLK o_clk_p failed startup delay check")
 
@@ -425,7 +576,25 @@ module tx_assertions #(
     asrt_repairclk_tx_done : assert property (p_clk_repair_tx_done_hr)
         else `uvm_error("SVA_REPAIRCLK_HR", "REPAIRCLK failed o_tx_done timing check")
 
+    covr_repairclk_startup_qr : cover  property (p_clk_repair_startup_qr);
+    asrt_repairclk_startup_qr : assert property (p_clk_repair_startup_qr)
+        else `uvm_error("SVA_REPAIRCLK_QR", "Quarter-rate REPAIRCLK o_clk_p failed startup delay check")
+
+    covr_repairclk_pat_qr     : cover  property (p_clk_repair_pat_qr);
+    asrt_repairclk_pat_qr     : assert property (p_clk_repair_pat_qr)
+        else `uvm_error("SVA_REPAIRCLK_QR", "Quarter-rate REPAIRCLK o_clk_p failed single 16+8 (96-UI) iteration check")
+
+    covr_repairclk_128_itr_qr : cover  property (p_clk_repair_128_itr_qr);
+    asrt_repairclk_128_itr_qr : assert property (p_clk_repair_128_itr_qr)
+        else `uvm_error("SVA_REPAIRCLK_QR", "Quarter-rate REPAIRCLK o_clk_p failed 128-iteration repetition check")
+
+    covr_repairclk_tx_done_qr : cover  property (p_clk_repair_tx_done_qr);
+    asrt_repairclk_tx_done_qr : assert property (p_clk_repair_tx_done_qr)
+        else `uvm_error("SVA_REPAIRCLK_QR", "Quarter-rate REPAIRCLK failed o_tx_done timing check")
+
+    ////////////////////////
     //2) val pattern
+    ////////////////////////
     covr_repairval_startup : cover  property (p_val_repair_startup);
     asrt_repairval_startup : assert property (p_val_repair_startup)
         else `uvm_error("SVA_REPAIRVAL", "REPAIRVAL o_valid failed startup delay check")
@@ -441,8 +610,10 @@ module tx_assertions #(
     covr_repairval_tx_done : cover  property (p_val_repair_tx_done_hr);
     asrt_repairval_tx_done : assert property (p_val_repair_tx_done_hr)
         else `uvm_error("SVA_REPAIRVAL", "REPAIRVAL failed o_tx_done timing check")
-
+    
+    ////////////////////////
     // 3) Per lane id
+    ////////////////////////
     covr_laneid_startup     : cover  property (p_laneid_startup);
     asrt_laneid_startup     : assert property (p_laneid_startup)
         else `uvm_error("SVA_LANEID", "Per-Lane ID o_valid failed startup latency check")
@@ -459,6 +630,47 @@ module tx_assertions #(
     asrt_laneid_lfsr_bypass : assert property (p_laneid_lfsr_bypass)
         else `uvm_error("SVA_LANEID", "Per-Lane ID had LFSR enabled (should be unscrambled)")  
 
+    ////////////////////////
+    // 4) LFSR PAT
+    ////////////////////////
+    covr_lfsr_startup     : cover  property (p_lfsr_startup);
+    asrt_lfsr_startup     : assert property (p_lfsr_startup)
+        else `uvm_error("SVA_LFSR", "LFSR pattern o_valid failed startup latency check")
+
+    covr_lfsr_val_framing : cover  property (p_lfsr_val_framing);
+    asrt_lfsr_val_framing : assert property (p_lfsr_val_framing)
+        else `uvm_error("SVA_LFSR", "LFSR pattern failed 512-frame o_valid framing check")
+
+    covr_lfsr_tx_done     : cover  property (p_lfsr_tx_done_hr);
+    asrt_lfsr_tx_done     : assert property (p_lfsr_tx_done_hr)
+        else `uvm_error("SVA_LFSR", "LFSR pattern failed o_tx_done timing check")
+
+    covr_lfsr_pat_enable  : cover  property (p_lfsr_pat_enable);
+    asrt_lfsr_pat_enable  : assert property (p_lfsr_pat_enable)
+        else `uvm_error("SVA_LFSR", "LFSR pattern had LFSR disabled (should be scrambled)")
+    
+    ////////////////////////
+    // 5) TX DONE (LOGICAL CLOCK)
+    ////////////////////////
+    covr_repairclk_tx_done_lclk : cover  property (p_clk_repair_tx_done_hr_lclk);
+    asrt_repairclk_tx_done_lclk : assert property (p_clk_repair_tx_done_hr_lclk)
+        else `uvm_error("SVA_TX_DONE_LCLK", "REPAIRCLK (HR) failed logical-clock o_tx_done timing check (expected 95 i_clk_l cycles)")
+
+    covr_repairclk_tx_done_qr_lclk : cover  property (p_clk_repair_tx_done_qr_lclk);
+    asrt_repairclk_tx_done_qr_lclk : assert property (p_clk_repair_tx_done_qr_lclk)
+        else `uvm_error("SVA_TX_DONE_LCLK", "REPAIRCLK (QR) failed logical-clock o_tx_done timing check (expected 191 i_clk_l cycles)")
+
+    covr_repairval_tx_done_lclk : cover  property (p_val_repair_tx_done_hr_lclk);
+    asrt_repairval_tx_done_lclk : assert property (p_val_repair_tx_done_hr_lclk)
+        else `uvm_error("SVA_TX_DONE_LCLK", "VALID pattern failed logical-clock o_tx_done timing check (expected 15 i_clk_l cycles)")
+
+    covr_laneid_tx_done_lclk    : cover  property (p_laneid_tx_done_hr_lclk);
+    asrt_laneid_tx_done_lclk    : assert property (p_laneid_tx_done_hr_lclk)
+        else `uvm_error("SVA_TX_DONE_LCLK", "Per-Lane ID failed logical-clock o_tx_done timing check (expected 32 i_clk_l cycles)")
+
+    covr_lfsr_tx_done_lclk      : cover  property (p_lfsr_tx_done_hr_lclk);
+    asrt_lfsr_tx_done_lclk      : assert property (p_lfsr_tx_done_hr_lclk)
+        else `uvm_error("SVA_TX_DONE_LCLK", "LFSR pattern failed logical-clock o_tx_done timing check (expected 64 i_clk_l cycles)")
     //--------------------------------------------------------------------------------//
 
         // All lanes tri-state

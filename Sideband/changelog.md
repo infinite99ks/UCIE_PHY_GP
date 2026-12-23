@@ -117,7 +117,7 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - `side_e` still remains for Egress, so the code won't compile for now at least.
 - Now ready for sequences, coverage and SVAs.
 
-## Ziad Mostafa (`22/12/2026`: `4PM` til commit time)
+## Ziad Mostafa (`22/12/2026`: `5PM` til commit time)
 
 - Added side_e enum to tb_pkg.
 - Fixed some bugs in delivered_msg.
@@ -127,18 +127,31 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 ## Jomana Mohsen (`23/12/2026`: `2AM` till `9:45AM`)
 
 ### LTSM BFM & Driver
+
 - Added `wait_cycles` in `ltsm_bfm` and added a corresponding case in the LTSM driver.
 - Added `NONE` (`0`) as the default enum value so monitor items initialize safely and uninitialized driver items are caught instead of accidentally triggering `RESET`.
 
 ### Virtual Sequences
+
 - **`sb_base_vseq.svh`**: Added shared `send_ltsm()` (with `wait_cycles` as an optional last argument).
 - **`sb_bringup_vseq.svh`**: Removed duplicate `send_ltsm()`.
 - **`sbinit_vseq.svh`**: Added SBINIT virtual sequence extending `sb_base_vseq` using enums and helper functions.
 
 ### SBINIT Test & SVA Integration
+
 - Added `uvm/test_sbinit.svh` and `uvm/sbinit_sva.sv` covering **`SBI_1`**, **`SBI_10`**, **`SBI_2`**, **`SBI_3`**, **`SBI_4`**, the idle half of **`SBI_5`**, and **`DF_10`** *(remaining SBINIT sequences and checkers will be completed once `tx_rx` is ready)*.
 - Included `sbinit_sva.sv` in `tb_pkg.sv` and instantiated `sbinit_sva` in `top.sv`.
 - `tb_pkg.sv` doesn't run unless stub is used (Needs fixing).
 
 ### Bugs Found
+
 - **Bug #2** and **Bug #3** (Check `Bugs.md`).
+
+## Omar Hegab (`23/12/2026`: `4:30PM` till `7:00PM`)
+
+- Fixed some minor bugs in `ing_predictor.svh` and changed the null `ltsm_vif` check in `run_phase` to `uvm_fatal`
+- Made a dedicated `scoreboards` folder.
+- Made a dedicated folder for ingress sequences: `sequences/Ingress/`
+- Implemented `sequences/Ingress/ing_01_vseq.svh` (all 104 header-only messages in random order + the 2 directed `MsgInfo = 16'hFFFF` stall variants for `LinkMgmt.RDI.Rsp.Active` and `MBTRAIN.LINKSPEED done resp`, 32-UI gap, 50-cycle i_clk drain).
+- Implemented `sequences/Ingress/ing_02_vseq.svh` (all 8 data messages with all-0, all-1 on defined bits via `CAT_*_MASK`, walking 1-across defined info and data bits, plus 10 random values each, 32-UI gaps, 50-cycle `i_clk` drain).
+- Will continue the remaining sequences later in the day.

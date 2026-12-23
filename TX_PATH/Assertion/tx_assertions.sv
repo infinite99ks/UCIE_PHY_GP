@@ -147,7 +147,7 @@ module tx_assertions #(
     // 2) track mirror clk_p check
     property p_clk_repair_track;
         @(posedge i_dclk) disable iff (i_reset)
-        (in_any_clk_pat) |-> (o_clk_p === o_track);
+        (in_repairclk) |-> (o_clk_p === o_track);
     endproperty
 
     // 3) running clock startup check (HR & QR)
@@ -413,7 +413,7 @@ module tx_assertions #(
     //When not transmitting the VALTRAIN pattern, the transmitters for TVLD_L is disabled (tri-stated)
     property p_repairval_no_action_enc;
         @(posedge i_dclk) disable iff (i_reset)
-        (!in_repairval && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRVAL))|-> (o_track === 1'bz) ##[0:8] (o_clk_p === 1'b0);
+        (!in_repairval && i_halfrate && (parent_main_state == ENC_MBINIT_REPAIRVAL))|-> (o_track === 1'bz)[*1:8]##1 (o_clk_p === 1'b0);
     endproperty
 
     property p_reversal_track_low;
@@ -471,7 +471,7 @@ module tx_assertions #(
     //MBTRAIN.VALVREF Data & Track low
     property p_valvref_data_track_low;
         @(posedge i_dclk) disable iff (i_reset)
-        (in_eye_pat && i_halfrate && (parent_main_state == ENC_D2C_RX_INIT_HND))[*8]|->(o_track === 1'b0) && data_held_low_for_map(map_code,o_data_out);
+        (in_eye_pat && i_halfrate && (parent_main_state == ENC_MBTRAIN_VALVREF))[*8]|->(o_track === 1'b0) && data_held_low_for_map(map_code,o_data_out);
     endproperty
 
     property p_valvref_no_action_enc;

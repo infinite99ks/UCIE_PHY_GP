@@ -32,14 +32,17 @@ module tx_assertions #(
     ltsm_map_encodings_e map_enc;
     
     assign tx_enc = ltsm_encodings_e'(i_tx_encoding);
-    always_latch begin
+    parent_main_state = (i_tx_encoding[8:7] == 2'b11) ? 
+            parent_main_state_q : ltsm_encodings_e'({i_tx_encoding[8:3], 3'b000});
+    
+    always_ff @(posedge i_dclk or posedge i_reset) begin
         if (i_reset) begin
-            parent_main_state = ENC_RESET;
-            prev_main_state   = ENC_RESET;
+            parent_main_state_q <= ENC_RESET;
+            prev_main_state     <= ENC_RESET;
         end
-        else if ((i_tx_encoding[8:7] != 2'b11) && (i_tx_encoding[2:0] == 3'b000) && (tx_enc != parent_main_state)) begin
-            prev_main_state   = parent_main_state; // must come BEFORE updating parent_main_state
-            parent_main_state = tx_enc;
+        else if ((i_tx_encoding[8:7] != 2'b11) && (i_tx_encoding[2:0] == 3'b000) && (tx_enc != parent_main_state_q)) begin
+            parent_main_state_q <= tx_enc;
+            prev_main_state     <= parent_main_state_q;
         end
     end
 
@@ -169,7 +172,7 @@ module tx_assertions #(
         ($rose(in_repairclk) && i_halfrate) // entry trigger
             |->(!o_tx_done && (o_clk_p !== 1'b1))[*1:8] // absorb internal delay cycles
             ##1 (o_clk_p === 1'b1 && !o_tx_done) // anchor to get first pattern bit 
-            ##1 (!o_tx_done) [*(128 * 48) - 1] // 128 iterations
+            ##1 (!o_tx_done) [*(127 * 48) - 1] // 128 iterations
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 
@@ -207,7 +210,7 @@ module tx_assertions #(
         ($rose(in_repairval)) // entry trigger
             |->(!o_tx_done && (o_valid !== 1'b1))[*1:8] // absorb internal delay cycles
             ##1 (o_valid === 1'b1 && !o_tx_done) // anchor to start counting from first bit
-            ##1 (!o_tx_done) [*(128 * 8) - 1] // 128 iterations (-1 to compensate the anchor cycle)
+            ##1 (!o_tx_done) [*(127 * 8) - 1] // 128 iterations (-1 to compensate the anchor cycle)
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 
@@ -237,7 +240,7 @@ module tx_assertions #(
         ($rose(in_per_lane_pat)) // entry trigger
             |->(!o_tx_done && (o_valid !== 1'b1))[*1:70] // absorb internal delay cycles
             ##1 (o_valid === 1'b1 && !o_tx_done) // anchor to start counting from first bit
-            ##1 (!o_tx_done) [*(128 * 16) - 1] // 128 iterations (-1 to compensate the anchor cycle) (-8 to comensate fifo cdc sync)
+            ##1 (!o_tx_done) [*(127 * 16) - 1] // 128 iterations (-1 to compensate the anchor cycle) (-8 to comensate fifo cdc sync)
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 

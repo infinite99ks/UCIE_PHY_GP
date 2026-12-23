@@ -123,3 +123,22 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Fixed some bugs in delivered_msg.
 - Fixed some SVA check in phylink_bfm and added uvm macros to the bfm to use `uvm_error.
 - Added SVA checks on o_sb_*_done in tx and rx bfms. 
+
+## Jomana Mohsen (`23/12/2026`: `2AM` till `9:45AM`)
+
+### LTSM BFM & Driver
+- Added `wait_cycles` in `ltsm_bfm` and added a corresponding case in the LTSM driver.
+- Added `NONE` (`0`) as the default enum value so monitor items initialize safely and uninitialized driver items are caught instead of accidentally triggering `RESET`.
+
+### Virtual Sequences
+- **`sb_base_vseq.svh`**: Added shared `send_ltsm()` (with `wait_cycles` as an optional last argument).
+- **`sb_bringup_vseq.svh`**: Removed duplicate `send_ltsm()`.
+- **`sbinit_vseq.svh`**: Added SBINIT virtual sequence extending `sb_base_vseq` using enums and helper functions.
+
+### SBINIT Test & SVA Integration
+- Added `uvm/test_sbinit.svh` and `uvm/sbinit_sva.sv` covering **`SBI_1`**, **`SBI_10`**, **`SBI_2`**, **`SBI_3`**, **`SBI_4`**, the idle half of **`SBI_5`**, and **`DF_10`** *(remaining SBINIT sequences and checkers will be completed once `tx_rx` is ready)*.
+- Included `sbinit_sva.sv` in `tb_pkg.sv` and instantiated `sbinit_sva` in `top.sv`.
+- `tb_pkg.sv` doesn't run unless stub is used (Needs fixing).
+
+### Bugs Found
+- **Bug #2** and **Bug #3** (Check `Bugs.md`).

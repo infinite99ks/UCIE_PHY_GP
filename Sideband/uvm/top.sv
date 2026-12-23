@@ -85,6 +85,20 @@ module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
         .o_sb_cur_msg_done (phy.o_sb_cur_msg_done)
     );
 
+    // SBINIT SVA checker
+    sbinit_sva sva (
+        .i_clk           (i_clk),
+        .i_800MHz_clk    (i_800MHz_clk),
+        .i_reset         (ltsm.i_reset),
+        .i_sb_init_start (ltsm.i_sb_init_start),
+        .i_timer_1ms     (ltsm.i_timer_1ms),
+        .o_sb_ready      (ltsm.o_sb_ready),
+        .i_rx_sb_clk     (phy.i_rx_sb_clk),
+        .i_rx_sb_data    (phy.i_rx_sb_data),
+        .o_tx_sb_clk     (phy.o_tx_sb_clk),
+        .o_tx_sb_data    (phy.o_tx_sb_data)
+    );
+
   initial begin
     uvm_resource_db#(virtual ltsm_bfm)::set("*", "vif", ltsm);
     uvm_resource_db#(virtual tx_bfm)::set("*", "vif", tx);

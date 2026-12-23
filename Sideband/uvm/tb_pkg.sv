@@ -10,6 +10,7 @@
 `include "../bfms/phylink_bfm.sv"
 `include "../bfms/rx_bfm.sv"
 `include "../bfms/tx_bfm.sv"
+`include "sbinit_sva.sv"
 
 package tb_pkg;
   import uvm_pkg::*;
@@ -50,6 +51,7 @@ package tb_pkg;
   `include "sequences/sb_base_vseq.svh"
   `include "sequences/ing_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
+  `include "sequences/sbinit_vseq.svh"
 
   // `include "sb_predictor.svh"
   // `include "sb_comparator.svh"
@@ -64,6 +66,7 @@ package tb_pkg;
 
   `include "test_base.svh"
   `include "test1.svh"
+  `include "test_sbinit.svh"
   //`include "sb_calc_exp.svh"
 endpackage                        
 

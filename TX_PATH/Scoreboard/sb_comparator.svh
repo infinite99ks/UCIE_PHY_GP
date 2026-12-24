@@ -90,7 +90,7 @@ class sb_comparator extends uvm_component;
             `uvm_info("SB_CMP", "WAITING for actual output", UVM_FULL)
             outfifo.get(out_tr);
 
-            if (cur_state != ENC_ACTIVE) begin
+            if (cur_state !== ENC_ACTIVE) begin
                 // Non-ACTIVE (training) states: 1-to-1 compare
                 if (out_tr.compare(exp_tr)) PASS();
                 else                        ERROR();

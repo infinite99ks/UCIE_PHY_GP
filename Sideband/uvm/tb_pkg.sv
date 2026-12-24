@@ -16,6 +16,7 @@ package tb_pkg;
 
   typedef enum {packet, raw} kind_e; // For phylink agent.
   typedef enum {TX, RX} side_e;
+  typedef enum {NOMINAL, LONG_HOLD, MINIMUM_GAP} handshake_style_e;
 
   // Boilerplate template files.
   //`include "seq_item_temp.svh"
@@ -39,6 +40,7 @@ package tb_pkg;
   `include "agents/phylink_agt/phylink_agent.svh"
 
   // Shared TX/RX agent
+  `include "agents/tx_rx_agent/tx_rx_item.svh"
   `include "agents/tx_rx_agent/tx_rx_sequencer.svh"
   `include "agents/tx_rx_agent/tx_rx_driver.svh"
   `include "agents/tx_rx_agent/delivered_msg.svh"

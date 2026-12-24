@@ -39,7 +39,7 @@ class tx_rx_driver #(type VIF = virtual tx_bfm.driver_mp) extends uvm_driver #(t
 
   virtual task drive_item(tx_rx_item tr);
     `uvm_info("drive_item", tr.input2string(), UVM_FULL)
-    vif.drive_req_rsp(tr.enc, tr.info, tr.data, tr.hold, tr.gap,
+    vif.drive_req_rsp(tr.enc, tr.info, tr.data, tr.hold, tr.gap, tr.delay,
                       tr.req, tr.rsp);
   endtask
 

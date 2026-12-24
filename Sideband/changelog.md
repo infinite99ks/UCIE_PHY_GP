@@ -123,3 +123,9 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Fixed some bugs in delivered_msg.
 - Fixed some SVA check in phylink_bfm and added uvm macros to the bfm to use `uvm_error.
 - Added SVA checks on o_sb_*_done in tx and rx bfms. 
+
+## Ziad Mostafa (`24/12/2026`: `2PM` til 5:30PM)
+
+- Added tx_rx item and added it to tb_pkg.
+- Added handshake_e enum to tb_pkg.
+- Added delay as an extra argument to drive_bits in tx and rx bfms.

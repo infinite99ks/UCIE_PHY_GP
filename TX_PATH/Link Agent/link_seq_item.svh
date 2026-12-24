@@ -21,6 +21,8 @@ class link_seq_item extends uvm_sequence_item;
 	logic [pNUM_CYCLES-1:0]                 o_track;
 	logic [pNUM_CYCLES-1:0]                 o_valid;
 	logic [pNUM_CYCLES-1:0]                 o_tx_done;
+	logic [pNUM_CYCLES-1:0] 				i_reset;
+	logic [pNUM_CYCLES-1:0] 				in_active;
 
 	function new (string name="link_seq_item");
 		super.new(name);

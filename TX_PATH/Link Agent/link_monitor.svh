@@ -99,6 +99,8 @@ class link_monitor extends uvm_monitor;
 			t.o_track[cyc]    = link_vif.cb1.o_track;
 			t.o_valid[cyc]    = link_vif.cb1.o_valid;
 			t.o_tx_done[cyc]  = link_vif.cb1.o_tx_done;
+			t.i_reset[cyc] 	  = ltsm_vif.reset;
+			t.in_active[cyc]  = (ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == ENC_ACTIVE);
 		end
 		//---------------------------------------------
 		// Copy sampled signals to output tr

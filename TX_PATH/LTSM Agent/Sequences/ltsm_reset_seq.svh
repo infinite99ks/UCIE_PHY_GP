@@ -9,6 +9,7 @@ class ltsm_reset_seq extends ltsm_base_sequence;
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
     ltsm_seq_item rsp;
     bit tx_flag=0;
+    last_map_code = DEGRADE_TO_0_15_LANES;
     `uvm_info(get_type_name(), "Starting RESET state", UVM_MEDIUM)
     while (!tx_flag)begin
     do_item(tr);

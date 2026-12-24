@@ -81,6 +81,9 @@ package tb_pkg;
   `include "env.svh"
   `include "Tests/test_base.svh"
   `include "Tests/test1.svh"
+  `include "Tests/active_traffic_test.svh"
+  `include "Tests/sending_flit_non_active_test.svh"
+  `include "Tests/illegal_maps_active_test.svh"
 
 endpackage
 

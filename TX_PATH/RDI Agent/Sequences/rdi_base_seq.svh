@@ -4,11 +4,6 @@ class rdi_base_seq extends uvm_sequence #(rdi_seq_item);
   rdi_seq_item tr;
   rdi_seq_item rsp;
 
-  rand bit [2:0] lane_map;
-  constraint c_lane_map {
-    soft lane_map inside {3'b011, 3'b001, 3'b010, 3'b100, 3'b101};
-  }
-
   function new(string name = "rdi_base_seq");
     super.new(name);
     tr = rdi_seq_item::type_id::create("tr");
@@ -16,7 +11,6 @@ class rdi_base_seq extends uvm_sequence #(rdi_seq_item);
 
   // 1. Drive 1 clock cycle using `tr` and capture DUT response into `rsp`
   virtual task drive_cycle();
-    tr.i_lane_map_code = lane_map;
     start_item(tr);
     finish_item(tr);
     get_response(rsp);

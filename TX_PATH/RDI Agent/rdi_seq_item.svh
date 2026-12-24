@@ -23,10 +23,10 @@ class rdi_seq_item extends uvm_sequence_item;
   // logic i_reset;
   rand logic                   i_lp_irdy;
   rand logic                   i_lp_valid;
-  rand logic          [   2:0] i_lane_map_code;
   rand logic          [2047:0] i_lp_data;
   rand flit_pattern_e          flit_pat;
   logic                        i_reset;
+  logic               [   2:0] i_lane_map_code;
   logic                        o_pl_trdy;
 
   constraint c_flit_dist {

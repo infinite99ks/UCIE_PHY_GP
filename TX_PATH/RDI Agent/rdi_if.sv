@@ -9,13 +9,13 @@ interface rdi_if #(
 )
 (
   input i_clk_l,
-  input i_reset
+  input i_reset,
+  input logic [2:0] i_lane_map_code
 );
   
   //clks and handshake signals
   logic                     i_lp_irdy;
   logic                     i_lp_valid;
-  logic [2:0]               i_lane_map_code;
   logic                     o_pl_trdy;
 
   // Data
@@ -24,8 +24,8 @@ interface rdi_if #(
 
   clocking drv_cb @(posedge i_clk_l);
     default input #1step output `Tdrive_rdi;
-    output i_lp_irdy,i_lp_valid,i_lp_data,i_lane_map_code;
-    input o_pl_trdy,i_reset;
+    output i_lp_irdy,i_lp_valid,i_lp_data;
+    input o_pl_trdy,i_reset,i_lane_map_code;
   endclocking
 
   clocking mon_cb@(posedge i_clk_l);

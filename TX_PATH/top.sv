@@ -51,7 +51,8 @@ module top;
   ltsm_if ltsm_if (clk_l);
   rdi_if rdi_if (
       clk_l,
-      ltsm_if.reset
+      ltsm_if.reset,
+      ltsm_if.i_lane_map_code
   );
   assign link_if.o_tx_done = ltsm_if.o_tx_done;
   link_if link_if (dclk);

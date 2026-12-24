@@ -33,7 +33,6 @@ class rdi_driver extends uvm_driver #(rdi_seq_item);
     vif.drv_cb.i_lp_irdy       <= 1'b0;
     vif.drv_cb.i_lp_valid      <= 1'b0;
     vif.drv_cb.i_lp_data       <= '0;
-    vif.drv_cb.i_lane_map_code <= 3'b011;
     @vif.drv_cb;         // @(posedge vif.clk); 
   endtask
   
@@ -42,7 +41,6 @@ class rdi_driver extends uvm_driver #(rdi_seq_item);
     rdi_seq_item resp;
     `uvm_info("drive_item", tr.input2string(), UVM_FULL)
     if(!$cast(resp,tr.clone())) `uvm_fatal("DRVI", "cast to resp failed")
-    vif.drv_cb.i_lane_map_code <= tr.i_lane_map_code;
     vif.drv_cb.i_lp_data <= tr.i_lp_data;
     vif.drv_cb.i_lp_irdy <= tr.i_lp_irdy;
     vif.drv_cb.i_lp_valid <= tr.i_lp_valid;

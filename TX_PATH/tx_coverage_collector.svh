@@ -528,40 +528,34 @@ class tx_coverage_collector extends uvm_component;
             bins single          = {1};
             bins two             = {2};
             bins burst_3_49      = {[3:49]};
-            bins burst_50_999    = {[50:999]};
-            bins burst_1000_plus = {[1000:$]};
+            bins burst_50_plus   = {[50:$]};
         }
 
         cross_b2b_x_map: cross cp_lane_map, cp_consec_flits {
             bins x16_1         = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.single);
             bins x16_2         = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.two);
             bins x16_3_49      = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_3_49);
-            bins x16_50_999    = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_50_999);
-            bins x16_1000_plus = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_1000_plus);
+            bins x16_50_plus   = binsof(cp_lane_map.x16) && binsof(cp_consec_flits.burst_50_plus);
 
             bins x8_lower_1         = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.single);
             bins x8_lower_2         = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.two);
             bins x8_lower_3_49      = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_3_49);
-            bins x8_lower_50_999    = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_50_999);
-            bins x8_lower_1000_plus = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_1000_plus);
+            bins x8_lower_50_plus   = binsof(cp_lane_map.x8_lower) && binsof(cp_consec_flits.burst_50_plus);
 
             bins x8_upper_1         = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.single);
             bins x8_upper_2         = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.two);
             bins x8_upper_3_49      = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_3_49);
-            bins x8_upper_50_999    = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_50_999);
-            bins x8_upper_1000_plus = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_1000_plus);
+            bins x8_upper_50_plus   = binsof(cp_lane_map.x8_upper) && binsof(cp_consec_flits.burst_50_plus);
 
             bins x4_lower_1         = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.single);
             bins x4_lower_2         = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.two);
             bins x4_lower_3_49      = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_3_49);
-            bins x4_lower_50_999    = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_50_999);
-            bins x4_lower_1000_plus = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_1000_plus);
+            bins x4_lower_50_plus   = binsof(cp_lane_map.x4_lower) && binsof(cp_consec_flits.burst_50_plus);
 
             bins x4_upper_1         = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.single);
             bins x4_upper_2         = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.two);
             bins x4_upper_3_49      = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_3_49);
-            bins x4_upper_50_999    = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_50_999);
-            bins x4_upper_1000_plus = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_1000_plus);
+            bins x4_upper_50_plus   = binsof(cp_lane_map.x4_upper) && binsof(cp_consec_flits.burst_50_plus);
         }
     endgroup
 

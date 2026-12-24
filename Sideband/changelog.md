@@ -27,12 +27,12 @@
 ## Jomana Mohsen (`15/12/2026`: `10:30AM` til commit time)
 
 - I set up the Sideband testbench top and clocks in `CYCLE.sv`, `clkgen.sv`, and `top.sv`.
-- I moved the clocking blocks above the tasks in `tx_bfm.sv` and `rx_bfm.sv`. 
+- I moved the clocking blocks above the tasks in `tx_bfm.sv` and `rx_bfm.sv`.
 - The clocking blocks in `phylink_bfm.sv` and `ltsm_bfm.sv` still need to be checked.
 - I fixed the sequencer type names in `sb_virtual_sequencer.svh` and `sb_base_vseq.svh`.
 - I fixed the include paths and order in `tb_pkg.sv`.
 - I added `ltsm_seq_item.svh` and updated `tb_sequencer.svh` to use it. I still need to finish the sequence item's remaining template methods.
-- I wrote the normal SBINIT bring-up sequence in `sequences/sb_bringup_vseq.svh`. 
+- I wrote the normal SBINIT bring-up sequence in `sequences/sb_bringup_vseq.svh`.
 - I still need to finish the LTSM agent and driver, connect the environment, and update the bring-up test. Compilation and simulation are pending.
 
 ## Omar Hegab (`18/12/2026`: `6AM` til commit time)
@@ -122,7 +122,7 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Added side_e enum to tb_pkg.
 - Fixed some bugs in delivered_msg.
 - Fixed some SVA check in phylink_bfm and added uvm macros to the bfm to use `uvm_error.
-- Added SVA checks on o_sb_*_done in tx and rx bfms. 
+- Added SVA checks on o_sb_*_done in tx and rx bfms.
 
 ## Jomana Mohsen (`23/12/2026`: `2AM` till `9:45AM`)
 
@@ -155,3 +155,8 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Implemented `sequences/Ingress/ing_01_vseq.svh` (all 104 header-only messages in random order + the 2 directed `MsgInfo = 16'hFFFF` stall variants for `LinkMgmt.RDI.Rsp.Active` and `MBTRAIN.LINKSPEED done resp`, 32-UI gap, 50-cycle i_clk drain).
 - Implemented `sequences/Ingress/ing_02_vseq.svh` (all 8 data messages with all-0, all-1 on defined bits via `CAT_*_MASK`, walking 1-across defined info and data bits, plus 10 random values each, 32-UI gaps, 50-cycle `i_clk` drain).
 - Will continue the remaining sequences later in the day.
+
+## Omar Hegab (`23/12/2026`: `11:30PM` till `4:00AM`)
+
+- Did about 10 sequences, only 9 left.
+- All that remains (for me at least) apart from the 9 sequences are the coverage bins, and the SVAs.

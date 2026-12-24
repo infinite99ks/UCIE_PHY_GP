@@ -51,6 +51,7 @@ interface rx_bfm (
                    input logic [63:0] data,
                    input int unsigned hold = 2,
                    input int unsigned gap  = 1,
+                   input int unsigned delay = 0,
                    input bit req = 1'b1,
                    input bit rsp = 1'b0);
         if (hold == 0)
@@ -59,6 +60,12 @@ interface rx_bfm (
         @(negedge i_clk);
         if (i_reset)
             return;
+
+        repeat (delay) begin
+            @(negedge i_clk or posedge i_reset);
+            if (i_reset)
+                return;
+        end
 
         i_rx_encoding = enc;
         i_rx_info     = info;

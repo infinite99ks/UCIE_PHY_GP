@@ -160,3 +160,8 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 
 - Did about 10 sequences, only 9 left.
 - All that remains (for me at least) apart from the 9 sequences are the coverage bins, and the SVAs.
+
+## Omar Hegab (`24/12/2026` : `5:00PM` till commit time)
+
+- Did the rest of the sequences.
+- Only coverage and SVAs remain for me atm and wiring the test.

@@ -61,6 +61,10 @@ package tb_pkg;
   `include "sequences/Ingress/ing_14_vseq.svh"
   `include "sequences/Ingress/ing_15_vseq.svh"
   `include "sequences/Ingress/ing_16_vseq.svh"
+  `include "sequences/Ingress/ing_17_vseq.svh"
+  `include "sequences/Ingress/ing_18_vseq.svh"
+  `include "sequences/Ingress/ing_19_vseq.svh"
+  `include "sequences/Ingress/ing_20_vseq.svh"
   `include "sequences/Ingress/ing_21_vseq.svh"
 
   // `include "sb_predictor.svh"

@@ -12,7 +12,8 @@ class illegal_maps_active_test extends test_base;
 
         `uvm_info("illegal_maps_active_test", "Starting vseq7", UVM_MEDIUM)
         vseq = vseq9::type_id::create("vseq");
-        vseq.start(null);
+        for(int i=0; i<=10;i++)
+            vseq.start(null);
 
         phase.drop_objection(this);
     endtask

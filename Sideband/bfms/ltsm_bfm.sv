@@ -42,9 +42,13 @@ interface ltsm_bfm (
         timed_out = (o_sb_ready !== 1'b1);
     endtask
 
+    task automatic wait_cycles(input int unsigned cycles);
+        repeat (cycles) @(negedge i_clk);
+    endtask
+
     modport driver_mp (
         input i_clk, i_800MHz_clk, o_sb_ready,
-        import assert_reset, set_init_start, pulse_timer, wait_ready
+        import assert_reset, set_init_start, pulse_timer, wait_ready,wait_cycles
     );
 
     // *Needs checking*.

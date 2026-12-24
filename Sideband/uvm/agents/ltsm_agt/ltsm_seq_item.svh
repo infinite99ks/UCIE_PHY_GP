@@ -2,16 +2,19 @@ class ltsm_seq_item extends uvm_sequence_item;
   `uvm_object_utils(ltsm_seq_item)
 
   typedef enum {
+      NONE,           // Default value(0) used by monitor items and catches uninitialized driver items instead of triggering RESET
       RESET,
       SET_INIT_START,
       PULSE_TIMER,
-      WAIT_READY
+      WAIT_READY,
+      WAIT_CYCLES
   } ltsm_operation_e;
 
   ltsm_operation_e operation;
   int unsigned reset_cycles=3;
   bit init_start=1'b0;
   int unsigned timeout_cycles = 1000;
+  int unsigned wait_cycles = 1;
 
 
   // Signals sampled by the monitor.
@@ -36,10 +39,15 @@ class ltsm_seq_item extends uvm_sequence_item;
     i_sb_init_start = tr.i_sb_init_start;
     i_timer_1ms     = tr.i_timer_1ms;
     o_sb_ready      = tr.o_sb_ready;
+    wait_cycles     = tr.wait_cycles;
   endfunction
 
   virtual function string convert2string();
-    return $sformatf("op=%s rst_cyc=%0d init_en=%0b | i_reset=%b i_sb_init_start=%b i_timer_1ms=%b o_sb_ready=%b",
-    operation.name(), reset_cycles, init_start,i_reset, i_sb_init_start, i_timer_1ms, o_sb_ready);
+    if (operation == NONE)
+      return $sformatf("MON | i_reset=%b i_sb_init_start=%b i_timer_1ms=%b o_sb_ready=%b",
+                       i_reset, i_sb_init_start, i_timer_1ms, o_sb_ready);
+    else
+      return $sformatf("DRV | op=%s rst_cyc=%0d init_en=%0b timeout_cyc=%0d wait_cyc=%0d",
+                       operation.name(), reset_cycles, init_start, timeout_cycles, wait_cycles);
   endfunction
 endclass

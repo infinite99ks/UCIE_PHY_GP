@@ -10,6 +10,7 @@
 `include "../bfms/phylink_bfm.sv"
 `include "../bfms/rx_bfm.sv"
 `include "../bfms/tx_bfm.sv"
+`include "sbinit_sva.sv"
 
 package tb_pkg;
   import uvm_pkg::*;
@@ -50,22 +51,34 @@ package tb_pkg;
   // Virtual sequencer and base sequence
   `include "sb_virtual_sequencer.svh"
   `include "sequences/sb_base_vseq.svh"
-  `include "sequences/ing_base_vseq.svh"
+  `include "sequences/Ingress/ing_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
+  `include "sequences/sbinit_vseq.svh"
+  `include "sequences/Ingress/ing_01_vseq.svh"
+  `include "sequences/Ingress/ing_02_vseq.svh"
+  `include "sequences/Ingress/ing_03_vseq.svh"
+  `include "sequences/Ingress/ing_04_vseq.svh"
+  `include "sequences/Ingress/ing_05_vseq.svh"
+  `include "sequences/Ingress/ing_10_vseq.svh"
+  `include "sequences/Ingress/ing_14_vseq.svh"
+  `include "sequences/Ingress/ing_15_vseq.svh"
+  `include "sequences/Ingress/ing_16_vseq.svh"
+  `include "sequences/Ingress/ing_21_vseq.svh"
 
   // `include "sb_predictor.svh"
   // `include "sb_comparator.svh"
   // `include "tb_scoreboard.svh"
 
-  // `include "ing_predictor.svh"
-  // `include "ing_comparator.svh"
-  // `include "ing_scoreboard.svh" // Commented untill Egress packet is done. 
+  // `include "scoreboards/Ingress/ing_predictor.svh"
+  // `include "scoreboards/Ingress/ing_comparator.svh"
+  // `include "scoreboards/Ingress/ing_scoreboard.svh" // Commented untill Egress packet is done. 
   `include "env.svh"
 
   //`include "tr_sequence.svh"
 
   `include "test_base.svh"
   `include "test1.svh"
+  `include "test_sbinit.svh"
   //`include "sb_calc_exp.svh"
 endpackage                        
 

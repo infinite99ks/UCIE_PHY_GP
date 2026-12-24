@@ -123,6 +123,7 @@ class ing_predictor extends uvm_subscriber #(phylink_seq_item);
 
     // Building the expected out.
     expected_out = delivered_msg::type_id::create("expected_out");
+    expected_out.side = CAT_DEST_TX[found_idx] ? TX : RX;
     expected_out.decoding = CAT_DEC[found_idx];
     expected_out.is_req = CAT_IS_REQ[found_idx];
     expected_out.is_rsp = !CAT_IS_REQ[found_idx];
@@ -138,7 +139,10 @@ class ing_predictor extends uvm_subscriber #(phylink_seq_item);
 
   task run_phase(uvm_phase phase);
     super.run_phase(phase);
-    if(ltsm_vif == null) return;
+    if(ltsm_vif == null) begin
+      `uvm_fatal(get_full_name(), "LTSM VIF not connected")
+       return;
+    end
 
     forever begin
       @(posedge ltsm_vif.i_reset);

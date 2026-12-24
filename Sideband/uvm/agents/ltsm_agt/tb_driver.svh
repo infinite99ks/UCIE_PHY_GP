@@ -38,6 +38,10 @@ class tb_driver extends uvm_driver #(ltsm_seq_item);
       if (timed_out)
       `uvm_error("LTSM_DRIVER",$sformatf("wait_ready() timed out after %0d i_clk cycles",tr.timeout_cycles))
       end
+
+       ltsm_seq_item::WAIT_CYCLES:
+        vif.wait_cycles(tr.wait_cycles);
+
       default:
         `uvm_error("LTSM_DRIVER", "Invalid operation")
     endcase

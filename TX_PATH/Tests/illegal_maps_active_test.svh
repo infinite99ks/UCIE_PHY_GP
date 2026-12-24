@@ -6,7 +6,7 @@ class illegal_maps_active_test extends test_base;
     endfunction
 
     task run_phase(uvm_phase phase);
-        vseq8 vseq;
+        vseq9 vseq;
 
         phase.raise_objection(this);
 

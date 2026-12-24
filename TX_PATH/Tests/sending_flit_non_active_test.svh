@@ -6,7 +6,7 @@ class sending_flit_non_active_test extends test_base;
     endfunction
 
     task run_phase(uvm_phase phase);
-        vseq9 vseq;
+        vseq8 vseq;
 
         phase.raise_objection(this);
 

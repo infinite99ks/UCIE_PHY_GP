@@ -81,7 +81,7 @@ class sb_predictor extends uvm_component;
 
   function void write_rdi_prd(rdi_seq_item t);
     // When cur_state == ENC_ACTIVE and t.i_lp_irdy && t.i_lp_valid:
-    if (t.reset) begin
+    if (t.i_reset) begin
       reload_lfsr();
       return;
     end

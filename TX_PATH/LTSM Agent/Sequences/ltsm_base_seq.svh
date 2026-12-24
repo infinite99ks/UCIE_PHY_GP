@@ -49,7 +49,7 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
             `uvm_fatal(get_type_name(),
                 $sformatf("Randomization failed for encoding %0s", enc.name()))
             end
-            tr.i_lane_map_code == map_code ;
+            tr.i_lane_map_code = map_code ;
             `uvm_info(get_type_name(), tr.input2string(), UVM_MEDIUM)
             
             finish_item(tr);

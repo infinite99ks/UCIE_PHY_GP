@@ -170,7 +170,7 @@ function void sb_predictor::calc_pattern(ltsm_seq_item ltsm_tr, link_seq_item ex
     end
     else if(cur_halfrate == QUADRATURE_CLOCK) begin
         fwd_clk_pat_p = {16{4'b1100}};
-        forward_clk_pat_qr = {16{4'b0110}};
+        fwd_clk_pat_n = {16{4'b0110}};
     end
 
     //=======================================

@@ -62,8 +62,8 @@ class ltsm_mbtrain_txselfcal_to_datatrainCenter2_seq extends ltsm_base_sequence;
       send_enc(target_enc);
 
       if(target_enc == ENC_MBTRAIN_VALTRAINCENTER||target_enc == ENC_MBTRAIN_DTC1 ||target_enc == ENC_MBTRAIN_DTC2 ) begin
+        ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
         rand_sweeps ();
-          ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
             while(tx_pt_q.size() > 0) begin
                 ltsm_encodings_e curr_enc=tx_pt_q.pop_front();
                 send_enc(curr_enc);

@@ -2,7 +2,7 @@
 // --------------------------------------------------------------------------------------
 // RESET -> SBINIT -> MBINIT -> ....-> MBTRAIN.LINKSPEED -> PHYRETRAIN -> re-enters MBTRAIN (at MBTRAIN.REPAIR)
 // -> MBTRAIN.TXSELFCAL -> MBTRAIN.RXCLKCAL -> ...-> MBTRAIN.LINKSPEED -> LINKINIT -> ACTIVE
---------------------------------------------------------------------------------------
+// --------------------------------------------------------------------------------------
 class vseq5 extends vseq_base;
     `uvm_object_utils(vseq5)
 

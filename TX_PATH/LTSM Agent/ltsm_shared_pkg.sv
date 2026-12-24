@@ -106,7 +106,7 @@ package ltsm_shared_pkg;
 
         ENC_D2C_RX_INIT_HND              = 9'h188,  // 9'h188  Init handshake
         ENC_RX_EYE_LFSR_CLEAR            = 9'h189,
-        ENC_RX_EYE_PAT_GEN               = 9'h18A
+        ENC_RX_EYE_PAT_GEN               = 9'h18A,
         ENC_D2C_RX_RESULT_HND            = 9'h18B,  // 9'h18B  Result handshake
         ENC_D2C_RX_SWEEP_RESULT_HND      = 9'h18C,  // 9'h18C  Sweep result handshake
         ENC_D2C_RX_END_INIT_HND          = 9'h18D   // 9'h18D  End init handshake

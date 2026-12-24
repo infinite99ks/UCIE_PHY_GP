@@ -1,5 +1,5 @@
 // scenario 4: MBTRAIN.LINKSPEED -> PHYRETRAIN -> MBTRAIN.TXSELFCAL Loop
---------------------------------------------------------------------------------------
+// --------------------------------------------------------------------------------------
 // RESET -> SBINIT -> MBINIT -> MBTRAIN.VALVREF -> MBTRAIN ... -> MBTRAIN.LINKSPEED -> PHYRETRAIN 
 // -> re-enters (MBTRAIN.TXSELFCAL) -> MBTRAIN.RXCLKCAL -> ... -> MBTRAIN.LINKSPEED -> LINKINIT -> ACTIVE
 // ---------------------------------------------------------------------------

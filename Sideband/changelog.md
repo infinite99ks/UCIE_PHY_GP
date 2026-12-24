@@ -167,3 +167,10 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Added tx_rx item and added it to tb_pkg.
 - Added handshake_e enum to tb_pkg.
 - Added delay as an extra argument to drive_bits in tx and rx bfms.
+
+## Jomana Mohsen (`24/12/2026`: `6:00PM` till `7:40PM`)
+
+- Found a new RTL bug (**Bug #3** — `pattern_cnt` and `r_detected_flag` stay stuck when `i_sb_init_start == 0` because `ucie_sideband_demux.sv` gates `sb_init_rx_clk` to `0`); renumbered the previous `SBI_4` bug to **Bug #4** in `Bugs.md`.
+- Added the `SBI_2_DEAD_CODE` case to `test_sbinit.svh`.
+- Updated `Sideband_Verification_Plan.xlsx` (`SBI_2` row) to cover the `SBI_2_DEAD_CODE`.
+- Will complete the remaining SBINIT sequences later.

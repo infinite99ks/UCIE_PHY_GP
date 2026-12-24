@@ -18,7 +18,7 @@ class tx_rx_item extends uvm_sequence_item;
     constraint long_hold {(handshake == LONG_HOLD) ->
                         {hold == 20; gap inside {[2:8]};}}
     constraint minimum_gap {(handshake == MINIMUM_GAP) ->
-                        {hold == 2; gap == 0; delay == 0}}
+                        {hold == 2; gap == 0; delay == 0;}}
     constraint handshake_dist{handshake dist {NOMINAL:=20, MINIMUM_GAP:=5, LONG_HOLD:=5};}
 
     constraint c_simultaneous {(simultaneous == 1'b1) ->

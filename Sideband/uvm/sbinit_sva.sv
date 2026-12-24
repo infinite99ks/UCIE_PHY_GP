@@ -96,6 +96,15 @@ module sbinit_sva (
         end
     end
 
+    // Tracks whether i_sb_init_start went low since the last i_reset (Bug #3 vs Bug #2)
+    bit init_off_seen = 1'b0;
+    always @(posedge i_reset or negedge i_sb_init_start) begin
+        if (i_reset)
+            init_off_seen <= 1'b0;
+        else
+            init_off_seen <= 1'b1;
+    end
+
     //SBI_1
     property Property_SBI1_tx_64_on_32_off;
         @(negedge i_800MHz_clk) disable iff (i_reset || !i_sb_init_start || o_sb_ready)
@@ -118,7 +127,10 @@ module sbinit_sva (
         $rose(o_sb_ready) |-> rx_valid;
     endproperty
     a_Property_SBI_2: assert property (Property_SBI_2)
-        else `uvm_error("SBINIT_SVA", "SBI_2 FAILED: o_sb_ready rose but no valid 128-UI RX pattern detected")
+        else if (init_off_seen)
+            `uvm_error("SBINIT_SVA", "SBI_2_DEAD_CODE FAILED (Bug #3): o_sb_ready rose after INIT_OFF->INIT_ON restart with no new pattern")
+        else
+            `uvm_error("SBINIT_SVA", "SBI_2 FAILED (Bug #2): o_sb_ready rose but no valid 128-UI RX pattern detected")
 
     //SBI_3
     property Property_SBI_3;

@@ -43,7 +43,15 @@ package tb_pkg;
   `include "RDI Agent/rdi_sequencer.svh"
   `include "RDI Agent/rdi_monitor.svh"
   `include "RDI Agent/rdi_agent.svh"
-  `include "RDI Agent/rdi_sequence.svh"
+
+  // RDI sequences
+  `include "RDI Agent/Sequences/rdi_base_seq.svh"
+  `include "RDI Agent/Sequences/rdi_back2back_seq.svh"
+  `include "RDI Agent/Sequences/rdi_handshake_seq.svh"
+  `include "RDI Agent/Sequences/rdi_illegal_map_seq.svh"
+  `include "RDI Agent/Sequences/rdi_non_active_seq.svh"
+  `include "RDI Agent/Sequences/rdi_single_flit_seq.svh"
+  `include "RDI Agent/Sequences/rdi_timing_variants_seq.svh"
 
   // 4. Sequencer Pool & Virtual Sequences (sqr_pool must precede env & test_base)
   `include "Virtual_Sequences/sqr_pool.svh"

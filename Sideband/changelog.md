@@ -166,7 +166,7 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Did the rest of the sequences.
 - Only coverage and SVAs remain for me atm and wiring the test.
 
-## Ziad Mostafa (`24/12/2026`: `2PM` til 5:30PM)
+## Ziad Mostafa (`24/12/2026`: `2PM` till 5:30PM)
 
 - Added tx_rx item and added it to tb_pkg.
 - Added handshake_e enum to tb_pkg.
@@ -178,3 +178,8 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Added the `SBI_2_DEAD_CODE` case to `test_sbinit.svh`.
 - Updated `Sideband_Verification_Plan.xlsx` (`SBI_2` row) to cover the `SBI_2_DEAD_CODE`.
 - Will complete the remaining SBINIT sequences later.
+
+## Omar Hegab (`24/12/2026`: `11:00PM` till `11:20PM`)
+
+- Moved the tests and SVAs to dedicated directories for better organization and accomated for that in the pkg file.
+

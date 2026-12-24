@@ -10,7 +10,8 @@
 `include "../bfms/phylink_bfm.sv"
 `include "../bfms/rx_bfm.sv"
 `include "../bfms/tx_bfm.sv"
-`include "sbinit_sva.sv"
+
+`include "svas/sbinit_sva.sv"
 
 package tb_pkg;
   import uvm_pkg::*;
@@ -80,9 +81,9 @@ package tb_pkg;
 
   //`include "tr_sequence.svh"
 
-  `include "test_base.svh"
-  `include "test1.svh"
-  `include "test_sbinit.svh"
+  `include "tests/test_base.svh"
+  `include "test/test1.svh"
+  `include "test/test_sbinit.svh"
   //`include "sb_calc_exp.svh"
 endpackage                        
 

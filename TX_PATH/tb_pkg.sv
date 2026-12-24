@@ -57,6 +57,14 @@ package tb_pkg;
   `include "Virtual_Sequences/sqr_pool.svh"
   `include "Virtual_Sequences/vseq_base.svh"
   `include "Virtual_Sequences/vseq1.svh"
+  `include "Virtual_Sequences/vseq2.svh"
+  `include "Virtual_Sequences/vseq3.svh"
+  `include "Virtual_Sequences/vseq4.svh"
+  `include "Virtual_Sequences/vseq5.svh"
+  `include "Virtual_Sequences/vseq6.svh"
+  `include "Virtual_Sequences/vseq7.svh"
+  `include "Virtual_Sequences/vseq8.svh"
+  `include "Virtual_Sequences/vseq9.svh"
 
   // 5. Coverage & Scoreboard (predictor/comparator before scoreboard)
   `include "tx_coverage_collector.svh"

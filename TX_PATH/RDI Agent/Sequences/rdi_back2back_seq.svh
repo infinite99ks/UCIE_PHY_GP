@@ -13,5 +13,6 @@ class rdi_back2back_seq extends rdi_base_seq;
       if (!tr.randomize()) `uvm_error(get_type_name(), "error in randomization rdi_back2back_seq")
       send_flit();
     end
+    send_idle(10);
   endtask
 endclass

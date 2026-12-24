@@ -24,6 +24,7 @@ class rdi_handshake_seq extends rdi_base_seq;
       if (!tr.randomize()) `uvm_fatal(get_type_name(), "Randomization failed")
       drive_cycle();
     end  
+    send_idle(10);
   endtask
 
 endclass

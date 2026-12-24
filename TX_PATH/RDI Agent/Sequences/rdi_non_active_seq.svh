@@ -1,6 +1,10 @@
 class rdi_non_active_seq extends rdi_base_seq;
   `uvm_object_utils(rdi_non_active_seq)
-  int num_cycles;
+  
+  rand int unsigned num_cycles;
+  constraint cycles{
+    soft num_cycles inside {[10:50]};
+  }
 
   function new(string name = "rdi_non_active_seq");
     super.new(name);

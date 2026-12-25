@@ -193,8 +193,10 @@ def _save_block_outputs(state: AgentState, results: list[dict]) -> None:
 def rewrite_query(raw_query: str) -> str:
     """Fix typos and expand UCIe 3.0 / UVM bin abbreviations for better RAG retrieval."""
     prompt = (
-        "You are a UCIe 3.0 hardware verification search assistant.\n"
-        "Rewrite the search query below to maximize semantic retrieval accuracy in the UCIe 3.0 Specification PDF.\n"
+        "You are a hardware verification search assistant. "
+        "Infer the protocol or design (e.g., UCIe 3.0, Synchronous FIFO, AXI) from the signals and bin name, "
+        "and rewrite the query to maximize retrieval from the loaded specification PDFs. "
+        "Return ONLY the rewritten search query."
         "RULES:\n"
         "1. Fix spelling mistakes and expand compressed UVM coverage bin abbreviations "
         "(e.g., sb -> Sideband, mb -> Mainband, tx -> Transmitter, pm -> Power Management, "
@@ -312,7 +314,8 @@ def generator_node(state: AgentState) -> dict:
         retriever = vectorstore.as_retriever(search_kwargs={"k": RETRIEVER_TOP_K})
 
         clean_bin = state["target_bin"].removesuffix("_bin").replace("_", " ")
-        raw_query = f"UCIe 3.0 rules for {clean_bin}"
+        vars_hint = ", ".join(state["rand_vars"][:6])
+        raw_query = f"hardware specification rules for {clean_bin} (signals: {vars_hint})"
         query = rewrite_query(raw_query)
         docs = retriever.invoke(f"search_query: {query}")   
 

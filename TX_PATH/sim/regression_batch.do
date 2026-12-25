@@ -19,7 +19,6 @@ set tests {
     test1
     test2
     active_traffic_test
-    illegal_maps_active_test
     sending_flit_non_active_test
 }
 

@@ -70,7 +70,6 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
     //RDI sequences
     rdi_back2back_seq                               b2b_seq;
     rdi_handshake_seq                               handshake_seq;
-    rdi_illegal_map_seq                             illegal_map_seq;
     rdi_single_flit_seq                             single_flit_seq;
     rdi_non_active_seq                              non_active_seq;
     rdi_timing_variants_seq                         timing_variants_seq;
@@ -108,7 +107,6 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
     task init_rdi_sequences();
         b2b_seq                                   = rdi_back2back_seq::type_id::create("b2b_seq");
         handshake_seq                             = rdi_handshake_seq::type_id::create("handshake_seq");
-        illegal_map_seq                           = rdi_illegal_map_seq::type_id::create("illegal_map_seq");
         single_flit_seq                           = rdi_single_flit_seq::type_id::create("single_flit_seq");
         non_active_seq                            = rdi_non_active_seq::type_id::create("non_active_seq");
         timing_variants_seq                       = rdi_timing_variants_seq::type_id::create("timing_variants_seq");

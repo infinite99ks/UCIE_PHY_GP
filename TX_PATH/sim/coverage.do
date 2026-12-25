@@ -13,8 +13,13 @@
 #                       1 = open UCDB offline via -viewcov (regression.do)
 # ==============================================================================
 
+if {![info exists cov_dir]} {
+    set cov_dir "../Coverage"
+}
+file mkdir $cov_dir
+
 if {![info exists cov_ucdb]} {
-    set cov_ucdb "merged_cov.ucdb"
+    set cov_ucdb "${cov_dir}/merged_cov.ucdb"
 }
 if {![info exists cov_report_prefix]} {
     set cov_report_prefix "merged"
@@ -23,8 +28,8 @@ if {![info exists cov_use_viewcov]} {
     set cov_use_viewcov 1
 }
 
-set cov_txt_report "${cov_report_prefix}_cov_report.txt"
-set cov_html_dir   "cov_html_${cov_report_prefix}"
+set cov_txt_report "${cov_dir}/${cov_report_prefix}_cov_report.txt"
+set cov_html_dir   "${cov_dir}/cov_html_${cov_report_prefix}"
 
 # 1) Apply coverage exclusions (waivers) and save UCDB
 if {$cov_use_viewcov} {
@@ -46,6 +51,6 @@ vcover report -details -all -output $cov_txt_report $cov_ucdb
 vcover report -html -htmldir $cov_html_dir -details -assert -cvg -code sbceft $cov_ucdb
 
 echo "=== Coverage reports generated ==="
-echo "  UCDB : sim/$cov_ucdb"
-echo "  TXT  : sim/$cov_txt_report"
-echo "  HTML : sim/$cov_html_dir/index.html"
+echo "  UCDB : $cov_ucdb"
+echo "  TXT  : $cov_txt_report"
+echo "  HTML : $cov_html_dir/index.html"

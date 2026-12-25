@@ -50,8 +50,8 @@ package tb_pkg;
 
   // Virtual sequencer and base sequence
   `include "sb_virtual_sequencer.svh"
-  `include "sequences/sb_base_vseq.svh"
-  `include "sequences/Ingress/ing_base_vseq.svh"
+  `include "sequenceEsb_base_vseq.svh"
+  `include "sequenceEIngress/ing_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
   `include "sequences/sbinit_vseq.svh"
   `include "sequences/Ingress/ing_01_vseq.svh"
@@ -71,7 +71,11 @@ package tb_pkg;
 
   // `include "scoreboards/Ingress/ing_predictor.svh"
   // `include "scoreboards/Ingress/ing_comparator.svh"
-  // `include "scoreboards/Ingress/ing_scoreboard.svh" // Commented untill Egress packet is done. 
+  // `include "scoreboards/Ingress/ing_scoreboard.svh" // Commented untill Egress packet is done.
+
+   // `include "scoreboards/Egress/egr_predictor.svh"
+  // `include "scoreboards/Egress/egr_comparator.svh"
+  // `include "scoreboards/Egress/egr_scoreboard.svh"
   `include "env.svh"
 
   //`include "tr_sequence.svh"

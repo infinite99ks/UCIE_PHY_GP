@@ -237,6 +237,123 @@ localparam bit [8:0] CAT_DEC [CAT_N] = '{
   9'h040 // 111 TRAINERROR Entry resp
 };
 
+// 9-bit RTL encoding value (i_tx_encoding when CAT_DEST_TX == 0, i_rx_encoding when CAT_DEST_TX == 1).
+// Index i matches CAT_KEY[i], CAT_DEC[i], CAT_DEST_TX[i].
+localparam bit [8:0] CAT_ENC [CAT_N] = '{
+  9'h102, //   0 LinkMgmt.RDI.Req.Active
+  9'h18C, //   1 Rx Init D to C sweep done with results
+  9'h181, //   2 LFSR_clear_error req
+  9'h183, //   3 Tx Init D to C results req
+  9'h180, //   4 Start Tx Init D to C eye sweep req
+  9'h184, //   5 End Tx Init D to C eye sweep req
+  9'h18B, //   6 Rx Init D to C results req
+  9'h188, //   7 Start Rx Init D to C eye sweep resp
+  9'h18D, //   8 End Rx Init D to C eye sweep resp
+  9'h009, //   9 SBINIT out of Reset
+  9'h00A, //  10 SBINIT done req
+  9'h010, //  11 MBINIT.PARAM configuration req
+  9'h018, //  12 MBINIT.CAL Done req
+  9'h020, //  13 MBINIT.REPAIRCLK init req
+  9'h022, //  14 MBINIT.REPAIRCLK result req
+  9'h023, //  15 MBINIT.REPAIRCLK done req
+  9'h028, //  16 MBINIT.REPAIRVAL init req
+  9'h02A, //  17 MBINIT.REPAIRVAL result req
+  9'h02B, //  18 MBINIT.REPAIRVAL done req
+  9'h030, //  19 MBINIT.REVERSALMB init req
+  9'h031, //  20 MBINIT.REVERSALMB clear error req
+  9'h033, //  21 MBINIT.REVERSALMB result req
+  9'h035, //  22 MBINIT.REVERSALMB done req
+  9'h038, //  23 MBINIT.REPAIRMB start req
+  9'h03B, //  24 MBINIT.REPAIRMB end req
+  9'h03A, //  25 MBINIT.REPAIRMB apply degrade req
+  9'h080, //  26 MBTRAIN.VALVREF start req
+  9'h082, //  27 MBTRAIN.VALVREF end req
+  9'h088, //  28 MBTRAIN.DATAVREF start req
+  9'h08A, //  29 MBTRAIN.DATAVREF end req
+  9'h0CA, //  30 MBTRAIN.SPEEDIDLE done req
+  9'h0D1, //  31 MBTRAIN.TXSELFCAL Done req
+  9'h098, //  32 MBTRAIN.RXCLKCAL start req
+  9'h09A, //  33 MBTRAIN.RXCLKCAL done req
+  9'h0A0, //  34 MBTRAIN.VALTRAINCENTER start req
+  9'h0A2, //  35 MBTRAIN.VALTRAINCENTER done req
+  9'h0E8, //  36 MBTRAIN.VALTRAINVREF start req
+  9'h0EA, //  37 MBTRAIN.VALTRAINVREF done req
+  9'h090, //  38 MBTRAIN.DATATRAINCENTER1 start req
+  9'h092, //  39 MBTRAIN.DATATRAINCENTER1 end req
+  9'h0F0, //  40 MBTRAIN.DATATRAINVREF start req
+  9'h0F2, //  41 MBTRAIN.DATATRAINVREF end req
+  9'h0A8, //  42 MBTRAIN.RXDESKEW start req
+  9'h0AC, //  43 MBTRAIN.RXDESKEW end req
+  9'h0B0, //  44 MBTRAIN.DATATRAINCENTER2 start req
+  9'h0B2, //  45 MBTRAIN.DATATRAINCENTER2 end req
+  9'h0B8, //  46 MBTRAIN.LINKSPEED start req
+  9'h0BB, //  47 MBTRAIN.LINKSPEED error req
+  9'h0BD, //  48 MBTRAIN.LINKSPEED exit to repair req
+  9'h0BE, //  49 MBTRAIN.LINKSPEED exit to speed degrade req
+  9'h0BA, //  50 MBTRAIN.LINKSPEED done req
+  9'h0C0, //  51 MBTRAIN.REPAIR init req
+  9'h0C2, //  52 MBTRAIN.REPAIR end req
+  9'h0C1, //  53 MBTRAIN.REPAIR Apply degrade req
+  9'h0BC, //  54 MBTRAIN.LINKSPEED exit to phy retrain req
+  9'h0DA, //  55 PHYRETRAIN.retrain start req
+  9'h040, //  56 TRAINERROR Entry req
+  9'h102, //  57 LinkMgmt.RDI.Rsp.Active
+  9'h188, //  58 Start Rx Init D to C eye sweep req
+  9'h18D, //  59 End Rx Init D to C eye sweep req
+  9'h181, //  60 LFSR_clear_error resp
+  9'h183, //  61 Tx Init D to C results resp
+  9'h180, //  62 Start Tx Init D to C eye sweep resp
+  9'h184, //  63 End Tx Init D to C eye sweep resp
+  9'h18B, //  64 Rx Init D to C results resp
+  9'h009, //  65 SBINIT done resp
+  9'h012, //  66 MBINIT.PARAM configuration resp
+  9'h018, //  67 MBINIT.CAL Done resp
+  9'h020, //  68 MBINIT.REPAIRCLK init resp
+  9'h023, //  69 MBINIT.REPAIRCLK result resp
+  9'h024, //  70 MBINIT.REPAIRCLK done resp
+  9'h028, //  71 MBINIT.REPAIRVAL init resp
+  9'h02B, //  72 MBINIT.REPAIRVAL result resp
+  9'h02C, //  73 MBINIT.REPAIRVAL done resp
+  9'h030, //  74 MBINIT.REVERSALMB init resp
+  9'h031, //  75 MBINIT.REVERSALMB clear error resp
+  9'h033, //  76 MBINIT.REVERSALMB result resp
+  9'h034, //  77 MBINIT.REVERSALMB done resp
+  9'h038, //  78 MBINIT.REPAIRMB start resp
+  9'h03D, //  79 MBINIT.REPAIRMB end resp
+  9'h03C, //  80 MBINIT.REPAIRMB apply degrade resp
+  9'h080, //  81 MBTRAIN.VALVREF start resp
+  9'h082, //  82 MBTRAIN.VALVREF end resp
+  9'h088, //  83 MBTRAIN.DATAVREF start resp
+  9'h08A, //  84 MBTRAIN.DATAVREF end resp
+  9'h0CA, //  85 MBTRAIN.SPEEDIDLE done resp
+  9'h0D0, //  86 MBTRAIN.TXSELFCAL Done resp
+  9'h098, //  87 MBTRAIN.RXCLKCAL start resp
+  9'h09A, //  88 MBTRAIN.RXCLKCAL done resp
+  9'h0A0, //  89 MBTRAIN.VALTRAINCENTER start resp
+  9'h0A2, //  90 MBTRAIN.VALTRAINCENTER done resp
+  9'h0E8, //  91 MBTRAIN.VALTRAINVREF start resp
+  9'h0EA, //  92 MBTRAIN.VALTRAINVREF done resp
+  9'h090, //  93 MBTRAIN.DATATRAINCENTER1 start resp
+  9'h092, //  94 MBTRAIN.DATATRAINCENTER1 end resp
+  9'h0F0, //  95 MBTRAIN.DATATRAINVREF start resp
+  9'h0F2, //  96 MBTRAIN.DATATRAINVREF end resp
+  9'h0A8, //  97 MBTRAIN.RXDESKEW start resp
+  9'h0AC, //  98 MBTRAIN.RXDESKEW end resp
+  9'h0B0, //  99 MBTRAIN.DATATRAINCENTER2 start resp
+  9'h0B2, // 100 MBTRAIN.DATATRAINCENTER2 end resp
+  9'h0B8, // 101 MBTRAIN.LINKSPEED start resp
+  9'h0BF, // 102 MBTRAIN.LINKSPEED error resp
+  9'h0BD, // 103 MBTRAIN.LINKSPEED exit to repair resp
+  9'h0BE, // 104 MBTRAIN.LINKSPEED exit to speed degrade resp
+  9'h0BA, // 105 MBTRAIN.LINKSPEED done resp
+  9'h0C0, // 106 MBTRAIN.REPAIR init resp
+  9'h0C2, // 107 MBTRAIN.REPAIR end resp
+  9'h0C1, // 108 MBTRAIN.REPAIR Apply degrade resp
+  9'h0BC, // 109 MBTRAIN.LINKSPEED exit to phy retrain resp
+  9'h0DA, // 110 PHYRETRAIN.retrain start resp
+  9'h040 // 111 TRAINERROR Entry resp
+};
+
 // Message type: 1 = REQ, 0 = RESP.
 localparam bit CAT_IS_REQ [CAT_N] = '{
   1'b1, //   0 LinkMgmt.RDI.Req.Active

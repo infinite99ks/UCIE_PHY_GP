@@ -130,6 +130,37 @@ interface tx_bfm (
         ts       = $time;
     endtask
 
+    bit prev_edge_active = 1'b0;
+    task sample_input(
+        output bit          is_req,
+        output bit          is_rsp,
+        output logic [8:0]  encoding,
+        output logic [15:0] info,
+        output logic [63:0] data
+    );
+        forever begin
+            @cb1;
+            if(cb1.i_reset !== 1'b0) begin
+                prev_edge_active = 1'b0;
+                continue;
+            end
+
+            if(cb1.i_tx_sb_req === 1'b1 || cb1.i_tx_sb_rsp === 1'b1) begin
+                if(!prev_edge_active) begin
+                    is_req   = cb1.i_tx_sb_req;
+                    is_rsp   = cb1.i_tx_sb_rsp;
+                    encoding = cb1.i_tx_encoding;
+                    info     = cb1.i_tx_info;
+                    data     = cb1.i_tx_data;
+                    prev_edge_active = 1'b1;
+                    return;
+                end
+            end
+            else
+            prev_edge_active = 1'b0; 
+        end
+    endtask
+
     property property_1;
         @(negedge i_clk) disable iff(i_reset)
         $rose(i_tx_sb_req || i_tx_sb_rsp) |-> ##2 o_sb_tx_done;
@@ -166,7 +197,7 @@ interface tx_bfm (
 
     modport monitor_mp (
         clocking cb1, input i_reset,
-        import sample_delivered
+        import sample_delivered, sample_input
     );
 
 endinterface

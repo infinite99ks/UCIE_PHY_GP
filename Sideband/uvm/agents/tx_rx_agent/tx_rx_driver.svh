@@ -6,7 +6,6 @@ typedef enum {
 
 class tx_rx_driver #(type VIF = virtual tx_bfm.driver_mp) extends uvm_driver #(tx_rx_item);
   `uvm_component_param_utils(tx_rx_driver #(VIF))
-
   VIF          vif;
   done_mode_e  done_mode  = DONE_ALWAYS_ACK;
   int unsigned done_delay = 0;

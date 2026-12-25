@@ -167,3 +167,10 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Added tx_rx item and added it to tb_pkg.
 - Added handshake_e enum to tb_pkg.
 - Added delay as an extra argument to drive_bits in tx and rx bfms.
+
+## Ziad Mostafa (`24/12/2026`: `6:30PM` til 5:30AM)
+
+- Made tx_rx monitor sample inputs besides outputs and sends them to egress scoreboard.
+- Added CAT_ENC to catalogue_gen.svh (P.S if someone runs the python script again the
+added enum will disappear so don't do it).
+- Added egress scoreboard and included it in tb_pkg, but it's commented out in tb_pkg for now.

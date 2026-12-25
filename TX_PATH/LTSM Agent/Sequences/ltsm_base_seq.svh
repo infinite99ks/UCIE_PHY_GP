@@ -5,7 +5,7 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
     ltsm_seq_item rsp;
     int unsigned  num_sweeps=1;
     rand logic apply_reversal = 0;
-    rand logic apply_deg;
+    rand logic apply_deg = 0;
     //rand degrade_counter = 0;
 
     constraint reversal_c {

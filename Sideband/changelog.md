@@ -161,12 +161,37 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - Did about 10 sequences, only 9 left.
 - All that remains (for me at least) apart from the 9 sequences are the coverage bins, and the SVAs.
 
+## Omar Hegab (`24/12/2026` : `5:00PM` till commit time)
 
-## Ziad Mostafa (`24/12/2026`: `2PM` til 5:30PM)
+- Did the rest of the sequences.
+- Only coverage and SVAs remain for me atm and wiring the test.
+
+## Ziad Mostafa (`24/12/2026`: `2PM` till 5:30PM)
 
 - Added tx_rx item and added it to tb_pkg.
 - Added handshake_e enum to tb_pkg.
 - Added delay as an extra argument to drive_bits in tx and rx bfms.
+
+## Jomana Mohsen (`24/12/2026`: `6:00PM` till `7:40PM`)
+
+- Found a new RTL bug (**Bug #3** — `pattern_cnt` and `r_detected_flag` stay stuck when `i_sb_init_start == 0` because `ucie_sideband_demux.sv` gates `sb_init_rx_clk` to `0`); renumbered the previous `SBI_4` bug to **Bug #4** in `Bugs.md`.
+- Added the `SBI_2_DEAD_CODE` case to `test_sbinit.svh`.
+- Updated `Sideband_Verification_Plan.xlsx` (`SBI_2` row) to cover the `SBI_2_DEAD_CODE`.
+- Will complete the remaining SBINIT sequences later.
+
+## Omar Hegab (`24/12/2026`: `11:00PM` till `11:20PM`)
+
+- Moved the tests and SVAs to dedicated directories for better organization and accomated for that in the pkg file.
+
+## Omar Hegab (`25/12/2026`: `11:20PM` till `3:00AM`)
+
+- Wired `tx_agt`, `rx_agt` (with `uvm_resource_db` `vif` lookup), and `ing_scoreboard` (including `ltsm_vif`, `act_tx_ap`, `act_rx_ap`) in `env.svh.
+- Added `test_ing.svh` that includes a small base class for test initiation and `test_ing` itself launching all 19 Ingress sequences.
+- Added all the Ingress assertions to `ing_sva.sv` and instantiated it in `top.sv`.
+- Updated `tb_pkg.sv` includes for the Ingress scoreborads, all my sequences, alongside `ing_sva.sv` and `test_ing.svh`.
+- What remains for me is to do `ing_cover`.
+- I removed some unneeded template files (namely scoreboard stuff and seq_item), if anyone of you needed them, you can find them in [here](https://github.com/paradigm-works/uvmtb_template/tree/main).
+
 
 ## Ziad Mostafa (`24/12/2026`: `6:30PM` til 5:30AM)
 

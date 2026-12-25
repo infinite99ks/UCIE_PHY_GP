@@ -1,6 +1,3 @@
-// Ignore the includes for now, a convenience for my linter so it doesn't throw a tantarum.
-// Will be removed upon completion.
-
 `ifndef SB_ENV_SVH
 `define SB_ENV_SVH
 
@@ -9,8 +6,9 @@ class env extends uvm_env;
 
   tb_agent      agnt;
   phylink_agent        phy_agnt;
-  //tb_scoreboard sbd;  //commented for now
-  // Functional coverage on the dut-output agent
+  tx_rx_agent#(virtual tx_bfm, TX) tx_agt;
+  tx_rx_agent#(virtual rx_bfm, RX) rx_agt;
+  ing_scoreboard ing_sbd;
   //tb_cover      cov;
   sb_virtual_sequencer vseqr; // Virtual Sequencer.
 
@@ -22,8 +20,16 @@ class env extends uvm_env;
     super.build_phase(phase);
     agnt =      tb_agent::type_id::create("agnt", this);
     phy_agnt = phylink_agent::type_id::create("phy_agnt", this);
-    // sbd  = tb_scoreboard::type_id::create("sbd",  this);
-    // cov  =      tb_cover::type_id::create("cov",  this);
+    tx_agt = tx_rx_agent#(virtual tx_bfm, TX)::type_id::create("tx_agt", this);
+    rx_agt = tx_rx_agent#(virtual rx_bfm, RX)::type_id::create("rx_agt", this);
+    ing_sbd = ing_scoreboard::type_id::create("ing_sbd", this);
+    if(!uvm_resource_db#(virtual tx_bfm)::read_by_name(get_full_name(), "vif", tx_agt.vif, this)) begin
+      `uvm_fatal(get_full_name(), "Can't resolve tx_agt VIF.")
+    end
+
+    if(!uvm_resource_db#(virtual rx_bfm)::read_by_name(get_full_name(), "vif", rx_agt.vif, this)) begin
+      `uvm_fatal(get_full_name(), "Can't resolve rx_agt VIF.")
+    end
     vseqr = sb_virtual_sequencer::type_id::create("vseqr", this);
     // agnt_mon.is_active = UVM_PASSIVE;
   endfunction
@@ -32,6 +38,12 @@ class env extends uvm_env;
     super.connect_phase(phase);
     vseqr.ltsm_sqr    = agnt.sqr;
     vseqr.phylink_sqr = phy_agnt.sqr;
+    vseqr.tx_sqr = tx_agt.sqr;
+    vseqr.rx_sqr = rx_agt.sqr;
+    ing_sbd.prd.ltsm_vif = agnt.vif;
+    phy_agnt.sent_ap.connect(ing_sbd.sent_ap);
+    tx_agt.mon.ap.connect(ing_sbd.act_tx_ap);
+    rx_agt.mon.ap.connect(ing_sbd.act_rx_ap);
     // sbd.prd.ltsm_vif = agnt.vif;
     // agnt.ap.connect(sbd.axp);
     // agnt.ap.connect(cov.analysis_export);

@@ -10,7 +10,10 @@
 `include "../bfms/phylink_bfm.sv"
 `include "../bfms/rx_bfm.sv"
 `include "../bfms/tx_bfm.sv"
-`include "sbinit_sva.sv"
+
+// SVAs
+`include "svas/sbinit_sva.sv"
+`include "svas/ing_sva.sv"
 
 package tb_pkg;
   import uvm_pkg::*;
@@ -48,41 +51,54 @@ package tb_pkg;
   `include "agents/tx_rx_agent/tx_rx_monitor.svh"
   `include "agents/tx_rx_agent/tx_rx_agent.svh"
 
-  // Virtual sequencer and base sequence
+  // Virtual sequencer, base sequence and sequnces.
   `include "sb_virtual_sequencer.svh"
   `include "sequenceEsb_base_vseq.svh"
   `include "sequenceEIngress/ing_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
   `include "sequences/sbinit_vseq.svh"
+
+  // Ingress sequences.
   `include "sequences/Ingress/ing_01_vseq.svh"
   `include "sequences/Ingress/ing_02_vseq.svh"
   `include "sequences/Ingress/ing_03_vseq.svh"
   `include "sequences/Ingress/ing_04_vseq.svh"
   `include "sequences/Ingress/ing_05_vseq.svh"
+  `include "sequences/Ingress/ing_06_vseq.svh"
+  `include "sequences/Ingress/ing_07_vseq.svh"
+  `include "sequences/Ingress/ing_08_vseq.svh"
+  `include "sequences/Ingress/ing_09_vseq.svh"
   `include "sequences/Ingress/ing_10_vseq.svh"
+  `include "sequences/Ingress/ing_11_vseq.svh"
   `include "sequences/Ingress/ing_14_vseq.svh"
   `include "sequences/Ingress/ing_15_vseq.svh"
   `include "sequences/Ingress/ing_16_vseq.svh"
+  `include "sequences/Ingress/ing_17_vseq.svh"
+  `include "sequences/Ingress/ing_18_vseq.svh"
+  `include "sequences/Ingress/ing_19_vseq.svh"
+  `include "sequences/Ingress/ing_20_vseq.svh"
   `include "sequences/Ingress/ing_21_vseq.svh"
 
   // `include "sb_predictor.svh"
   // `include "sb_comparator.svh"
   // `include "tb_scoreboard.svh"
 
-  // `include "scoreboards/Ingress/ing_predictor.svh"
-  // `include "scoreboards/Ingress/ing_comparator.svh"
-  // `include "scoreboards/Ingress/ing_scoreboard.svh" // Commented untill Egress packet is done.
+  `include "scoreboards/Ingress/ing_predictor.svh"
+  `include "scoreboards/Ingress/ing_comparator.svh"
+  `include "scoreboards/Ingress/ing_scoreboard.svh"
 
-   // `include "scoreboards/Egress/egr_predictor.svh"
-  // `include "scoreboards/Egress/egr_comparator.svh"
-  // `include "scoreboards/Egress/egr_scoreboard.svh"
+  //`include "scoreboards/Egress/egr_predictor.svh"
+  //`include "scoreboards/Egress/egr_comparator.svh"
+  //`include "scoreboards/Egress/egr_scoreboard.svh"
+
   `include "env.svh"
 
   //`include "tr_sequence.svh"
 
-  `include "test_base.svh"
-  `include "test1.svh"
-  `include "test_sbinit.svh"
+  `include "tests/test_base.svh"
+  `include "test/test1.svh"
+  `include "test/test_sbinit.svh"
+  `include "test_ing.svh"
   //`include "sb_calc_exp.svh"
 endpackage                        
 

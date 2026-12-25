@@ -6,12 +6,12 @@ class sending_flit_non_active_test extends test_base;
     endfunction
 
     task run_phase(uvm_phase phase);
-        vseq8 vseq;
+        vseq1 vseq;
 
         phase.raise_objection(this);
 
-        `uvm_info("sending_flit_non_active_test", "Starting vseq8", UVM_MEDIUM)
-        vseq = vseq8::type_id::create("vseq");
+        `uvm_info("sending_flit_non_active_test", "Starting vseq1", UVM_MEDIUM)
+        vseq = vseq1::type_id::create("vseq");
         for(int i=0; i<10;i++)
             vseq.start(null);
 

@@ -55,7 +55,7 @@ package tb_pkg;
   // 4. Sequencer Pool & Virtual Sequences (sqr_pool must precede env & test_base)
   `include "Virtual_Sequences/sqr_pool.svh"
   `include "Virtual_Sequences/vseq_base.svh"
-  `include "Virtual_Sequences/vseq8.svh"
+  `include "Virtual_Sequences/vseq1.svh"
 
   // 5. Coverage & Scoreboard (predictor/comparator before scoreboard)
   `include "tx_coverage_collector.svh"

@@ -4,10 +4,10 @@
 // parallel with LTSM across RESET, SBINIT, MBINIT, MBTRAIN (including REPAIR,
 // PHYRETRAIN, L1), LINKINIT, TRAINERROR, and back to RESET.
 // ---------------------------------------------------------------------------
-class vseq8 extends vseq_base;
-    `uvm_object_utils(vseq8)
+class vseq1 extends vseq_base;
+    `uvm_object_utils(vseq1)
 
-    function new(string name = "vseq8");
+    function new(string name = "vseq1");
         super.new(name);
     endfunction
 

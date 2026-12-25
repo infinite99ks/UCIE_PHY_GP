@@ -26,7 +26,7 @@ onfinish stop
 run -all
 
 # Apply exclusions, save UCDB, and generate TXT + HTML coverage reports
-set cov_dir           "../Coverage"
+set cov_dir           "../covReport"
 set cov_ucdb          "${cov_dir}/cov_${test_name}.ucdb"
 set cov_report_prefix "${test_name}"
 set cov_use_viewcov   0

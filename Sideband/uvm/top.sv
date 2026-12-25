@@ -99,6 +99,53 @@ module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
         .o_tx_sb_data    (phy.o_tx_sb_data)
     );
 
+    // Ingress white-box SVA checker
+    ing_sva u_ing_sva (
+        .i_clk                   (i_clk),
+        .i_reset                 (ltsm.i_reset),
+
+        // u_fifo_traffic (ING_01, ING_05)
+        .i_fifo_empty            (dut.u_sideband_in.u_fifo_traffic.i_fifo_empty),
+        .i_stall_traffic         (dut.u_sideband_in.u_fifo_traffic.i_stall_traffic),
+        .o_traffic_ready         (dut.u_sideband_in.u_fifo_traffic.o_traffic_ready),
+        .o_fifo_rd_en            (dut.u_sideband_in.u_fifo_traffic.o_fifo_rd_en),
+        .o_sb_msg                (dut.u_sideband_in.u_fifo_traffic.o_sb_msg),
+        .state                   (dut.u_sideband_in.u_fifo_traffic.state),
+
+        // u_sb_traffic (ING_18)
+        .i_traffic_msg_ready     (dut.u_sb_traffic.i_traffic_msg_ready),
+        .srcid                   (dut.u_sb_traffic.srcid),
+        .dstid                   (dut.u_sb_traffic.dstid),
+        .o_traffic_tx_fifo_wr_en (dut.u_sb_traffic.o_traffic_tx_fifo_wr_en),
+        .o_traffic_rx_fifo_wr_en (dut.u_sb_traffic.o_traffic_rx_fifo_wr_en),
+
+        // u_tx_msg_enc_dec (ING_14..ING_18)
+        .tx_i_empty              (dut.u_tx_msg.u_tx_msg_enc_dec.i_empty),
+        .tx_i_done               (dut.u_tx_msg.u_tx_msg_enc_dec.i_done),
+        .tx_stall_flag           (dut.u_tx_msg.u_tx_msg_enc_dec.stall_flag),
+        .tx_invalid_dec          (dut.u_tx_msg.u_tx_msg_enc_dec.invalid_dec),
+        .tx_i_msg_in             (dut.u_tx_msg.u_tx_msg_enc_dec.i_msg_in),
+        .tx_o_req                (dut.u_tx_msg.u_tx_msg_enc_dec.o_req),
+        .tx_o_resp               (dut.u_tx_msg.u_tx_msg_enc_dec.o_resp),
+        .tx_o_valid              (dut.u_tx_msg.u_tx_msg_enc_dec.o_valid),
+        .tx_o_decoding           (dut.u_tx_msg.u_tx_msg_enc_dec.o_decoding),
+        .tx_o_info_out           (dut.u_tx_msg.u_tx_msg_enc_dec.o_info_out),
+        .tx_o_data_out           (dut.u_tx_msg.u_tx_msg_enc_dec.o_data_out),
+
+        // u_rx_msg_enc_dec (ING_14..ING_18)
+        .rx_i_empty              (dut.u_rx_msg.u_rx_msg_enc_dec.i_empty),
+        .rx_i_done               (dut.u_rx_msg.u_rx_msg_enc_dec.i_done),
+        .rx_stall_flag           (dut.u_rx_msg.u_rx_msg_enc_dec.stall_flag),
+        .rx_invalid_dec          (dut.u_rx_msg.u_rx_msg_enc_dec.invalid_dec),
+        .rx_i_msg_in             (dut.u_rx_msg.u_rx_msg_enc_dec.i_msg_in),
+        .rx_o_req                (dut.u_rx_msg.u_rx_msg_enc_dec.o_req),
+        .rx_o_resp               (dut.u_rx_msg.u_rx_msg_enc_dec.o_resp),
+        .rx_o_valid              (dut.u_rx_msg.u_rx_msg_enc_dec.o_valid),
+        .rx_o_decoding           (dut.u_rx_msg.u_rx_msg_enc_dec.o_decoding),
+        .rx_o_info_out           (dut.u_rx_msg.u_rx_msg_enc_dec.o_info_out),
+        .rx_o_data_out           (dut.u_rx_msg.u_rx_msg_enc_dec.o_data_out)
+    );
+
   initial begin
     uvm_resource_db#(virtual ltsm_bfm)::set("*", "vif", ltsm);
     uvm_resource_db#(virtual tx_bfm)::set("*", "vif", tx);

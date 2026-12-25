@@ -1,6 +1,3 @@
-
-
-
 class vseq9 extends vseq_base;
     `uvm_object_utils(vseq9)
 

@@ -33,9 +33,6 @@ nWaveLog/
 *.vdb/
 cov_work/
 coverage/
-!TX_PATH/Coverage/
-TX_PATH/Coverage/*
-!TX_PATH/Coverage/*.svh
 covReport/
 urgReport/
 fcover.acdb

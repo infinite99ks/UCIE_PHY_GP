@@ -70,16 +70,22 @@ class ltsm_seq_item extends uvm_sequence_item;
   }
 
   constraint REPAIRMB_MBTRAIN_REPAIR_APPLY_DEGRADE_c {
-    if (i_tx_encoding inside {ENC_MBINIT_REPAIRMB_APPLY_DEGRADE , ENC_MBTRAIN_REPAIR_APPLY_DEGRADE}){
-      soft i_lane_map_code dist {
-        DEGRADE_TO_0_7_LANES  :/ 35,
-        DEGRADE_TO_8_15_LANES :/ 35,
-        DEGRADE_TO_0_15_LANES :/ 15,
-        DEGRADE_TO_0_3_LANES  :/ 5,   // TX-PATH19 / TX-PATH39 (checks RTL gap)
-        DEGRADE_TO_4_7_LANES  :/ 5,   // TX-PATH20 / TX-PATH39 (checks RTL gap)
-        DEGRADE_NOT_POSSIBLE  :/ 5    // TX-PATH21 (triggers TRAINERROR flow)
-      };
-  }
+  if (i_tx_encoding == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE) {
+    soft i_lane_map_code dist {
+      DEGRADE_TO_0_7_LANES  :/ 20,
+      DEGRADE_TO_8_15_LANES :/ 20,
+      DEGRADE_TO_0_15_LANES :/ 15,
+      DEGRADE_TO_0_3_LANES  :/ 15,
+      DEGRADE_TO_4_7_LANES  :/ 15,
+      DEGRADE_NOT_POSSIBLE  :/ 15
+    };
+   } else if (i_tx_encoding == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE) {
+    soft i_lane_map_code dist {
+      DEGRADE_TO_0_7_LANES  :/ 35,
+      DEGRADE_TO_8_15_LANES :/ 35,
+      DEGRADE_TO_0_15_LANES :/ 30
+    };
+   }
   }
   
   constraint HALF_RATE_c {

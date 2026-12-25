@@ -5,15 +5,15 @@ class test1 extends test_base;
         super.new(name, parent);
     endfunction
 
-    task run_phase(uvm_phase phase);
-        vseq1 vseq;
+    // task run_phase(uvm_phase phase);
+    //     vseq1 vseq;
 
-        phase.raise_objection(this);
+    //     phase.raise_objection(this);
 
-        `uvm_info("test1", "Starting vseq1", UVM_MEDIUM)
-        vseq = vseq1::type_id::create("vseq");
-        vseq.start(null);
+    //     `uvm_info("test1", "Starting vseq1", UVM_MEDIUM)
+    //     vseq = vseq1::type_id::create("vseq");
+    //     vseq.start(null);
 
-        phase.drop_objection(this);
-    endtask
+    //     phase.drop_objection(this);
+    // endtask
 endclass

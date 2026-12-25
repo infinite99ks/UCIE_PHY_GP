@@ -1,3 +1,8 @@
+// ---------------------------------------------------------------------------
+// ltsm_mbtrain_linkspeed_to_phyretrain_seq
+// LINKSPEED critical-fail exit path into PHYRETRAIN:
+// MBTRAIN.LINKSPEED (with TX point tests) -> ERROR_REQ -> PHY_RETRAIN_HND.
+// ---------------------------------------------------------------------------
 class ltsm_mbtrain_linkspeed_to_phyretrain_seq extends ltsm_base_sequence;
   `uvm_object_utils(ltsm_mbtrain_linkspeed_to_phyretrain_seq)
 
@@ -15,6 +20,7 @@ class ltsm_mbtrain_linkspeed_to_phyretrain_seq extends ltsm_base_sequence;
         $sformatf("Running target encoding: %0s", target_enc.name()), UVM_MEDIUM)
       send_enc(target_enc);
 
+      // Run TX point-test pattern once during MBTRAIN.LINKSPEED before ERROR_REQ
       if(target_enc == ENC_MBTRAIN_LINKSPEED) begin
           ltsm_encodings_e tx_pt_q[$] = tx_point_tests_q;
                 while(tx_pt_q.size() > 0) begin

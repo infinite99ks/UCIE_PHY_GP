@@ -102,6 +102,7 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
         mbtrain_repair_seq                        = ltsm_mbtrain_repair_seq::type_id::create("mbtrain_repair_seq");
         phyretrain_seq                            = ltsm_phyretrain_seq::type_id::create("phyretrain_seq");
         l1_seq                                    = ltsm_l1_seq::type_id::create("l1_seq");
+        trainerror_seq                            = ltsm_trainerror_seq::type_id::create("trainerror_seq");
     endtask
 
     task init_rdi_sequences();
@@ -189,21 +190,37 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
     endtask
 
     task body();
-        `uvm_info(get_type_name(), $sformatf("Running scenario: %0s",ltsm_scenario.name()), UVM_MEDIUM)
+    `uvm_info(get_type_name(), $sformatf("Running scenario: %0s", ltsm_scenario.name()), UVM_MEDIUM)
 
-        set_sqr_handles();
-        init_ltsm_common_sequences();
-        init_rdi_sequences();
-        reset_seq.start(ltsm_sqr);
-        sbinit_mbinit_seq.start(ltsm_sqr);
-        mbtrain_valvref_datavref_seq.start(ltsm_sqr);
-        mbtrain_speedidle_seq.start(ltsm_sqr);
-        mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
+    set_sqr_handles();
+    init_ltsm_common_sequences();
+    init_rdi_sequences();
 
-        run_middle(ltsm_scenario);
+    reset_seq.start(ltsm_sqr);
 
-        mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
-        active_seq.start(ltsm_sqr);
-        run_active();
-    endtask
+    sbinit_mbinit_seq.start(ltsm_sqr);
+    if (ltsm_base_sequence::train_error) begin
+        trainerror_seq.start(ltsm_sqr);
+        return;
+    end
+
+    mbtrain_valvref_datavref_seq.start(ltsm_sqr);
+    mbtrain_speedidle_seq.start(ltsm_sqr);
+
+    mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
+    if (ltsm_base_sequence::train_error) begin
+        trainerror_seq.start(ltsm_sqr);
+        return;
+    end
+
+    run_middle(ltsm_scenario);
+    if (ltsm_base_sequence::train_error) begin
+        trainerror_seq.start(ltsm_sqr);
+        return;
+    end
+
+    mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
+    active_seq.start(ltsm_sqr);
+    run_active();
+endtask
 endclass

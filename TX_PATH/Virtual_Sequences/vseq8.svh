@@ -16,13 +16,6 @@ class vseq8 extends vseq_base;
         init_ltsm_common_sequences();
         init_rdi_sequences();
 
-        mbtrain_linkspeed_to_repair_seq     = ltsm_mbtrain_linkspeed_to_repair_seq::type_id::create("mbtrain_linkspeed_to_repair_seq");
-        mbtrain_repair_seq                  = ltsm_mbtrain_repair_seq::type_id::create("mbtrain_repair_seq");
-        mbtrain_linkspeed_to_phyretrain_seq = ltsm_mbtrain_linkspeed_to_phyretrain_seq::type_id::create("mbtrain_linkspeed_to_phyretrain_seq");
-        phyretrain_seq                      = ltsm_phyretrain_seq::type_id::create("phyretrain_seq");
-        l1_seq                              = ltsm_l1_seq::type_id::create("l1_seq");
-        trainerror_seq                      = ltsm_trainerror_seq::type_id::create("trainerror_seq");
-
         non_active_seq.run_until_stop = 1'b1;
         non_active_seq.stop           = 1'b0;
 

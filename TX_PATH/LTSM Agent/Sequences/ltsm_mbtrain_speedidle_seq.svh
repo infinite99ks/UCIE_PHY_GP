@@ -1,3 +1,8 @@
+// ---------------------------------------------------------------------------
+// ltsm_mbtrain_speedidle_seq
+// Drives MBTRAIN.SPEEDIDLE -> SPEEDIDLE_END_HND (used on initial bring-up and
+// on re-entry from LINKSPEED speed-degrade, PHYRETRAIN, or L1 exit).
+// ---------------------------------------------------------------------------
 class ltsm_mbtrain_speedidle_seq extends ltsm_base_sequence;
   `uvm_object_utils(ltsm_mbtrain_speedidle_seq)
 

@@ -46,6 +46,43 @@ add wave -noupdate -group {DUT Internal} -radix hex    /top/Tx_Wrapper/dut/empty
 add wave -noupdate -group {DUT Internal} -radix hex    /top/Tx_Wrapper/dut/full
 add wave -noupdate -group {DUT Internal}               /top/Tx_Wrapper/dut/sel_reverse
 
+# --- 6) SVA Assertions (explicit paths required in Questa; wildcards only match signals) ---
+view assertions
+atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_assertions/*
+
+set sva_base "/top/Tx_Wrapper/dut/my_tx_assertions"
+
+foreach a {
+    asrt_shared_clkn_hr asrt_shared_clkn_qr asrt_shared_track
+    asrt_shared_clk_start asrt_shared_clk_start_qr
+    asrt_shared_fwd_clk_hr asrt_shared_fwd_clk_qr
+    asrt_repairclk_startup asrt_repairclk_pat asrt_repairclk_128_itr asrt_repairclk_tx_done
+    asrt_repairclk_startup_qr asrt_repairclk_pat_qr asrt_repairclk_128_itr_qr asrt_repairclk_tx_done_qr
+    asrt_repairval_startup asrt_repairval_1_itr asrt_repairval_128_itr asrt_repairval_tx_done
+    asrt_laneid_startup asrt_laneid_val_framing asrt_laneid_tx_done asrt_laneid_lfsr_bypass
+    asrt_lfsr_startup asrt_lfsr_val_framing asrt_lfsr_tx_done asrt_lfsr_pat_enable
+    asrt_repairclk_tx_done_lclk asrt_repairclk_tx_done_qr_lclk
+    asrt_repairval_tx_done_lclk asrt_laneid_tx_done_lclk asrt_lfsr_tx_done_lclk
+} {
+    add wave -noupdate -group {SVA Pattern Checks} ${sva_base}/${a}
+}
+
+foreach a {
+    asrt_lanes_all_tristate asrt_lanes_all_held_low
+    asrt_repairclk_data_val_z asrt_repairval_idle_lanes asrt_repairval_no_action
+    asrt_reversal_track_low asrt_reversal_no_act_ctrl asrt_reversal_no_act_data
+    asrt_repairmb_0_7_degrade_z asrt_repairmb_8_15_degrade_z
+    asrt_repairmb_0_3_degrade_z asrt_repairmb_4_7_degrade_z
+    asrt_repairmb_track_low asrt_repairmb_no_act_ctrl asrt_repairmb_no_act_data
+    asrt_valvref_data_trk_low asrt_valvref_no_action
+    asrt_rxclkcal_data_val_low
+    asrt_valtrain_data_trk_low asrt_valtrain_no_action
+    asrt_mbtrain_track_low asrt_mbtrain_no_eye_ctrl asrt_mbtrain_no_eye_data
+    asrt_phyretrain_act_data asrt_phyretrain_ctrl_low
+} {
+    add wave -noupdate -group {SVA Output Lanes} ${sva_base}/${a}
+}
+
 # Display short leaf names instead of full hierarchy paths
 configure wave -signalnamewidth 1
 configure wave -namecolwidth 240

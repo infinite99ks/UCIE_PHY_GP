@@ -1,0 +1,8 @@
+.env
+ucie_chroma_db/
+specs/
+inputs/
+outputs/
+.vscode/
+__pycache__/
+*.pyc

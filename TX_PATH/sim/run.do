@@ -13,8 +13,8 @@ set test_name "test1"
 # Incremental compile (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
 vlog -incr -sv -f run.f
 
-# Launch simulation with code coverage scoped ONLY to DUT (/top/Tx_Wrapper/dut.)
-vsim -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
+# Launch simulation with code coverage scoped ONLY to DUT (/top/Tx_Wrapper/dut.) and SVA debug
+vsim -assertdebug -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
 
 # Load organized waveforms
 do wave.do
@@ -24,7 +24,7 @@ run -all
 
 # Apply exclusions, save UCDB, and generate TXT + HTML coverage reports
 # (keeps simulation & waveforms open)
-set cov_dir           "../Coverage"
+set cov_dir           "../covReport"
 set cov_ucdb          "${cov_dir}/cov_${test_name}.ucdb"
 set cov_report_prefix "${test_name}"
 set cov_use_viewcov   0

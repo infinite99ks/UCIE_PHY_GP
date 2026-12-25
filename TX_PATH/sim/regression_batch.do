@@ -23,7 +23,7 @@ set tests {
     sending_flit_non_active_test
 }
 
-set cov_dir   "../Coverage"
+set cov_dir   "../covReport"
 file mkdir $cov_dir
 set ucdb_list {}
 

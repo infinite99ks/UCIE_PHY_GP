@@ -14,7 +14,7 @@
 # ==============================================================================
 
 if {![info exists cov_dir]} {
-    set cov_dir "../Coverage"
+    set cov_dir "../covReport"
 }
 file mkdir $cov_dir
 

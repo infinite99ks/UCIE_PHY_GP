@@ -8,7 +8,11 @@ if {![file exists work]} {
 }
 
 # Set the UVM test to run
-set test_name "normal_flow_test"
+set test_name "debug_test"
+
+# Save transcript log for this test
+file mkdir ../logs
+transcript file "../logs/${test_name}.log"
 
 # Incremental compile (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
 vlog -incr -sv -f run.f
@@ -29,3 +33,7 @@ set cov_ucdb          "${cov_dir}/cov_${test_name}.ucdb"
 set cov_report_prefix "${test_name}"
 set cov_use_viewcov   0
 do coverage.do
+
+# Close test log file and restore default transcript
+transcript file "transcript"
+echo "  LOG  : ../logs/${test_name}.log"

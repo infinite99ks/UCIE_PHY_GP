@@ -32,7 +32,6 @@ nWaveLog/
 *.ucdb
 *.vdb/
 cov_work/
-coverage/
 covReport/
 urgReport/
 fcover.acdb

@@ -21,12 +21,12 @@ class ltsm_driver extends uvm_driver #(ltsm_seq_item);
   endtask
 
 
-  virtual task initialize ();
+  virtual task initialize (); // Does not use clocking block
     `uvm_info("INIT", "Initialize (time @0)", UVM_HIGH)
-    vif.driver_cb.i_tx_encoding <= ENC_RESET;
-    vif.driver_cb.i_lane_map_code <=  DEGRADE_TO_0_15_LANES; 
-    vif.driver_cb.i_halfrate <= DIFFERENTAIL_CLOCK;
-    vif.driver_cb.reset <= 1'b1;
+    vif.i_tx_encoding <= ENC_RESET;
+    vif.i_lane_map_code <=  DEGRADE_TO_0_15_LANES; 
+    vif.i_halfrate <= DIFFERENTAIL_CLOCK;
+    vif.reset <= 1'b1;
     @vif.driver_cb;         
   endtask
 

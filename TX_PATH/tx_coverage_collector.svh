@@ -252,7 +252,7 @@ class tx_coverage_collector extends uvm_component;
         cp_lane_state: coverpoint state_encodings {
             bins held_low_states[]   = { ENC_MBTRAIN_SPEEDIDLE , ENC_MBTRAIN_REPAIR , ENC_LINKINIT , ENC_PHYRETRAIN};
             bins tri_states[]        = { ENC_RESET , ENC_SBINIT , ENC_MBINIT_PARAM , ENC_MBINIT_CAL , ENC_MBTRAIN_TXSELFCAL , ENC_L1 , ENC_TRAINERROR};
-            bins action_states       = { ENC_MBINIT_REPAIRCLK_PAT_GEN, ENC_MBINIT_REPAIRVAL_PAT_GEN, ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN, ENC_RX_EYE_PAT_GEN, ENC_RXCLKCAL_CLK_SHIFT_OP };
+            bins action_states[]       = { ENC_MBINIT_REPAIRCLK_PAT_GEN, ENC_MBINIT_REPAIRVAL_PAT_GEN, ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN, ENC_RX_EYE_PAT_GEN, ENC_RXCLKCAL_CLK_SHIFT_OP };
             bins others[]            = default;
             }
 

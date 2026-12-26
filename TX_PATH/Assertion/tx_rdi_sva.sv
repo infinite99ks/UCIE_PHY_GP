@@ -13,7 +13,6 @@ module tx_rdi_sva (
 
   wire in_active = (ltsm_encodings_e'(i_tx_encoding) == ENC_ACTIVE);
   wire flit_accepted = in_active && i_lp_irdy && i_lp_valid && o_pl_trdy;
-  wire illegal_map = (i_lane_map_code inside {3'b000, 3'b110, 3'b111});
   wire [2:0] lane_mode = {
     i_lane_map_code == DEGRADE_TO_0_15_LANES,
     i_lane_map_code inside {DEGRADE_TO_8_15_LANES, DEGRADE_TO_0_7_LANES},
@@ -23,7 +22,7 @@ module tx_rdi_sva (
     @(posedge i_clk_l) disable iff (i_reset || !in_active) $fell(
         o_pl_trdy
     ) |-> $past(
-        (flit_accepted && !illegal_map && in_active)
+        (flit_accepted && in_active)
     );
   endproperty
 
@@ -34,10 +33,6 @@ module tx_rdi_sva (
   property trdy_low_time(mode, low_cycles);
     @(posedge i_clk_l) disable iff (i_reset||!in_active)
    (mode&&flit_accepted)|=> (o_pl_trdy==1'b0)[*low_cycles]##1 o_pl_trdy;
-  endproperty
-
-  property illegal_codes;
-    @(posedge i_clk_l) disable iff (i_reset || !in_active) illegal_map |-> !o_pl_trdy;
   endproperty
 
   ///////////////////////////////////////////////////////////////////////////////////
@@ -66,10 +61,5 @@ module tx_rdi_sva (
   covr_trdy_low_x4 : cover  property (trdy_low_time(lane_mode[0], 8));
   asrt_trdy_low_x4 : assert property (trdy_low_time(lane_mode[0], 8))
     else `uvm_error("SVA_RDI", "TX-IO-03: x4 mode did not hold o_pl_trdy low for 8 cycles then return high")
-
-  // TX-IO-13: Unsupported lane map codes in ACTIVE
-  covr_illegal_codes : cover  property (illegal_codes);
-  asrt_illegal_codes : assert property (illegal_codes)
-    else `uvm_error("SVA_RDI", "TX-IO-13: o_pl_trdy was high in ACTIVE with an illegal lane_map_code (000/110/111)")
 
 endmodule

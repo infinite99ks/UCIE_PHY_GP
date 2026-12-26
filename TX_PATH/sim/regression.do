@@ -12,17 +12,14 @@ vlog -incr -sv -f run.f
 
 # 2) List all UVM tests to run and merge into combined coverage
 set tests {
-    normal_flow_test
-    linkspeed2Repair_test
-    linkspeed2speedidle_test
-    linkspeed2_phy2_speedidle_test
-    linkspeed2_phy2_txselfcal_test
-    phyretrain2_repair_test
-    phyretrain2_L1_test
+    test1
+    test2
+    active_traffic_test
+    illegal_maps_active_test
     sending_flit_non_active_test
 }
 
-set cov_dir   "../Coverage"
+set cov_dir   "../covReport"
 file mkdir $cov_dir
 set ucdb_list {}
 

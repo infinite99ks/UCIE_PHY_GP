@@ -100,7 +100,6 @@ module top;
       .o_pl_trdy(o_pl_trdy),
       .i_tx_encoding(i_tx_encoding)
   );
-  */
   initial begin
     uvm_resource_db#(virtual ltsm_if)::set("*", "ltsm_vif", ltsm_if);
     uvm_resource_db#(virtual rdi_if)::set("*", "rdi_vif", rdi_if);

@@ -48,7 +48,6 @@ package tb_pkg;
   `include "RDI Agent/Sequences/rdi_base_seq.svh"
   `include "RDI Agent/Sequences/rdi_back2back_seq.svh"
   `include "RDI Agent/Sequences/rdi_handshake_seq.svh"
-  `include "RDI Agent/Sequences/rdi_illegal_map_seq.svh"
   `include "RDI Agent/Sequences/rdi_non_active_seq.svh"
   `include "RDI Agent/Sequences/rdi_single_flit_seq.svh"
   `include "RDI Agent/Sequences/rdi_timing_variants_seq.svh"
@@ -56,11 +55,10 @@ package tb_pkg;
   // 4. Sequencer Pool & Virtual Sequences (sqr_pool must precede env & test_base)
   `include "Virtual_Sequences/sqr_pool.svh"
   `include "Virtual_Sequences/vseq_base.svh"
-  `include "Virtual_Sequences/vseq8.svh"
-  `include "Virtual_Sequences/vseq9.svh"
+  `include "Virtual_Sequences/vseq1.svh"
 
   // 5. Coverage & Scoreboard (predictor/comparator before scoreboard)
-  `include "Coverage/tx_coverage_collector.svh"
+  `include "tx_coverage_collector.svh"
   `include "Scoreboard/active_flit_pkt.svh"
   `include "Scoreboard/sb_predictor.svh"
   `include "Scoreboard/sb_calc_rdi_exp.svh"

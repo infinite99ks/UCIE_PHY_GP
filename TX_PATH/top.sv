@@ -99,6 +99,59 @@ module top;
       .o_pl_trdy(o_pl_trdy),
       .i_tx_encoding(i_tx_encoding)
   );
+
+  bind tx_path tx_rdi_controller_sva #(
+      .MB_LANES(pNUM_LANES)
+  ) my_tx_rdi_controller_sva (
+      .i_clk_l            (i_clk_l),
+      .i_reset            (i_reset),
+      .i_lane_map_code    (i_lane_map_code),
+      .i_lp_irdy          (i_lp_irdy),
+      .i_lp_valid         (i_lp_valid),
+      .o_pl_trdy          (o_pl_trdy),
+      .i_tx_encoding      (i_tx_encoding),
+      .o_tx_lfsr_enable   (enable_lfsr),
+      .o_tx_lfsr_train    (train),
+      .o_data_pattern_type(sel_mux),
+      .o_pattern_type     (pattern_type),
+      .o_b2l_enable       (B2L_enable),
+      .fifo_wr_en         (w_en)
+  );
+
+  bind ucie_byte_to_lane tx_rdi_b2l_sva my_tx_rdi_b2l_sva (
+      .i_clk_l        (i_clk),
+      .i_reset        (i_reset),
+      .i_lane_map_code(i_lane_map_code),
+      .decoding       (decoding),
+      .x8_mode        (x8_mode),
+      .x4_mode        (x4_mode),
+      .reg_x16_out    (reg_x16_out),
+      .reg_x8_out     (reg_x8_out),
+      .reg_x4_out     (reg_x4_out),
+      .lane_out       (lane_out)
+  );
+
+  bind ucie_shift_register_b2l tx_b2l_sr_sva #(
+      .INPUT_WIDTH(INPUT_WIDTH)
+  ) my_tx_b2l_sr_sva (
+      .clk          (clk),
+      .rst          (rst),
+      .data_in      (data_in),
+      .data_in_valid(data_in_valid),
+      .data_out     (data_out),
+      .b2l_ready    (b2l_ready)
+  );
+
+  bind serializer tx_ser_sva my_tx_ser_sva (
+      .i_clk         (i_clk),
+      .i_reset       (i_reset),
+      .i_fifo_empty  (i_fifo_empty),
+      .o_fifo_rd_en  (o_fifo_rd_en),
+      .o_cur_msg_done(o_cur_msg_done),
+      .o_active      (o_active),
+      .state         (state),
+      .bit_counter   (bit_counter)
+  );
   initial begin
     uvm_resource_db#(virtual ltsm_if)::set("*", "ltsm_vif", ltsm_if);
     uvm_resource_db#(virtual rdi_if)::set("*", "rdi_vif", rdi_if);

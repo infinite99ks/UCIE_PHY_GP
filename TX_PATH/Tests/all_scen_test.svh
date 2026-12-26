@@ -1,0 +1,19 @@
+class all_scen_test extends test_base;
+    `uvm_component_utils(all_scen_test)
+
+    function new (string name, uvm_component parent);
+        super.new(name, parent);
+    endfunction
+    diff_scenarios scen[] ='{SCEN_1,SCEN_2,SCEN_3,SCEN_4,SCEN_5,SCEN_6,SCEN_7};
+
+    task run_phase(uvm_phase phase);
+        vseq_base vseq;
+        phase.raise_objection(this);
+        vseq= vseq_base::type_id::create("vseq");
+        foreach (scen[i]) begin
+            vseq.set_scenario(scen[i]);
+            repeat(2) vseq.start(null);
+        end    
+        phase.drop_objection(this);
+    endtask
+endclass

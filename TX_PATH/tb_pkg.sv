@@ -80,8 +80,8 @@ package tb_pkg;
   `include "Tests/linkspeed2_phy2_txselfcal_test.svh"
   `include "Tests/phyretrain2_repair_test.svh"
   `include "Tests/phyretrain2_L1_test.svh"
-  //`include "Tests/active_traffic_test.svh"
   `include "Tests/sending_flit_non_active_test.svh"
+  `include "Tests/all_scen_test.svh"
 
 endpackage
 

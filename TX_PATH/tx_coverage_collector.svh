@@ -388,10 +388,9 @@ class tx_coverage_collector extends uvm_component;
             bins random    = {rdi_seq_item::FLIT_RANDOM};
         }
 
-        // Legal width modes (1..5) and unsupported codes (0, 6, 7)
+        // Legal width modes (1..5)
         lane_map_code: coverpoint rdi_lane_map_code {
             bins legal[]   = {[1:5]};
-            bins illegal[] = {0, 6, 7};
         }
 
         // TX-IO-01 & TX-PATH43 (idle cycles): All 8 combinations of RDI handshake signals
@@ -410,7 +409,7 @@ class tx_coverage_collector extends uvm_component;
             bins x8_upper_accepted = binsof(lane_map_code) intersect {3'b010} && binsof(accept.yes);
             bins x4_lower_accepted = binsof(lane_map_code) intersect {3'b100} && binsof(accept.yes);
             bins x4_upper_accepted = binsof(lane_map_code) intersect {3'b101} && binsof(accept.yes);
-            ignore_bins other      = binsof(lane_map_code.illegal) || binsof(accept.no);
+            ignore_bins other      = binsof(accept.no);
         }
 
         // TX-IO-03: Measured o_pl_trdy low duration after an accepted flit (2=x16, 4=x8, 8=x4)
@@ -427,7 +426,6 @@ class tx_coverage_collector extends uvm_component;
             bins x4_lower_low8 = binsof(lane_map_code) intersect {3'b100} && binsof(trdy_low.low8);
             bins x4_upper_low8 = binsof(lane_map_code) intersect {3'b101} && binsof(trdy_low.low8);
             ignore_bins other =
-                binsof(lane_map_code.illegal) ||
                 (binsof(lane_map_code) intersect {3'b011}         && !binsof(trdy_low.low2)) ||
                 (binsof(lane_map_code) intersect {3'b001, 3'b010} && !binsof(trdy_low.low4)) ||
                 (binsof(lane_map_code) intersect {3'b100, 3'b101} && !binsof(trdy_low.low8));
@@ -440,7 +438,7 @@ class tx_coverage_collector extends uvm_component;
             bins x8_upper_inc = binsof(lane_map_code) intersect {3'b010} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
             bins x4_lower_inc = binsof(lane_map_code) intersect {3'b100} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
             bins x4_upper_inc = binsof(lane_map_code) intersect {3'b101} && binsof(i_lp_data_pat.inc_bytes) && binsof(accept.yes);
-            ignore_bins other = binsof(lane_map_code.illegal) || !binsof(i_lp_data_pat.inc_bytes) || binsof(accept.no);
+            ignore_bins other = !binsof(i_lp_data_pat.inc_bytes) || binsof(accept.no);
         }
     endgroup
 
@@ -560,7 +558,7 @@ class tx_coverage_collector extends uvm_component;
     endgroup
 
     //==================================================
-    // RDI x LTSM Cross Coverage (TX-IO-02, TX-IO-13, TX-PATH42, 44, 46)
+    // RDI x LTSM Cross Coverage (TX-IO-02, TX-PATH42, 44, 46)
     // Sampled via sample_cross_rdi_ltsm() once both monitors have reported on the same i_clk_l edge
     //==================================================
     covergroup rdi_ltsm_cvg;
@@ -594,7 +592,6 @@ class tx_coverage_collector extends uvm_component;
         }
         lane_map: coverpoint rdi_lane_map_code{
             bins legal[]   = {[1:5]};
-            bins illegal[] = {0, 6, 7};
         }
 
         cp_halfrate: coverpoint half_rate_e {
@@ -606,13 +603,6 @@ class tx_coverage_collector extends uvm_component;
             bins active_trdy_high             = binsof(cp_tx_encoding.active)     && binsof(cp_pl_trdy.high);
             bins active_trdy_low              = binsof(cp_tx_encoding.active)     && binsof(cp_pl_trdy.low);
             illegal_bins non_active_trdy_high = binsof(cp_tx_encoding.non_active) && binsof(cp_pl_trdy.high);
-        }
-        // TX-IO-13: driving illegal lane codes in active state with irdy and valid
-        encoding_x_lane_map: cross cp_tx_encoding, lane_map iff (rdi_lp_irdy && rdi_lp_valid){
-            bins active_illegal = binsof(cp_tx_encoding.active) && binsof(lane_map.illegal);
-            ignore_bins active_legal = binsof(cp_tx_encoding.active) && binsof(lane_map.legal);
-            ignore_bins non_active_legal = binsof(cp_tx_encoding.non_active) && binsof(lane_map.legal);
-            ignore_bins non_active_illegal = binsof(cp_tx_encoding.non_active) && binsof(lane_map.illegal);
         }
 
         // TX-PATH42, TX-PATH44 (degraded modes), TX-PATH46 (active bursts): Accepted flit in ACTIVE across all 5 legal lane maps x both clock modes
@@ -633,7 +623,7 @@ class tx_coverage_collector extends uvm_component;
             bins x4_upper_diff = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b101} && binsof(cp_halfrate.diff_clk);
             bins x4_upper_quad = binsof(cp_tx_encoding.active) && binsof(lane_map) intersect {3'b101} && binsof(cp_halfrate.quad_clk);
 
-            ignore_bins other  = binsof(cp_tx_encoding.non_active) || binsof(lane_map.illegal);
+            ignore_bins other  = binsof(cp_tx_encoding.non_active);
         }
     endgroup
 

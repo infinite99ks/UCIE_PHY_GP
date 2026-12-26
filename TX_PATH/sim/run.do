@@ -1,21 +1,31 @@
-# Clean previous simulation and work library
+# ==============================================================================
+# Single-Test Simulation & Coverage Script (sim/run.do)
+# ==============================================================================
 quit -sim
-if {[file exists work]} {
-    vdel -all -lib work
+
+if {![file exists work]} {
+    vlib work
 }
-vlib work
 
-# Compile all files using run.f
-vlog -cover sbceft -sv -mfcu -f run.f
+# Set the UVM test to run
+set test_name "test1"
 
-# Launch simulation (change +UVM_TESTNAME or +UVM_VERBOSITY as needed)
-vsim -coverage -voptargs=+acc work.top +UVM_TESTNAME=test1 +UVM_VERBOSITY=UVM_MEDIUM
+# Incremental compile (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
+vlog -incr -sv -f run.f
 
-# Add top-level and interface waveforms
-add wave /top/*
-add wave /top/ltsm_if/*
-add wave /top/rdi_if/*
-add wave /top/link_if/*
+# Launch simulation with code coverage scoped ONLY to DUT (/top/Tx_Wrapper/dut.) and SVA debug
+vsim -assertdebug -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
+
+# Load organized waveforms
+do wave.do
 
 # Run until UVM objections drop
 run -all
+
+# Apply exclusions, save UCDB, and generate TXT + HTML coverage reports
+# (keeps simulation & waveforms open)
+set cov_dir           "../covReport"
+set cov_ucdb          "${cov_dir}/cov_${test_name}.ucdb"
+set cov_report_prefix "${test_name}"
+set cov_use_viewcov   0
+do coverage.do

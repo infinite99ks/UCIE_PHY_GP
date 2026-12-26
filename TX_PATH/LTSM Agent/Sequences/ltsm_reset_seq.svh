@@ -1,3 +1,8 @@
+// ---------------------------------------------------------------------------
+// ltsm_reset_seq
+// Drives ENC_RESET with reset asserted until o_tx_done == 1, and resets shared
+// LTSM state (`last_map_code` -> full x16, `train_error` -> 0) for a new run.
+// ---------------------------------------------------------------------------
 class ltsm_reset_seq extends ltsm_base_sequence;
   `uvm_object_utils(ltsm_reset_seq)
 
@@ -6,10 +11,13 @@ class ltsm_reset_seq extends ltsm_base_sequence;
   endfunction
 
   task body;
+  
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
     ltsm_seq_item rsp;
     bit tx_flag=0;
+    // Reset shared LTSM state before starting a new bring-up flow
     last_map_code = DEGRADE_TO_0_15_LANES;
+    train_error   = 1'b0; 
     `uvm_info(get_type_name(), "Starting RESET state", UVM_MEDIUM)
     while (!tx_flag)begin
     do_item(tr);
@@ -18,6 +26,7 @@ class ltsm_reset_seq extends ltsm_base_sequence;
         tx_flag = 1'b1;
       end
     end
+
     `uvm_info(get_type_name(),
               $sformatf("RESET complete: o_tx_done=%0b", rsp.o_tx_done),
               UVM_MEDIUM)

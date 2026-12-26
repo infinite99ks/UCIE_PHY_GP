@@ -1,3 +1,11 @@
+// ---------------------------------------------------------------------------
+// ltsm_sbinit_to_mbinit_seq
+// Drives initial link bring-up from SBINIT through all MBINIT substates:
+// SBINIT -> MBINIT.PARAM -> CAL -> REPAIRCLK -> REPAIRVAL -> REVERSAL -> REPAIRMB.
+// - Optionally applies lane reversal in MBINIT.REVERSAL (`do_reversal()`).
+// - Runs TX point tests in MBINIT.REPAIRMB, optionally degrades lanes (`do_deg()`),
+//   and sets `train_error = 1` + exits early if `DEGRADE_NOT_POSSIBLE` is chosen.
+// ---------------------------------------------------------------------------
 class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
     `uvm_object_utils(ltsm_sbinit_to_mbinit_seq)
 
@@ -46,6 +54,7 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
             $sformatf("Running target encoding: %0s", target_enc.name()), UVM_MEDIUM)
             send_enc(target_enc);
 
+            // Optional lane reversal: apply reversal and re-send per-lane ID pattern
             if (target_enc==ENC_REVERSAL_RESULT_HND)begin
                 if(do_reversal()) begin
                     send_enc(ENC_MBINIT_REVERSAL_APPLY);
@@ -53,6 +62,7 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
                 end
             end 
             
+            // MBINIT.REPAIRMB: run initial TX point tests, then optionally apply lane degrade
             if (target_enc ==ENC_MBINIT_REPAIRMB) begin
                ltsm_encodings_e before_deg_q[$] = tx_point_tests_q;
 
@@ -61,11 +71,19 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
                 end
 
                 if(do_deg()) begin
-                   ltsm_encodings_e after_deq_q[$] = tx_point_tests_q;
-                    rand_map_code();
+                    ltsm_encodings_e after_deg_q[$] = tx_point_tests_q;
+                    // Randomize lane_map_code using the MBINIT.REPAIRMB constraint BEFORE
+                    // driving APPLY_DEGRADE so the DUT latches the new degraded lane mask.
+                    rand_map_code(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
                     send_enc(ENC_MBINIT_REPAIRMB_APPLY_DEGRADE);
-                    while(after_deq_q.size() > 0) begin
-                    send_enc(after_deq_q.pop_front());
+                    // If degradation is not possible (3'b000), abort to TRAINERROR
+                    // instead of continuing into post-degrade point tests / MBTRAIN.
+                    if (last_map_code == DEGRADE_NOT_POSSIBLE) begin
+                        train_error = 1'b1;
+                        return;
+                    end
+                    while(after_deg_q.size() > 0) begin
+                        send_enc(after_deg_q.pop_front());
                     end
                 end
 

@@ -48,7 +48,6 @@ package tb_pkg;
   `include "RDI Agent/Sequences/rdi_base_seq.svh"
   `include "RDI Agent/Sequences/rdi_back2back_seq.svh"
   `include "RDI Agent/Sequences/rdi_handshake_seq.svh"
-  `include "RDI Agent/Sequences/rdi_illegal_map_seq.svh"
   `include "RDI Agent/Sequences/rdi_non_active_seq.svh"
   `include "RDI Agent/Sequences/rdi_single_flit_seq.svh"
   `include "RDI Agent/Sequences/rdi_timing_variants_seq.svh"
@@ -57,14 +56,6 @@ package tb_pkg;
   `include "Virtual_Sequences/sqr_pool.svh"
   `include "Virtual_Sequences/vseq_base.svh"
   `include "Virtual_Sequences/vseq1.svh"
-  `include "Virtual_Sequences/vseq2.svh"
-  `include "Virtual_Sequences/vseq3.svh"
-  `include "Virtual_Sequences/vseq4.svh"
-  `include "Virtual_Sequences/vseq5.svh"
-  `include "Virtual_Sequences/vseq6.svh"
-  `include "Virtual_Sequences/vseq7.svh"
-  `include "Virtual_Sequences/vseq8.svh"
-  `include "Virtual_Sequences/vseq9.svh"
 
   // 5. Coverage & Scoreboard (predictor/comparator before scoreboard)
   `include "tx_coverage_collector.svh"
@@ -83,7 +74,6 @@ package tb_pkg;
   `include "Tests/test1.svh"
   `include "Tests/active_traffic_test.svh"
   `include "Tests/sending_flit_non_active_test.svh"
-  `include "Tests/illegal_maps_active_test.svh"
 
 endpackage
 

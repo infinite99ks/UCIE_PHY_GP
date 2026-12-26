@@ -126,4 +126,14 @@ package ltsm_shared_pkg;
         QUADRATURE_CLOCK   = 1'b0
     } half_rate_enable_e;
 
+    typedef enum logic [2:0] {
+        SCEN_1 = 3'b001,
+        SCEN_2 = 3'b010,
+        SCEN_3 = 3'b011,
+        SCEN_4 = 3'b100,
+        SCEN_5 = 3'b101,
+        SCEN_6 = 3'b110,
+        SCEN_7 = 3'b111
+    } diff_scenarios;
+
 endpackage 

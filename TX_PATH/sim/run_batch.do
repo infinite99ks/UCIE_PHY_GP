@@ -13,8 +13,8 @@ if {![file exists work]} {
 # Set the UVM test to run
 set test_name "debug_test"
 
-# Incremental compile (DUT-only code coverage enabled in vsim/vopt)
-vlog -incr -sv -f run.f
+# Full compile with -mfcu (DUT-only code coverage enabled in vsim/vopt)
+vlog -sv -mfcu -f run.f
 
 # Launch simulation in command-line mode (no wave.do)
 vsim -c -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM

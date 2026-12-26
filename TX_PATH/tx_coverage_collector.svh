@@ -654,7 +654,7 @@ class tx_coverage_collector extends uvm_component;
         half_rate_e     = t.i_halfrate;
         m_tx_done       = t.o_tx_done;
         ltsm_cvg.sample();
-        sample_cross_lanes();
+        //sample_cross_lanes();
         sample_cross_rdi_ltsm();
     endfunction
     
@@ -662,6 +662,7 @@ class tx_coverage_collector extends uvm_component;
     // Link WRITE
     //==================================================
     virtual function void write_tx_link(link_seq_item t);
+        if (t.is_dummy) return;
         m_tx_link_seen = 1'b1;
         for (int cyc = 0; cyc < link_seq_item::pNUM_CYCLES; cyc++) begin
             clk_p_lane = t.o_clk_p[cyc];

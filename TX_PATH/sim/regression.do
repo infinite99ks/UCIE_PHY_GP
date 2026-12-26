@@ -7,8 +7,8 @@ if {![file exists work]} {
     vlib work
 }
 
-# 1) Incremental compile (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
-vlog -incr -sv -f run.f
+# 1) Full compile once at start with -mfcu (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
+vlog -sv -mfcu -f run.f
 
 # 2) List all UVM tests to run and merge into combined coverage
 set tests {

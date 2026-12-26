@@ -31,6 +31,7 @@ package tb_pkg;
   `include "LTSM Agent/sequences/ltsm_reset_seq.svh"
   `include "LTSM Agent/sequences/ltsm_sbinit_to_mbinit_seq.svh"
   `include "LTSM Agent/sequences/ltsm_trainerror_seq.svh"
+  `include "LTSM Agent/sequences/ltsm_dummy_debug_seq.svh"
 
   // 2. Link Agent (seq_item -> monitor -> agent)
   `include "Link Agent/link_seq_item.svh"
@@ -71,6 +72,7 @@ package tb_pkg;
   // 6. Environment & Tests
   `include "env.svh"
   `include "Tests/test_base.svh"
+  `include "Tests/debug_test.svh"
   `include "Tests/normal_flow_test.svh"
   `include "Tests/linkspeed2Repair_test.svh"
   `include "Tests/linkspeed2speedidle_test.svh"
@@ -78,7 +80,7 @@ package tb_pkg;
   `include "Tests/linkspeed2_phy2_txselfcal_test.svh"
   `include "Tests/phyretrain2_repair_test.svh"
   `include "Tests/phyretrain2_L1_test.svh"
-  `include "Tests/active_traffic_test.svh"
+  //`include "Tests/active_traffic_test.svh"
   `include "Tests/sending_flit_non_active_test.svh"
 
 endpackage

@@ -14,8 +14,8 @@ set test_name "debug_test"
 file mkdir ../logs
 transcript file "../logs/${test_name}.log"
 
-# Incremental compile (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
-vlog -incr -sv -f run.f
+# Full compile with -mfcu (no -cover here; DUT-only code coverage is enabled in vsim/vopt)
+vlog -sv -mfcu -f run.f
 
 # Launch simulation with code coverage scoped ONLY to DUT (/top/Tx_Wrapper/dut.) and SVA debug
 vsim -assertdebug -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM

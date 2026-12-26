@@ -19,7 +19,7 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
         iterations_counter = 0;
     end
 
-    // 3) Reset / latch persistent DUT state (matches tx_controller always_ff)
+    // 3) Reset persistent DUT state & update parent state
     if (ltsm_tr.reset || current_enc == ENC_RESET) begin
         parent_state_enc = ENC_RESET;
         reversal_applied = 1'b0;
@@ -27,42 +27,43 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
         latched_map_code = DEGRADE_TO_0_15_LANES;
     end 
     else begin
-        
-        //4) Update Parent State
+        // 4) Update Parent State
         if(is_parent_state(current_enc)) parent_state_enc = current_enc;
-
-        if (current_enc == ENC_MBINIT_REVERSAL_APPLY)
-            reversal_applied = 1'b1;
-
-        if ((current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE ||
-            current_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE) &&
-            (map_code != DEGRADE_NOT_POSSIBLE)) begin
-            
-            degrade_applied  = 1'b1;
-            latched_map_code = map_code;
-        end
     end
     
-    //5) Calc Impedance Values
+    // 5) Calc Impedance Values
     calc_impedance(expected);
 
-    //6) Calc pattern
+    // 6) Calc pattern
     if (!ltsm_tr.reset)
         calc_pattern(ltsm_tr, expected);
     else
         expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
 
-    //7) reverse lanes if reversal was applied
+    // 7) Reverse lanes if reversal was already applied on a prior cycle
     if(reversal_applied) begin
         apply_reversal(expected);
     end
 
-    //8) degrade lanes if was degraded
+    // 8) Degrade lanes if degrade was already applied on a prior cycle
     if(degrade_applied) begin
-            apply_degrade(latched_map_code, expected);
+        apply_degrade(latched_map_code, expected);
     end
 
-    //9) Store previous values in static vars
+    // 9) Update registered state at the END (models always_ff @(posedge i_clk_l) at t1)
+    if (!ltsm_tr.reset && current_enc != ENC_RESET) begin
+        if (current_enc == ENC_MBINIT_REVERSAL_APPLY)
+            reversal_applied = 1'b1;
+
+        if ((current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE ||
+             current_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE) &&
+            (map_code != DEGRADE_NOT_POSSIBLE)) begin
+            degrade_applied  = 1'b1;
+            latched_map_code = map_code;
+        end
+    end
+
+    // 10) Store previous values in static vars
     prev_state_enc = current_enc;
     o_clk_p = expected.o_clk_p;
     o_clk_n = expected.o_clk_n;

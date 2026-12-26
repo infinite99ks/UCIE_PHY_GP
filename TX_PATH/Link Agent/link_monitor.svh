@@ -35,7 +35,8 @@ class link_monitor extends uvm_monitor;
 
 	task run_phase(uvm_phase phase);
 		link_seq_item tr;
-		@(posedge ltsm_vif.i_clk_l); 
+		@(posedge ltsm_vif.i_clk_l); // Active region of t0
+		@link_vif.cb1;               // Observed region of t0 (0 ps: skips t0 so cyc=63 is t0+1 dclk)
 		//---------------------------------------
 		forever begin
 		sample_dut(tr);
@@ -43,74 +44,22 @@ class link_monitor extends uvm_monitor;
 		end
 	endtask
 
-
 	task sample_dut (output link_seq_item tr);
-		link_seq_item t;
-		bit bit0_sampled = 1'b0;
-		t = link_seq_item::type_id::create("t");
+		link_seq_item t = link_seq_item::type_id::create("t");
 
+		// Wait for the 1st i_dclk edge of [t0, t1] (past Tdrive_ltsm = 12.5ps)
+		// This edge IS cyc = 63, and ltsm_vif.i_tx_encoding already holds B.
+		@link_vif.cb1;
 		cur_enc = ltsm_encodings_e'(ltsm_vif.i_tx_encoding);
 
-		// Absorb startup latency when entering a pattern state;
-		// re-align to posedge i_clk_l and flush deferred dummies on pattern exit.
 		if (cur_enc != prev_enc) begin
-			int skipped = 0;
-			case (cur_enc)
-				ENC_MBINIT_REPAIRCLK_PAT_GEN: begin
-					@link_vif.cb1;
-					while ((link_vif.cb1.o_clk_p !== 1'b1) &&
-							(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == cur_enc) &&
-							!ltsm_vif.reset) begin
-						skipped++;
-						if (skipped == link_seq_item::pNUM_CYCLES) begin
-							dummy_count++;
-							skipped = 0;
-						end
-						@link_vif.cb1;
-					end
-					if (skipped > 0) shifted = 1'b1;
-					bit0_sampled = 1'b1;
-				end
-
-				ENC_MBINIT_REPAIRVAL_PAT_GEN,
-				ENC_MBINIT_REVERSAL_PER_LANE,
-				ENC_TX_EYE_PAT_GEN,
-				ENC_RX_EYE_PAT_GEN: begin
-					@link_vif.cb1;
-					while ((link_vif.cb1.o_valid !== 1'b1) &&
-							(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == cur_enc) &&
-							!ltsm_vif.reset) begin
-						skipped++;
-						if (skipped == link_seq_item::pNUM_CYCLES) begin
-							dummy_count++;
-							skipped = 0;
-						end
-						@link_vif.cb1;
-					end
-					if (skipped > 0) shifted = 1'b1;
-					bit0_sampled = 1'b1;
-				end
-
-				default: begin
-					// Non-pattern states (RESET, idle, impedance check): sample immediately
-					if (shifted) begin
-						@(posedge ltsm_vif.i_clk_l); // snap back to exact posedge i_clk_l
-						dummy_count++;               // 1 cycle for (skipped + remaining = 64)
-						shifted = 1'b0;
-						cur_enc = ltsm_encodings_e'(ltsm_vif.i_tx_encoding);
-					end
-					repeat (dummy_count) send_dummy(); // drain excess exp_tr items in comparator
-					dummy_count  = 0;
-					bit0_sampled = 1'b0;
-				end
-			endcase
-
+			absorb_latency(cur_enc);
 			prev_enc = cur_enc;
 		end
 
-		// Group 64 i_dclk beats into 1 link_seq_item
+		// Group 64 i_dclk beats into 1 link_seq_item (cyc = 63 reuses the edge above)
 		for (int cyc = link_seq_item::pNUM_CYCLES - 1; cyc >= 0; cyc--) begin
-			if (!(cyc == 63 && bit0_sampled))
+			if (cyc < (link_seq_item::pNUM_CYCLES - 1))
 				@link_vif.cb1;
 
 			t.o_data_out[cyc] = link_vif.cb1.o_data_out;
@@ -126,4 +75,55 @@ class link_monitor extends uvm_monitor;
 		tr = t;
 		`uvm_info("sample_dut", tr.convert2string(), UVM_FULL)
 	endtask
+
+	task absorb_latency(inout ltsm_encodings_e enc);
+		int skipped = 0;
+
+		case (enc)
+			ENC_MBINIT_REPAIRCLK_PAT_GEN: begin
+				while ((link_vif.cb1.o_clk_p !== 1'b1) &&
+						(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == enc) &&
+						!ltsm_vif.reset) begin
+					skipped++;
+					if (skipped == link_seq_item::pNUM_CYCLES) begin
+						dummy_count++;
+						skipped = 0;
+					end
+					@link_vif.cb1;
+				end
+				if (skipped > 0) shifted = 1'b1;
+			end
+
+			ENC_MBINIT_REPAIRVAL_PAT_GEN,
+			ENC_MBINIT_REVERSAL_PER_LANE,
+			ENC_TX_EYE_PAT_GEN,
+			ENC_RX_EYE_PAT_GEN: begin
+				while ((link_vif.cb1.o_valid !== 1'b1) &&
+						(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == enc) &&
+						!ltsm_vif.reset) begin
+					skipped++;
+					if (skipped == link_seq_item::pNUM_CYCLES) begin
+						dummy_count++;
+						skipped = 0;
+					end
+					@link_vif.cb1;
+				end
+				if (skipped > 0) shifted = 1'b1;
+			end
+
+			default: begin
+				if (shifted) begin
+					@(posedge ltsm_vif.i_clk_l); // Active region of new posedge i_clk_l
+					@link_vif.cb1;               // Observed region of new posedge i_clk_l (0 ps)
+					@link_vif.cb1;               // 1st i_dclk edge of re-aligned window (cyc = 63)
+					dummy_count++;               // accounts for the 1 combined alignment cycle
+					shifted = 1'b0;
+					enc = ltsm_encodings_e'(ltsm_vif.i_tx_encoding);
+				end
+				repeat (dummy_count) send_dummy();
+				dummy_count = 0;
+			end
+		endcase
+	endtask
+
 endclass

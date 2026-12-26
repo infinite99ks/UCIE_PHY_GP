@@ -1,5 +1,5 @@
 `include "CYCLE.sv"
-`define Tdrive_ltsm #(0.2*(`CYCLE_16G * 64))
+`define Tdrive_ltsm #(0.2*`CYCLE_16G)
 interface ltsm_if(input logic i_clk_l);
     import ltsm_shared_pkg::*;
     logic reset;

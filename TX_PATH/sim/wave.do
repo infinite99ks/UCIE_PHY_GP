@@ -12,9 +12,9 @@ add wave -noupdate -expand -group {Clocks & Reset} /top/clk_l
 add wave -noupdate -expand -group {Clocks & Reset} /top/ltsm_if/reset
 
 # --- 2) LTSM Interface (with Symbolic Enum State Names) ---
-add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/tx_enc
-add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/parent_main_state
-add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/map_code
+# add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/tx_enc
+# add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/parent_main_state
+# add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/map_code
 add wave -noupdate -expand -group {LTSM Interface} -radix hex    /top/ltsm_if/i_tx_encoding
 add wave -noupdate -expand -group {LTSM Interface} -radix binary /top/ltsm_if/i_lane_map_code
 add wave -noupdate -expand -group {LTSM Interface}               /top/ltsm_if/i_halfrate

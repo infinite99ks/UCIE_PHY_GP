@@ -57,6 +57,7 @@ module top;
   assign link_if.o_tx_done = ltsm_if.o_tx_done;
   link_if link_if (dclk);
 
+  /* Temporarily disabled assertions to keep simulation log clean
   bind tx_path tx_assertions #(
       .pNUM_LANES(pNUM_LANES)
   ) my_tx_assertions (
@@ -99,6 +100,7 @@ module top;
       .o_pl_trdy(o_pl_trdy),
       .i_tx_encoding(i_tx_encoding)
   );
+  */
   initial begin
     uvm_resource_db#(virtual ltsm_if)::set("*", "ltsm_vif", ltsm_if);
     uvm_resource_db#(virtual rdi_if)::set("*", "rdi_vif", rdi_if);

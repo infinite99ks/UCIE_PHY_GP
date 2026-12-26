@@ -15,10 +15,13 @@ class ltsm_reset_seq extends ltsm_base_sequence;
     ltsm_seq_item tr = ltsm_seq_item::type_id::create("tr");
     ltsm_seq_item rsp;
     bit tx_flag=0;
-    // Reset shared LTSM state before starting a new bring-up flow
+    // Reset shared LTSM state and pick a clock mode (HR or QR) for the upcoming scenario
     last_map_code = DEGRADE_TO_0_15_LANES;
-    train_error   = 1'b0; 
-    `uvm_info(get_type_name(), "Starting RESET state", UVM_MEDIUM)
+    train_error   = 1'b0;
+    rand_halfrate();
+    `uvm_info(get_type_name(),
+              $sformatf("Starting RESET state (clock mode: %0s)", cur_halfrate.name()),
+              UVM_MEDIUM)
     while (!tx_flag)begin
     do_item(tr);
     get_response(rsp);
@@ -35,7 +38,12 @@ class ltsm_reset_seq extends ltsm_base_sequence;
   task do_item (ltsm_seq_item tr);
     `uvm_info(get_type_name(), "executing ltsm_reset_seq ",UVM_MEDIUM)
     start_item(tr);
-    if (!(tr.randomize() with {tr.i_tx_encoding == ENC_RESET; tr.reset == 1'b1;}))
+    if (!(tr.randomize() with {
+        tr.i_tx_encoding   == ENC_RESET;
+        tr.reset           == 1'b1;
+        tr.i_lane_map_code == last_map_code;
+        tr.i_halfrate      == cur_halfrate;
+    }))
         `uvm_fatal(get_type_name(), "ltsm_reset_seq randomization failed")
     `uvm_info(get_type_name(), tr.input2string(),UVM_MEDIUM)
     finish_item(tr);

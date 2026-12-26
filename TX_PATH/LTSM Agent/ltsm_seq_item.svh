@@ -88,8 +88,12 @@ class ltsm_seq_item extends uvm_sequence_item;
    }
   }
   
+  // Soft 50/50 default; sequences hold a fixed cur_halfrate per scenario via inline constraint
   constraint HALF_RATE_c {
-    i_halfrate == DIFFERENTAIL_CLOCK ;
+    soft i_halfrate dist {
+      DIFFERENTAIL_CLOCK :/ 50,
+      QUADRATURE_CLOCK   :/ 50
+    };
   }
 
   constraint LTSM_Encodings_c {

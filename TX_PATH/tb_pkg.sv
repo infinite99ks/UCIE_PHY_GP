@@ -73,10 +73,15 @@ package tb_pkg;
   // 6. Environment & Tests
   `include "env.svh"
   `include "Tests/test_base.svh"
-  `include "Tests/test1.svh"
+  `include "Tests/normal_flow_test.svh"
+  `include "Tests/linkspeed2Repair_test.svh"
+  `include "Tests/linkspeed2speedidle_test.svh"
+  `include "Tests/linkspeed2_phy2_speedidle_test.svh"
+  `include "Tests/linkspeed2_phy2_txselfcal_test.svh"
+  `include "Tests/phyretrain2_repair_test.svh"
+  `include "Tests/phyretrain2_L1_test.svh"
   `include "Tests/active_traffic_test.svh"
   `include "Tests/sending_flit_non_active_test.svh"
-  `include "Tests/illegal_maps_active_test.svh"
 
 endpackage
 

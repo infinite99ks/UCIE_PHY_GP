@@ -140,7 +140,7 @@ function void sb_comparator::check_active_clk(logic act_clk_p, logic act_clk_n, 
             if (in_flit) flit_err_cnt++;
         end
         prev_clk_p    = act_clk_p;
-        clk_ref_valid = 1'b1;
+        if (act_clk_p === 1'b1) clk_ref_valid = 1'b1;
     end else begin
         logic [1:0] cur_quad = {act_clk_p, act_clk_n};
         logic [1:0] exp_quad;
@@ -165,6 +165,6 @@ function void sb_comparator::check_active_clk(logic act_clk_p, logic act_clk_n, 
             if (in_flit) flit_err_cnt++;
         end
         prev_quad     = cur_quad;
-        clk_ref_valid = 1'b1;
+        if (cur_quad !== 2'b00) clk_ref_valid = 1'b1;
     end
 endfunction

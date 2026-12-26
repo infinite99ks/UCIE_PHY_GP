@@ -16,6 +16,7 @@ class ltsm_monitor extends uvm_monitor;
 
   task run_phase(uvm_phase phase);
     ltsm_seq_item tr;
+    @vif.monitor_cb;
     forever begin
       sample_dut(tr);
       ap.write(tr);

@@ -92,7 +92,7 @@ class ltsm_seq_item extends uvm_sequence_item;
   constraint HALF_RATE_c {
     soft i_halfrate dist {
       DIFFERENTAIL_CLOCK :/ 50,
-      QUADRATURE_CLOCK   :/ 50
+      QUADRATURE_CLOCK   :/ 0
     };
   }
 

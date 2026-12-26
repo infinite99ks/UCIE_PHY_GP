@@ -23,6 +23,7 @@ class link_seq_item extends uvm_sequence_item;
 	logic [pNUM_CYCLES-1:0]                 o_tx_done;
 	logic [pNUM_CYCLES-1:0] 				i_reset;
 	logic [pNUM_CYCLES-1:0] 				in_active;
+	bit 									is_dummy;
 
 	function new (string name="link_seq_item");
 		super.new(name);
@@ -54,6 +55,10 @@ class link_seq_item extends uvm_sequence_item;
 		o_track     = tr.o_track;
 		o_valid     = tr.o_valid;
 		o_tx_done   = tr.o_tx_done;
+
+		i_reset     = tr.i_reset;
+		in_active     = tr.in_active;
+		is_dummy     = tr.is_dummy;
 	endfunction
 
 	function bit do_compare(uvm_object rhs, uvm_comparer comparer);

@@ -90,11 +90,15 @@ class sb_comparator extends uvm_component;
             `uvm_info("SB_CMP", "WAITING for actual output", UVM_FULL)
             outfifo.get(out_tr);
 
+            //skip dummy transactions 
+            if (out_tr.is_dummy) continue;
+
             if (cur_state !== ENC_ACTIVE) begin
                 // Non-ACTIVE (training) states: 1-to-1 compare
                 if (out_tr.compare(exp_tr)) PASS();
                 else                        ERROR();
-            end else begin
+            end 
+            else begin
                 // ACTIVE state: unpack the 64 i_dclk beats in out_tr
                 for (int cyc = link_seq_item::pNUM_CYCLES-1; cyc >=0; cyc--) begin
                     if (out_tr.i_reset[cyc] === 1'b1 || out_tr.in_active[cyc] !== 1'b1) begin

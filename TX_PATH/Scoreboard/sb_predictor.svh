@@ -20,13 +20,14 @@ class sb_predictor extends uvm_component;
   uvm_analysis_port #(link_seq_item) results_ap;
 
   // Persistent predictor state
-  ltsm_encodings_e prev_state_enc;
-  ltsm_encodings_e parent_state_enc;
+  ltsm_encodings_e prev_state_enc = ENC_RESET;
+  ltsm_encodings_e parent_state_enc = ENC_RESET;
   ltsm_seq_item prev_tr;
 
-  ltsm_encodings_e cur_state_enc;
+  ltsm_encodings_e cur_state_enc = ENC_RESET;
   ltsm_map_encodings_e cur_map_code;
   //half_rate_enable_e cur_halfrate;
+  ltsm_map_encodings_e latched_map_code = DEGRADE_TO_0_15_LANES;
 
   bit reversal_applied = 1'b0;
   bit degrade_applied = 1'b0;

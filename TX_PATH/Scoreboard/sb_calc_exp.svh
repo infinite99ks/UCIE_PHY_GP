@@ -13,56 +13,63 @@ function link_seq_item sb_predictor::sb_calc_exp(ltsm_seq_item ltsm_tr);
     //---------------------------
     `uvm_info("CALC #1", ltsm_tr.convert2string(), UVM_FULL)
 
-    //2) if new state enc -> reset pattern counter
-    //if(ltsm_tr.do_deep_compare(prev_tr))
-    if(ltsm_tr.reset || prev_state_enc != current_enc) begin
-        pattern_counter = 0;
+     // 2) Reset counters on reset or state change
+    if (ltsm_tr.reset || prev_state_enc != current_enc) begin
+        pattern_counter    = 0;
         iterations_counter = 0;
+    end
 
-        if(ltsm_tr.reset || current_enc == ENC_RESET) begin
-            reversal_applied = 1'b0;
-            degrade_applied = 1'b0;
-        end
+    // 3) Reset / latch persistent DUT state (matches tx_controller always_ff)
+    if (ltsm_tr.reset || current_enc == ENC_RESET) begin
+        parent_state_enc = ENC_RESET;
+        reversal_applied = 1'b0;
+        degrade_applied  = 1'b0;
+        latched_map_code = DEGRADE_TO_0_15_LANES;
+    end 
+    else begin
+        
+        //4) Update Parent State
+        if(is_parent_state(current_enc)) parent_state_enc = current_enc;
+
+        if (current_enc == ENC_MBINIT_REVERSAL_APPLY)
+            reversal_applied = 1'b1;
+
+        if ((current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE ||
+            current_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE) &&
+            (map_code != DEGRADE_NOT_POSSIBLE)) begin
             
-        if(current_enc == ENC_MBINIT_REVERSAL_APPLY) reversal_applied = 1'b1;
-        if( current_enc == ENC_MBINIT_REPAIRMB_APPLY_DEGRADE || 
-            current_enc == ENC_MBTRAIN_REPAIR_APPLY_DEGRADE ) 
-                degrade_applied = 1'b1;
+            degrade_applied  = 1'b1;
+            latched_map_code = map_code;
+        end
     end
     
-
-    //3) Update Parent State
-    if(is_parent_state(current_enc)) parent_state_enc = current_enc;
-
-    // Default free-running alternating clock (overridden by calc_impedance / calc_pattern when needed)
-    o_clk_p = clk_toggle;
-    o_clk_n = ~clk_toggle;
-    clk_toggle = ~clk_toggle;
-    if (current_enc == ENC_RESET) begin
-        clk_toggle = 1'b0;
-    end
-    
-    //4) Calc Impedance Values
+    //5) Calc Impedance Values
     calc_impedance(expected);
-    //Calc pattern
-    calc_pattern(ltsm_tr, expected);
-    //reverse lanes if reversal was applied
+
+    //6) Calc pattern
+    if (!ltsm_tr.reset)
+        calc_pattern(ltsm_tr, expected);
+    else
+        expected.o_tx_done = 64'hFFFF_FFFF_FFFF_FFFF;
+
+    //7) reverse lanes if reversal was applied
     if(reversal_applied) begin
         apply_reversal(expected);
     end
-    //degrade lanes if was degraded
-    if(degrade_applied) begin
-            apply_degrade(map_code, expected);
-    end
-    //Calc Proper Tx_done
 
-    //Store previous values in static vars
+    //8) degrade lanes if was degraded
+    if(degrade_applied) begin
+            apply_degrade(latched_map_code, expected);
+    end
+
+    //9) Store previous values in static vars
     prev_state_enc = current_enc;
     o_clk_p = expected.o_clk_p;
     o_clk_n = expected.o_clk_n;
     o_data_out = expected.o_data_out;
     o_track = expected.o_track;
     o_tx_done = expected.o_tx_done;
+    
     `uvm_info("CALC #2", expected.convert2string(), UVM_FULL)
     return(expected);
 endfunction
@@ -401,8 +408,7 @@ function void sb_predictor::apply_degrade(ltsm_map_encodings_e i_lane_map_code, 
                 expected.o_data_out[cycle][3:0] = 'bz;
                 expected.o_data_out[cycle][15:8] = 'bz;
             end
-            DEGRADE_NOT_POSSIBLE: expected.o_data_out[cycle] = 'bz;
-            default               : ;
+            default: ;
         endcase
     end
 endfunction

@@ -11,7 +11,7 @@ if {![file exists work]} {
 }
 
 # Set the UVM test to run
-set test_name "normal_flow_test"
+set test_name "debug_test"
 
 # Incremental compile (DUT-only code coverage enabled in vsim/vopt)
 vlog -incr -sv -f run.f

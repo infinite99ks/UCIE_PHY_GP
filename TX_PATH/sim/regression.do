@@ -31,6 +31,7 @@ foreach t $tests {
     set ucdb_file "${cov_dir}/cov_${t}.ucdb"
     echo "=== Running test: $t ==="
     vsim -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$t +UVM_VERBOSITY=UVM_LOW
+    onfinish stop
     coverage save -onexit $ucdb_file
     run -all
     quit -sim

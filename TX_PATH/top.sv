@@ -57,7 +57,6 @@ module top;
   assign link_if.o_tx_done = ltsm_if.o_tx_done;
   link_if link_if (dclk);
 
-  /* Temporarily disabled assertions to keep simulation log clean
   bind tx_path tx_assertions #(
       .pNUM_LANES(pNUM_LANES)
   ) my_tx_assertions (

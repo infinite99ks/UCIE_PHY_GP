@@ -59,6 +59,7 @@ class ltsm_sbinit_to_mbinit_seq extends ltsm_base_sequence;
                 if(do_reversal()) begin
                     send_enc(ENC_MBINIT_REVERSAL_APPLY);
                     send_enc(ENC_MBINIT_REVERSAL_PER_LANE);
+                    send_enc(ENC_REVERSAL_RESULT_HND);
                 end
             end 
             

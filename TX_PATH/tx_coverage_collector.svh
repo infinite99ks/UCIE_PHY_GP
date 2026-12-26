@@ -107,22 +107,22 @@ class tx_coverage_collector extends uvm_component;
             bins mbtrain_datavref_to_rx_pat_trans      = (ENC_MBTRAIN_DATAVREF => ENC_D2C_RX_INIT_HND=> ENC_RX_EYE_LFSR_CLEAR => ENC_RX_EYE_PAT_GEN);
 
             // ---MBTRAIN.SPEEDIDLE entries (TX-PATH29)
-            bins datavref_to_speedidle_trans           = (ENC_MBTRAIN_DATAVREF => ENC_DATAVREF_END_HND=>ENC_MBTRAIN_SPEEDIDLE=>ENC_SPEEDIDLE_END_HND);
+            bins datavref_to_speedidle_trans           = (ENC_DATAVREF_END_HND => ENC_MBTRAIN_SPEEDIDLE => ENC_SPEEDIDLE_END_HND);
             bins l1_to_speedidle_trans                 = (ENC_L1 => ENC_L1_STATE=>ENC_EXIT_HS_HND=> ENC_MBTRAIN_SPEEDIDLE=>ENC_SPEEDIDLE_END_HND);
-            bins linkspeed_to_speedidle_trans          = (ENC_MBTRAIN_LINKSPEED => ENC_LINKSPEED_DONE_HND=>ENC_LINKSPEED_ERROR_REQ =>ENC_LINKSPEED_EXIT_SPEED_DEGRADE=>ENC_MBTRAIN_SPEEDIDLE);
+            bins linkspeed_to_speedidle_trans          = (ENC_MBTRAIN_LINKSPEED => ENC_LINKSPEED_ERROR_REQ => ENC_LINKSPEED_EXIT_SPEED_DEGRADE => ENC_MBTRAIN_SPEEDIDLE => ENC_SPEEDIDLE_END_HND);
     
             // ---MBTRAIN.VALTRAINCENTER (TX-PATH32)
-            bins valtraincenter_to_tx_pat_seq_trans    = (ENC_MBTRAIN_VALTRAINCENTER => ENC_VALTRAINCENTER_END_HND=>ENC_D2C_TX_INIT_HND=>ENC_TX_EYE_LFSR_CLEAR=>ENC_TX_EYE_PAT_GEN);
+            bins valtraincenter_to_tx_pat_seq_trans    = (ENC_MBTRAIN_VALTRAINCENTER => ENC_D2C_TX_INIT_HND => ENC_TX_EYE_LFSR_CLEAR => ENC_TX_EYE_PAT_GEN);
             //bins valtraincenter_to_tx_pat_direct_trans = (ENC_MBTRAIN_VALTRAINCENTER => ENC_TX_EYE_PAT_GEN);
 
             // ---MBTRAIN.VALTRAINVREF (TX-PATH33)
-            bins valtrainvref_to_rx_pat_seq_trans      = (ENC_MBTRAIN_VALTRAINVREF => ENC_VALTRAINVREF_END_HND=>ENC_D2C_RX_INIT_HND=>ENC_RX_EYE_LFSR_CLEAR => ENC_RX_EYE_PAT_GEN);
+            bins valtrainvref_to_rx_pat_seq_trans      = (ENC_MBTRAIN_VALTRAINVREF => ENC_D2C_RX_INIT_HND => ENC_RX_EYE_LFSR_CLEAR => ENC_RX_EYE_PAT_GEN);
             //bins valtrainvref_to_rx_pat_direct_trans   = (ENC_MBTRAIN_VALTRAINVREF => ENC_RX_EYE_PAT_GEN);
 
             // ---MBTRAIN.DATATRAINCENTER1 / DATATRAINVREF / DATATRAINCENTER2 (TX-PATH35)
-            bins dtc1_to_tx_pat_trans                  = (ENC_MBTRAIN_DTC1 =>ENC_DTC1_END_HND=> ENC_D2C_TX_INIT_HND=>ENC_TX_EYE_LFSR_CLEAR => ENC_TX_EYE_PAT_GEN);
-            bins dtc2_to_tx_pat_trans                  = (ENC_MBTRAIN_DTC2 => ENC_DTC2_END_HND=>ENC_D2C_TX_INIT_HND=> ENC_TX_EYE_LFSR_CLEAR => ENC_TX_EYE_PAT_GEN);
-            bins datatrainvref_to_rx_pat_trans         = (ENC_MBTRAIN_DATATRAINVREF => ENC_DATATRAINVREF_END_HND=>ENC_D2C_TX_INIT_HND=>ENC_RX_EYE_LFSR_CLEAR => ENC_RX_EYE_PAT_GEN);
+            bins dtc1_to_tx_pat_trans                  = (ENC_MBTRAIN_DTC1 => ENC_D2C_TX_INIT_HND => ENC_TX_EYE_LFSR_CLEAR => ENC_TX_EYE_PAT_GEN);
+            bins dtc2_to_tx_pat_trans                  = (ENC_MBTRAIN_DTC2 => ENC_D2C_TX_INIT_HND => ENC_TX_EYE_LFSR_CLEAR => ENC_TX_EYE_PAT_GEN);
+            bins datatrainvref_to_rx_pat_trans         = (ENC_MBTRAIN_DATATRAINVREF => ENC_D2C_RX_INIT_HND => ENC_RX_EYE_LFSR_CLEAR => ENC_RX_EYE_PAT_GEN);
 
             // ---MBTRAIN.RXDESKEW (TX-PATH36)
             bins rxdeskew_to_rx_pat_trans              = (ENC_MBTRAIN_RXDESKEW => ENC_RXDESKEW_EQ_PRESET_HND=>ENC_RXDESKEW_DESKEW_OP=>ENC_D2C_RX_INIT_HND=>ENC_RX_EYE_LFSR_CLEAR => ENC_RX_EYE_PAT_GEN);
@@ -252,7 +252,7 @@ class tx_coverage_collector extends uvm_component;
         cp_lane_state: coverpoint state_encodings {
             bins held_low_states[]   = { ENC_MBTRAIN_SPEEDIDLE , ENC_MBTRAIN_REPAIR , ENC_LINKINIT , ENC_PHYRETRAIN};
             bins tri_states[]        = { ENC_RESET , ENC_SBINIT , ENC_MBINIT_PARAM , ENC_MBINIT_CAL , ENC_MBTRAIN_TXSELFCAL , ENC_L1 , ENC_TRAINERROR};
-            bins action_states       = { ENC_MBINIT_REPAIRCLK_PAT_GEN, ENC_MBINIT_REPAIRCLK_PAT_GEN, ENC_MBINIT_REPAIRVAL_PAT_GEN,ENC_MBINIT_REVERSAL_PER_LANE,ENC_TX_EYE_PAT_GEN,ENC_RX_EYE_PAT_GEN,ENC_RXCLKCAL_CLK_SHIFT_OP};
+            bins action_states       = { ENC_MBINIT_REPAIRCLK_PAT_GEN, ENC_MBINIT_REPAIRVAL_PAT_GEN, ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN, ENC_RX_EYE_PAT_GEN, ENC_RXCLKCAL_CLK_SHIFT_OP };
             bins others[]            = default;
             }
 

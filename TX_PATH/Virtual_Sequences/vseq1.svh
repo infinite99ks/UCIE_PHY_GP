@@ -23,20 +23,18 @@ class vseq1 extends vseq_base;
             begin
                 reset_seq.start(ltsm_sqr);
                 sbinit_mbinit_seq.start(ltsm_sqr);
-                mbtrain_valvref_datavref_seq.start(ltsm_sqr);
-                mbtrain_speedidle_seq.start(ltsm_sqr);
-                mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
-                if (ltsm_base_sequence::train_error) begin
-                    trainerror_seq.start(ltsm_sqr);
-                    return;
+                if (!ltsm_base_sequence::train_error) begin
+                    mbtrain_valvref_datavref_seq.start(ltsm_sqr);
+                    mbtrain_speedidle_seq.start(ltsm_sqr);
+                    mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
+                    mbtrain_linkspeed_to_repair_seq.start(ltsm_sqr);
+                    mbtrain_repair_seq.start(ltsm_sqr);
+                    mbtrain_linkspeed_to_phyretrain_seq.start(ltsm_sqr);
+                    phyretrain_seq.start(ltsm_sqr);
+                    l1_seq.start(ltsm_sqr);
+                    mbtrain_speedidle_seq.start(ltsm_sqr);
+                    mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
                 end
-                mbtrain_linkspeed_to_repair_seq.start(ltsm_sqr);
-                mbtrain_repair_seq.start(ltsm_sqr);
-                mbtrain_linkspeed_to_phyretrain_seq.start(ltsm_sqr);
-                phyretrain_seq.start(ltsm_sqr);
-                l1_seq.start(ltsm_sqr);
-                mbtrain_speedidle_seq.start(ltsm_sqr);
-                mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
                 trainerror_seq.start(ltsm_sqr);
                 reset_seq.start(ltsm_sqr);
                 non_active_seq.stop = 1'b1;

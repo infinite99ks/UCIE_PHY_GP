@@ -18,10 +18,6 @@ class ltsm_reset_seq extends ltsm_base_sequence;
     // Reset shared LTSM state and pick a clock mode (HR or QR) for the upcoming scenario
     last_map_code = DEGRADE_TO_0_15_LANES;
     train_error   = 1'b0;
-    rand_halfrate();
-    `uvm_info(get_type_name(),
-              $sformatf("Starting RESET state (clock mode: %0s)", cur_halfrate.name()),
-              UVM_MEDIUM)
     while (!tx_flag)begin
     do_item(tr);
     get_response(rsp);
@@ -42,9 +38,9 @@ class ltsm_reset_seq extends ltsm_base_sequence;
         tr.i_tx_encoding   == ENC_RESET;
         tr.reset           == 1'b1;
         tr.i_lane_map_code == last_map_code;
-        tr.i_halfrate      == cur_halfrate;
     }))
         `uvm_fatal(get_type_name(), "ltsm_reset_seq randomization failed")
+      cur_halfrate = tr.i_halfrate;
     `uvm_info(get_type_name(), tr.input2string(),UVM_MEDIUM)
     finish_item(tr);
   endtask

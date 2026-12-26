@@ -1,10 +1,10 @@
 `include "CYCLE.sv"
 `define Tdrive_ltsm #(0.2*(`CYCLE_16G * 64))
 interface ltsm_if(input logic i_clk_l);
-    
+    import ltsm_shared_pkg::*;
     logic reset;
-    logic [8:0] i_tx_encoding;
-    logic [2:0] i_lane_map_code;
+    ltsm_encodings_e i_tx_encoding;
+    ltsm_map_encodings_e i_lane_map_code;
     logic i_halfrate;
     logic o_tx_done;
 

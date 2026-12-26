@@ -91,6 +91,7 @@ package tb_pkg;
   //`include "scoreboards/Egress/egr_comparator.svh"
   //`include "scoreboards/Egress/egr_scoreboard.svh"
 
+  `include "coverage/ing_cover.svh"
   `include "env.svh"
 
   //`include "tr_sequence.svh"

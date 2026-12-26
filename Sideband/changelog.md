@@ -192,10 +192,15 @@ Needs to be done: unpack_bit() assumes ideal uncorrupted bit stream, which is no
 - What remains for me is to do `ing_cover`.
 - I removed some unneeded template files (namely scoreboard stuff and seq_item), if anyone of you needed them, you can find them in [here](https://github.com/paradigm-works/uvmtb_template/tree/main).
 
-
 ## Ziad Mostafa (`24/12/2026`: `6:30PM` til 5:30AM)
 
 - Made tx_rx monitor sample inputs besides outputs and sends them to egress scoreboard.
 - Added CAT_ENC to catalogue_gen.svh (P.S if someone runs the python script again the
 added enum will disappear so don't do it).
 - Added egress scoreboard and included it in tb_pkg, but it's commented out in tb_pkg for now.
+
+## Omar Hegab (`25/12/2026`: `8:30PM` til `2:00AM`)
+
+- Implemented `ing_cover.svh` with 18 covergroups covering all 19 Ingress scenarios.
+- Hooked `ing_cover` into `tb_pkg.sv` and `env.svh`.
+- All Ingress coding is now complete, all that remains is actually running all of this and documenting the bugs.

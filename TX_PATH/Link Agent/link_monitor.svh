@@ -122,6 +122,10 @@ class link_monitor extends uvm_monitor;
 				end
 				repeat (dummy_count) send_dummy();
 				dummy_count = 0;
+				// If the cycle after snap-back is already another pattern state, absorb its latency too
+				if (enc inside {ENC_MBINIT_REPAIRCLK_PAT_GEN, ENC_MBINIT_REPAIRVAL_PAT_GEN,
+								ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN, ENC_RX_EYE_PAT_GEN})
+					absorb_latency(enc);
 			end
 		endcase
 	endtask

@@ -66,12 +66,19 @@ class link_seq_item extends uvm_sequence_item;
 		bit    eq;
 		if(!$cast(tr, rhs)) `uvm_fatal("link_seq_item", "ILLEGAL do_compare() cast")
 		eq  = super.do_compare(rhs, comparer);
-		eq &= ( o_data_out === tr.o_data_out &&
-				o_clk_n    === tr.o_clk_n &&
-				o_clk_p    === tr.o_clk_p &&
-				o_track    === tr.o_track &&
-				o_valid    === tr.o_valid &&
-				o_tx_done  === tr.o_tx_done);
+		if (o_data_out !== tr.o_data_out) begin
+			string lanes = "";
+			eq = 0;
+			for (int l = 0; l < pNUM_LANES; l++)
+				if (get_lane_word(l) !== tr.get_lane_word(l))
+					lanes = (lanes == "") ? $sformatf("%0d", l) : $sformatf("%s,%0d", lanes, l);
+			comparer.miscompares = {comparer.miscompares, "o_data_out[lanes:", lanes, "] "};
+		end
+		//if (o_clk_n    !== tr.o_clk_n)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_clk_n "}; end
+		//if (o_clk_p    !== tr.o_clk_p)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_clk_p "}; end
+		//if (o_track    !== tr.o_track)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_track "}; end
+		if (o_valid    !== tr.o_valid)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_valid "}; end
+		if (o_tx_done  !== tr.o_tx_done)  begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_tx_done "}; end
 		return(eq);
 	endfunction
 

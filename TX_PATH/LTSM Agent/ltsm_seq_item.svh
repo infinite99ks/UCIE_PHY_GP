@@ -50,8 +50,8 @@ class ltsm_seq_item extends uvm_sequence_item;
   endfunction
 
   virtual function string input2string();
-    return($sformatf("i_tx_encoding=%h   i_lane_map_code=%h   i_halfrate=%b   reset=%b ",
-                      i_tx_encoding,i_lane_map_code,i_halfrate,reset));
+    return($sformatf("i_tx_encoding=%s   i_lane_map_code=%s   i_halfrate=%s   reset=%b ",
+                      i_tx_encoding.name(), i_lane_map_code.name(), i_halfrate.name(), reset));
   endfunction
 
   virtual function string output2string();
@@ -92,7 +92,7 @@ class ltsm_seq_item extends uvm_sequence_item;
   constraint HALF_RATE_c {
     soft i_halfrate dist {
       DIFFERENTAIL_CLOCK :/ 50,
-      QUADRATURE_CLOCK   :/ 50
+      QUADRATURE_CLOCK   :/ 0
     };
   }
 

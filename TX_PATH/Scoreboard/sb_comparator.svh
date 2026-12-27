@@ -166,18 +166,20 @@ class sb_comparator extends uvm_component;
     endfunction 
 
     function string get_vector_str();
-        return($sformatf("Expected:%s  Actual:%s",
-                    exp_tr.convert2string(), out_tr.output2string()));
+        return($sformatf("\n  EXP: %s\n  ACT: %s",
+                    exp_tr.output2string(), out_tr.output2string()));
     endfunction
 
     function void PASS();
-        `uvm_info ("PASS ", get_vector_str(), UVM_HIGH)
+        `uvm_info ("PASS ", $sformatf("[STATE=%s]%s\n",
+                    cur_state.name(), get_vector_str()), UVM_HIGH)
         VECT_CNT++;
         PASS_CNT++;
     endfunction
 
     function void ERROR();
-        `uvm_error("ERROR", {get_vector_str(), "\n"})
+        `uvm_error("ERROR", $sformatf("[MISMATCH: %s] [STATE=%s]%s\n",
+                    uvm_default_comparer.miscompares, cur_state.name(), get_vector_str()))
         VECT_CNT++;
         ERROR_CNT++;
     endfunction

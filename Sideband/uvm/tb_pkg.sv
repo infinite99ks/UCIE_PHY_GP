@@ -53,8 +53,9 @@ package tb_pkg;
 
   // Virtual sequencer, base sequence and sequnces.
   `include "sb_virtual_sequencer.svh"
-  `include "sequenceEsb_base_vseq.svh"
-  `include "sequenceEIngress/ing_base_vseq.svh"
+  `include "sequences/sb_base_vseq.svh"
+  `include "sequences/Ingress/ing_base_vseq.svh"
+  `include "sequences/Egress/egr_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
   `include "sequences/sbinit_vseq.svh"
 
@@ -79,6 +80,9 @@ package tb_pkg;
   `include "sequences/Ingress/ing_20_vseq.svh"
   `include "sequences/Ingress/ing_21_vseq.svh"
 
+  // Egress sequences.
+  `include "sequences/Egress/egr_01_vseq.svh"
+
   // `include "sb_predictor.svh"
   // `include "sb_comparator.svh"
   // `include "tb_scoreboard.svh"
@@ -87,9 +91,9 @@ package tb_pkg;
   `include "scoreboards/Ingress/ing_comparator.svh"
   `include "scoreboards/Ingress/ing_scoreboard.svh"
 
-  //`include "scoreboards/Egress/egr_predictor.svh"
-  //`include "scoreboards/Egress/egr_comparator.svh"
-  //`include "scoreboards/Egress/egr_scoreboard.svh"
+  `include "scoreboards/Egress/egr_predictor.svh"
+  `include "scoreboards/Egress/egr_comparator.svh"
+  `include "scoreboards/Egress/egr_scoreboard.svh"
 
   `include "coverage/ing_cover.svh"
   `include "env.svh"

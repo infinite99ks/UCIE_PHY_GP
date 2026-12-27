@@ -204,3 +204,11 @@ added enum will disappear so don't do it).
 - Implemented `ing_cover.svh` with 18 covergroups covering all 19 Ingress scenarios.
 - Hooked `ing_cover` into `tb_pkg.sv` and `env.svh`.
 - All Ingress coding is now complete, all that remains is actually running all of this and documenting the bugs.
+
+## Ziad Mostafa (`26/12/2026`: `4:30PM` til `4:30AM`)
+
+- I updated exl sheet to renumber egress test cases from EGR_01 to EGR_12.
+- Implemented test_egr.svh and egr_base_vseq.svh.
+- Connected egress scoreboard through env.svh and tb_pkg.sv.
+- Implemented 4 egress test cases.
+Need to do: implement the remaining test cases and SVA and coverage.

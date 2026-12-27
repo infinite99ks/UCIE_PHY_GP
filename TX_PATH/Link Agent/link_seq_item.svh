@@ -24,6 +24,7 @@ class link_seq_item extends uvm_sequence_item;
 	logic [pNUM_CYCLES-1:0] 				i_reset;
 	logic [pNUM_CYCLES-1:0] 				in_active;
 	bit 									is_dummy;
+	int 									valid_beats = pNUM_CYCLES;
 
 	function new (string name="link_seq_item");
 		super.new(name);
@@ -59,26 +60,46 @@ class link_seq_item extends uvm_sequence_item;
 		i_reset     = tr.i_reset;
 		in_active     = tr.in_active;
 		is_dummy     = tr.is_dummy;
+		valid_beats  = tr.valid_beats;
 	endfunction
 
 	function bit do_compare(uvm_object rhs, uvm_comparer comparer);
 		link_seq_item tr;
 		bit    eq;
+		int    n;
+		bit    data_mismatch, valid_mismatch, done_mismatch;
+		// bit clk_p_mismatch, clk_n_mismatch, track_mismatch;
 		if(!$cast(tr, rhs)) `uvm_fatal("link_seq_item", "ILLEGAL do_compare() cast")
 		eq  = super.do_compare(rhs, comparer);
-		if (o_data_out !== tr.o_data_out) begin
+		n   = (valid_beats < tr.valid_beats) ? valid_beats : tr.valid_beats;
+
+		for (int cyc = 0; cyc < n; cyc++) begin
+			if (o_data_out[cyc] !== tr.o_data_out[cyc]) data_mismatch  = 1'b1;
+			// if (o_clk_n[cyc]    !== tr.o_clk_n[cyc])    clk_n_mismatch = 1'b1;
+			// if (o_clk_p[cyc]    !== tr.o_clk_p[cyc])    clk_p_mismatch = 1'b1;
+			// if (o_track[cyc]    !== tr.o_track[cyc])    track_mismatch = 1'b1;
+			if (o_valid[cyc]    !== tr.o_valid[cyc])    valid_mismatch = 1'b1;
+			if (o_tx_done[cyc]  !== tr.o_tx_done[cyc])  done_mismatch  = 1'b1;
+		end
+
+		if (data_mismatch) begin
 			string lanes = "";
 			eq = 0;
-			for (int l = 0; l < pNUM_LANES; l++)
-				if (get_lane_word(l) !== tr.get_lane_word(l))
-					lanes = (lanes == "") ? $sformatf("%0d", l) : $sformatf("%s,%0d", lanes, l);
+			for (int l = 0; l < pNUM_LANES; l++) begin
+				for (int cyc = 0; cyc < n; cyc++) begin
+					if (o_data_out[cyc][l] !== tr.o_data_out[cyc][l]) begin
+						lanes = (lanes == "") ? $sformatf("%0d", l) : $sformatf("%s,%0d", lanes, l);
+						break;
+					end
+				end
+			end
 			comparer.miscompares = {comparer.miscompares, "o_data_out[lanes:", lanes, "] "};
 		end
-		//if (o_clk_n    !== tr.o_clk_n)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_clk_n "}; end
-		//if (o_clk_p    !== tr.o_clk_p)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_clk_p "}; end
-		//if (o_track    !== tr.o_track)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_track "}; end
-		if (o_valid    !== tr.o_valid)    begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_valid "}; end
-		if (o_tx_done  !== tr.o_tx_done)  begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_tx_done "}; end
+		// if (clk_n_mismatch) begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_clk_n "}; end
+		// if (clk_p_mismatch) begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_clk_p "}; end
+		// if (track_mismatch) begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_track "}; end
+		if (valid_mismatch) begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_valid "}; end
+		if (done_mismatch)  begin eq = 0; comparer.miscompares = {comparer.miscompares, "o_tx_done "}; end
 		return(eq);
 	endfunction
 

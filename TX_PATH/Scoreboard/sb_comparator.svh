@@ -99,8 +99,8 @@ class sb_comparator extends uvm_component;
                 else                        ERROR();
             end 
             else begin
-                // ACTIVE state: unpack the 64 i_dclk beats in out_tr
-                for (int cyc = link_seq_item::pNUM_CYCLES-1; cyc >=0; cyc--) begin
+                // ACTIVE state: unpack the valid i_dclk beats in out_tr
+                for (int cyc = out_tr.valid_beats-1; cyc >=0; cyc--) begin
                     if (out_tr.i_reset[cyc] === 1'b1 || out_tr.in_active[cyc] !== 1'b1) begin
                         if (out_tr.i_reset[cyc] === 1'b1) rdi_expfifo.flush();
                         in_flit       = 1'b0;

@@ -664,7 +664,7 @@ class tx_coverage_collector extends uvm_component;
     virtual function void write_tx_link(link_seq_item t);
         if (t.is_dummy) return;
         m_tx_link_seen = 1'b1;
-        for (int cyc = 0; cyc < link_seq_item::pNUM_CYCLES; cyc++) begin
+        for (int cyc = 0; cyc < t.valid_beats; cyc++) begin
             clk_p_lane = t.o_clk_p[cyc];
             clk_n_lane = t.o_clk_n[cyc];
             track_lane = t.o_track[cyc];

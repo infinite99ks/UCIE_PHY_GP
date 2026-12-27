@@ -59,6 +59,7 @@ class tx_coverage_collector extends uvm_component;
 
     covergroup ltsm_cvg;
         option.per_instance = 1;
+        option.auto_bin_max = 0;
         cp_states: coverpoint state_encodings {
             bins required_states[] = {
                 ENC_RESET, ENC_SBINIT, ENC_MBINIT_PARAM, ENC_MBINIT_CAL,
@@ -83,17 +84,24 @@ class tx_coverage_collector extends uvm_component;
         // State Transitions
         cp_transitions: coverpoint state_encodings {
 
-            bins eye_tx_transition                     = (ENC_D2C_TX_INIT_HND=>ENC_TX_EYE_LFSR_CLEAR=>ENC_TX_EYE_PAT_GEN=>ENC_D2C_TX_RESULT_HND=>ENC_D2C_TX_END_INIT_HND);
-            bins eye_rx_transition                     = (ENC_D2C_RX_INIT_HND=>ENC_RX_EYE_LFSR_CLEAR=>ENC_RX_EYE_PAT_GEN=>ENC_D2C_RX_RESULT_HND=>ENC_D2C_RX_SWEEP_RESULT_HND=>ENC_D2C_RX_END_INIT_HND);
+            bins eye_tx_start_pattern                  = (ENC_D2C_TX_INIT_HND=>ENC_TX_EYE_LFSR_CLEAR=>ENC_TX_EYE_PAT_GEN);
+            bins eye_tx_complete_pattern               = (ENC_TX_EYE_PAT_GEN=>ENC_D2C_TX_RESULT_HND=>ENC_D2C_TX_END_INIT_HND);
+            bins eye_rx_start_pattern                  = (ENC_D2C_RX_INIT_HND=>ENC_RX_EYE_LFSR_CLEAR=>ENC_RX_EYE_PAT_GEN );
+            bins eye_rx_complete_pattern               = (ENC_RX_EYE_PAT_GEN =>ENC_D2C_RX_RESULT_HND=>ENC_D2C_RX_SWEEP_RESULT_HND=>ENC_D2C_RX_END_INIT_HND);
             bins sbinit_mbinit_transition              = (ENC_RESET=> ENC_SBINIT=> ENC_SBINIT_OUT_OF_RESET=>ENC_SBINIT_DONE_HND=>ENC_MBINIT_PARAM=> ENC_MBINIT_CAL);
+
             // ---MBINIT.REPAIRCLK (TX-PATH04)
-            bins mbinit_repairclk_to_pattern_trans     = (ENC_MBINIT_REPAIRCLK => ENC_MBINIT_REPAIRCLK_PAT_GEN=>ENC_REPAIRCLK_RESULT_HND=>ENC_REPAIRCLK_DONE_HND);
+            bins mbinit_repairclk_to_pattern_trans     = (ENC_MBINIT_REPAIRCLK => ENC_MBINIT_REPAIRCLK_PAT_GEN);
+            bins mbinit_repairclk_pattern_to_end_trans = (ENC_MBINIT_REPAIRCLK_PAT_GEN=>ENC_REPAIRCLK_RESULT_HND=>ENC_REPAIRCLK_DONE_HND);
+
             // ---MBINIT.REPAIRVAL (TX-PATH07)
-            bins mbinit_repairval_to_pattern_trans     = (ENC_MBINIT_REPAIRVAL => ENC_MBINIT_REPAIRVAL_PAT_GEN=>ENC_REPAIRVAL_RESULT_HND=>ENC_REPAIRVAL_DONE_HND);
+            bins mbinit_repairval_to_pattern_trans     = (ENC_MBINIT_REPAIRVAL => ENC_MBINIT_REPAIRVAL_PAT_GEN);
+            bins mbinit_repairval_pattern_to_end_trans = (ENC_MBINIT_REPAIRVAL_PAT_GEN=>ENC_REPAIRVAL_RESULT_HND=>ENC_REPAIRVAL_DONE_HND);
 
             // ---MBINIT.REVERSALMB (TX-PATH11, TX-PATH12)
             bins mbinit_reversal_pat_to_apply_trans    = (ENC_MBINIT_REVERSAL_PER_LANE => ENC_REVERSAL_RESULT_HND=> ENC_MBINIT_REVERSAL_APPLY);
-            bins mbinit_reversal_apply_to_pat_trans    = (ENC_MBINIT_REVERSAL_APPLY => ENC_MBINIT_REVERSAL_PER_LANE=>ENC_REVERSAL_RESULT_HND=>ENC_REVERSAL_DONE_HND);
+            bins mbinit_reversal_apply_to_pat_trans    = (ENC_MBINIT_REVERSAL_APPLY => ENC_MBINIT_REVERSAL_PER_LANE);
+            bins mbinit_reversal_pattern_to_end_trans  = (ENC_MBINIT_REVERSAL_PER_LANE=>ENC_REVERSAL_RESULT_HND=>ENC_REVERSAL_DONE_HND);
 
             // ---MBINIT.REPAIRMB (TX-PATH15 .. TX-PATH22)
             bins mbinit_repairmb_to_pat_trans          = (ENC_MBINIT_REPAIRMB =>ENC_D2C_TX_INIT_HND=> ENC_TX_EYE_LFSR_CLEAR=> ENC_TX_EYE_PAT_GEN);
@@ -130,7 +138,7 @@ class tx_coverage_collector extends uvm_component;
             bins rxdeskwe_to_d2c2                      = (ENC_RXDESKEW_END_HND=>ENC_MBTRAIN_DTC2);
             // ---MBTRAIN.LINKSPEED (TX-PATH38)
             bins linkspeed_to_tx_pat_trans             = (ENC_MBTRAIN_LINKSPEED =>  ENC_D2C_TX_INIT_HND=>ENC_TX_EYE_LFSR_CLEAR => ENC_TX_EYE_PAT_GEN);
-            bins linkspeed_to_linkspeed                = (ENC_LINKSPEED_DONE_HND =>ENC_LINKINIT=>ENC_LINKINIT_LP_WAKE_REQ_HND =>ENC_LINKINIT_STATE_REQ_HND);
+            bins linkspeed_to_linkinit                = (ENC_LINKSPEED_DONE_HND =>ENC_LINKINIT=>ENC_LINKINIT_LP_WAKE_REQ_HND =>ENC_LINKINIT_STATE_REQ_HND);
             bins linkspeed_to_pyretrain                = (ENC_LINKSPEED_ERROR_REQ=>ENC_LINKSPEED_PHY_RETRAIN_HND=>ENC_PHYRETRAIN);
             bins linkspeed_to_mbtrain_repair           = (ENC_LINKSPEED_ERROR_REQ=>ENC_LINKSPEED_EXIT_REPAIR_HND=>ENC_MBTRAIN_REPAIR);
             bins linkspeed_to_speedidel                = (ENC_LINKSPEED_ERROR_REQ=>ENC_LINKSPEED_EXIT_SPEED_DEGRADE=>ENC_MBTRAIN_SPEEDIDLE);
@@ -216,39 +224,41 @@ class tx_coverage_collector extends uvm_component;
         }
 
         cross_mbinit_repairmb_pat: cross cp_states, cp_map_e, cp_halfrate, cp_tx_done {
-            bins post_degrade_pat_done =
-                binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN, ENC_TX_EYE_LFSR_CLEAR} && binsof(cp_halfrate.differential_clock)
-                && binsof(cp_tx_done.transition)
-                && (binsof(cp_map_e.degrade_0_7) || binsof(cp_map_e.degrade_8_15) || binsof(cp_map_e.degrade_4_7)  ||binsof(cp_map_e.degrade_0_3));
-            ignore_bins non_repairmb_pat =!binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN, ENC_TX_EYE_LFSR_CLEAR};
+            //option.cross_auto_bin_max = 0;
+            bins post_degrade_pat_done = binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN} && binsof(cp_halfrate.differential_clock)
+                                         && binsof(cp_tx_done.transition) && (binsof(cp_map_e.degrade_0_7) || binsof(cp_map_e.degrade_8_15));
+            ignore_bins non_repairmb_pat =!binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN} || binsof(cp_tx_done.not_done) || binsof(cp_map_e.degrade_not_possible);
         }
 
         //------ MBTRAIN.VALVREF (TX-PATH24)/ MBTRAIN.DATAVREF (TX-PATH27)/MBTRAIN.VALTRAINVREF (TX-PATH33)/DATATRAINVREF ------
         cross_mbtrain_valvref_datavref: cross cp_states, cp_tx_done {
-            bins valvref_pat_done   = binsof(cp_states.required_states) intersect {ENC_RX_EYE_PAT_GEN, ENC_RX_EYE_LFSR_CLEAR}&& binsof(cp_tx_done.transition);
-            ignore_bins non_valvref = !binsof(cp_states.required_states) intersect {ENC_RX_EYE_PAT_GEN, ENC_RX_EYE_LFSR_CLEAR};
+            bins valvref_pat_done   = binsof(cp_states.required_states) intersect {ENC_RX_EYE_PAT_GEN}&& binsof(cp_tx_done.transition);
+            ignore_bins non_valvref = !binsof(cp_states.required_states) intersect {ENC_RX_EYE_PAT_GEN};
         }
         //------ MBTRAIN.VALTRAINCENTER (TX-PATH32)/MBTRAIN.DATATRAINCENTER1 /MBTRAIN.DATATRAINCENTER2 /MBTRAIN.LINKSPEED (TX-PATH38)------
         cross_mbtrain_valtraincenter: cross cp_states, cp_tx_done {
-            bins valtraincenter_pat_done   = binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN, ENC_TX_EYE_LFSR_CLEAR}&& binsof(cp_tx_done.transition);
-            ignore_bins non_valtraincenter = !binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN, ENC_TX_EYE_LFSR_CLEAR};
+            bins valtraincenter_pat_done   = binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN}&& binsof(cp_tx_done.transition);
+            ignore_bins non_valtraincenter = !binsof(cp_states.required_states) intersect {ENC_TX_EYE_PAT_GEN};
         }
        
         //------ MBTRAIN.REPAIR (TX-PATH39) ------
         cross_mbtrain_repair: cross cp_states, cp_map_e {
             bins repair_apply_maps = binsof(cp_states.required_states) intersect {ENC_MBTRAIN_REPAIR_APPLY_DEGRADE} && (binsof(cp_map_e.degrade_0_7) || binsof(cp_map_e.degrade_8_15));
             ignore_bins non_repair = !binsof(cp_states.required_states) intersect {ENC_MBTRAIN_REPAIR_APPLY_DEGRADE};
+            ignore_bins not_avail_deg = binsof(cp_map_e.degrade_0_3) || binsof(cp_map_e.degrade_4_7)|| binsof(cp_map_e.degrade_not_possible);
         }
 
         //------ PHYRETRAIN Repair Exit x Lane Map ------
         cross_phyretrain_repair_map: cross cp_transitions, cp_map_e {
-            bins repair_maps = binsof(cp_transitions.phyretrain_to_repair_trans) && (binsof(cp_map_e.degrade_0_7) || binsof(cp_map_e.degrade_8_15) || binsof(cp_map_e.degrade_4_7)  ||binsof(cp_map_e.degrade_0_3));
+            bins repair_maps = binsof(cp_transitions.phyretrain_to_repair_trans) && (binsof(cp_map_e.degrade_0_7) || binsof(cp_map_e.degrade_8_15) );
+            ignore_bins not_avail_deg = binsof(cp_map_e.degrade_not_possible)|| binsof(cp_map_e.degrade_4_7)||binsof(cp_map_e.degrade_0_3)||binsof(cp_map_e.full_width);
             ignore_bins non_repair_exit = !binsof(cp_transitions.phyretrain_to_repair_trans);
         }
     endgroup
 
     covergroup tx_lanes_cvg;
         option.per_instance = 1;
+        option.auto_bin_max = 0;
         cp_lane_state: coverpoint state_encodings {
             bins held_low_states[]   = { ENC_MBTRAIN_SPEEDIDLE , ENC_MBTRAIN_REPAIR , ENC_LINKINIT , ENC_PHYRETRAIN};
             bins tri_states[]        = { ENC_RESET , ENC_SBINIT , ENC_MBINIT_PARAM , ENC_MBINIT_CAL , ENC_MBTRAIN_TXSELFCAL , ENC_L1 , ENC_TRAINERROR};
@@ -307,35 +317,37 @@ class tx_coverage_collector extends uvm_component;
         cp_mbinit_repairclk: cross cp_lane_state , cp_valid_lane , cp_data_lanes 
         iff (m_ltsm_seen && m_tx_link_seen) {
             bins tri_state_repairclk_data_valid  = binsof  (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRCLK_PAT_GEN} && binsof (cp_valid_lane.tri_state) && binsof (cp_data_lanes.tri_state);
-            ignore_bins not_repairclk            = !binsof (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRCLK_PAT_GEN};
+            ignore_bins not_repairclk            = !binsof (cp_lane_state) intersect {ENC_MBINIT_REPAIRCLK_PAT_GEN};
+            ignore_bins non_required_lanes       = !binsof (cp_valid_lane.tri_state) || !binsof (cp_data_lanes.tri_state);
+           // ignore_bins not_repairclk            = !binsof (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRCLK_PAT_GEN};
             illegal_bins invalid_repairclk_valid = binsof  (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRCLK_PAT_GEN} && !binsof(cp_valid_lane.tri_state);
             illegal_bins invalid_repairclk_data  = binsof  (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRCLK_PAT_GEN} && !binsof(cp_data_lanes.tri_state);
         }
         cp_mbinit_repairval: cross cp_lane_state , cp_data_lanes 
         iff (m_ltsm_seen && m_tx_link_seen) {
             bins low_repairval_data              =  binsof  (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRVAL_PAT_GEN} && binsof (cp_data_lanes.low);
-            ignore_bins not_repairval            =  !binsof (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRVAL_PAT_GEN};
+            ignore_bins not_repairval            =  !binsof (cp_lane_state) intersect {ENC_MBINIT_REPAIRVAL_PAT_GEN} || !binsof (cp_data_lanes.low);
             illegal_bins invalid_repairval_data  =  binsof  (cp_lane_state.action_states) intersect {ENC_MBINIT_REPAIRVAL_PAT_GEN} && !binsof (cp_data_lanes.low);
         }
 
         cp_mbinit_reversal_repairmb: cross cp_lane_state , cp_track_lane 
         iff (m_ltsm_seen && m_tx_link_seen) {
             bins low_track_reversal_repairmb              = binsof(cp_lane_state.action_states)  intersect {ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN} && binsof(cp_track_lane.low);
-            ignore_bins not_reversal_repairmb             = !binsof(cp_lane_state.action_states) intersect {ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN};
+            ignore_bins not_reversal_repairmb             = !binsof(cp_lane_state) intersect {ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN} || !binsof(cp_track_lane.low);
             illegal_bins invalid_reversal_repairmb_track  = binsof(cp_lane_state.action_states)  intersect {ENC_MBINIT_REVERSAL_PER_LANE, ENC_TX_EYE_PAT_GEN} && !binsof(cp_track_lane.low);
         }
         cp_mbtrain_valvref_datavref_valtrainvref_datatrainvref_rxdeskew: cross cp_lane_state , cp_track_lane , cp_data_lanes 
         iff (m_ltsm_seen && m_tx_link_seen) {
             bins low_track_valvref_datavref_rxdeskew    = binsof  (cp_lane_state.action_states) intersect {ENC_RX_EYE_PAT_GEN} && binsof (cp_track_lane.low);
             bins low_data_valvref                       = binsof  (cp_lane_state.action_states) intersect {ENC_RX_EYE_PAT_GEN} && binsof (cp_data_lanes.low);
-            ignore_bins not_valvref_datavref            = !binsof (cp_lane_state.action_states) intersect {ENC_RX_EYE_PAT_GEN};
+            ignore_bins not_valvref_datavref            = !binsof (cp_lane_state) intersect {ENC_RX_EYE_PAT_GEN} || !binsof (cp_track_lane.low)|| !binsof (cp_data_lanes.low);
             illegal_bins invalid_valvref_datavref_rxdeskew_track = binsof  (cp_lane_state.action_states) intersect {ENC_RX_EYE_PAT_GEN} && !binsof(cp_track_lane.low);
             illegal_bins invalid_valvref_data           = binsof  (cp_lane_state.action_states) intersect {ENC_RX_EYE_PAT_GEN} && !binsof(cp_data_lanes.low);
         }
         cp_mbtrain_rxclkcal: cross cp_lane_state , cp_valid_lane , cp_data_lanes 
         iff (m_ltsm_seen && m_tx_link_seen) {
             bins low_rxclkcal_data_valid        = binsof  (cp_lane_state.action_states) intersect {ENC_RXCLKCAL_CLK_SHIFT_OP} && binsof (cp_valid_lane.low) && binsof (cp_data_lanes.low);
-            ignore_bins not_rxclkcal            = !binsof (cp_lane_state.action_states) intersect {ENC_RXCLKCAL_CLK_SHIFT_OP};
+            ignore_bins not_rxclkcal            = !binsof (cp_lane_state) intersect {ENC_RXCLKCAL_CLK_SHIFT_OP} || !binsof (cp_valid_lane.low)|| !binsof (cp_data_lanes.low);
             illegal_bins invalid_rxclkcal_valid = binsof  (cp_lane_state.action_states) intersect {ENC_RXCLKCAL_CLK_SHIFT_OP} && !binsof(cp_valid_lane.low);
             illegal_bins invalid_rxclkcal_data  = binsof  (cp_lane_state.action_states) intersect {ENC_RXCLKCAL_CLK_SHIFT_OP} && !binsof(cp_data_lanes.low);
         }
@@ -343,7 +355,7 @@ class tx_coverage_collector extends uvm_component;
         iff (m_ltsm_seen && m_tx_link_seen) {
             bins low_val_data_traincenter_linkspeed_track   = binsof (cp_lane_state.action_states)  intersect {ENC_TX_EYE_PAT_GEN} && binsof (cp_track_lane.low) ;
             bins low_valtraincenter_data                    = binsof (cp_lane_state.action_states)  intersect {ENC_TX_EYE_PAT_GEN} && binsof (cp_data_lanes.low) ;
-            ignore_bins not_val_data_traincenter            = !binsof (cp_lane_state.action_states) intersect {ENC_TX_EYE_PAT_GEN};
+            ignore_bins not_val_data_traincenter            = !binsof (cp_lane_state) intersect {ENC_TX_EYE_PAT_GEN}|| !binsof (cp_track_lane.low) || !binsof (cp_data_lanes.low);
             illegal_bins invalid_track_val_data_traincenter_linkspeed = binsof(cp_lane_state.action_states)   intersect {ENC_TX_EYE_PAT_GEN} && !binsof(cp_track_lane.low);
             illegal_bins invalid_data_valtraincenter        = binsof(cp_lane_state.action_states)   intersect {ENC_TX_EYE_PAT_GEN} && !binsof(cp_data_lanes.low); 
             

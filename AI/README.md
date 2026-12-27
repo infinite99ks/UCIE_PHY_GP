@@ -1,136 +1,160 @@
 # UCIe 3.0 Verification Agent
 
-An autonomous AI-driven constraint generation framework for accelerating functional coverage closure in **UCIe 3.0 Logical PHY** UVM verification. Powered by **LangGraph**, **ChromaDB**, local **Ollama** embeddings, and **Google Gemini**, the agent parses SystemVerilog sequence items and coverage reports, retrieves relevant protocol rules from the official UCIe 3.0 specification, and generates validated SystemVerilog constraints for every uncovered coverage bin.
+The agent reads a QuestaSim coverage report and the UVM files of a block, and suggests how to cover each empty bin: raise a `dist` weight, write a constraint, run a test, or check the testbench. Gemini makes the decision with rules from the UCIe 3.0 spec, and Python checks it.
+
+It never changes your original files, and it does not run QuestaSim.
 
 ---
 
-## Key Features
+## 1. Setup (once)
 
-* **Hybrid RAG Architecture (Local Retrieval + Cloud Reasoning):** Uses local `nomic-embed-text` embeddings via Ollama to index and query the 587-page UCIe 3.0 specification (1,977 chunks) with zero embedding API costs or rate-limit bottlenecks, while leveraging `gemini-3.5-flash-lite` with Pydantic structured outputs for constraint synthesis.
-* **Multi-Block Execution:** Automatically discovers and processes independent hardware blocks (`inputs/tx/`, `inputs/sideband/`, etc.) and isolates outputs per block to prevent variable collisions across different `uvm_sequence_item` classes.
-* **Multi-File & Multi-Bin Coverage Loop:** Aggregates `rand`/`randc` variables and `enum` literals across multiple `.sv` files per block and iterates through all uncovered (`0 hits`) bins sequentially.
-* **Self-Correcting Validation Loop:** Checks generated constraints for SystemVerilog syntax, balanced braces, and undeclared/hallucinated identifiers against parsed `rand` variables and `enum` constants, automatically feeding validation errors back to the LLM for up to 3 retries per bin.
-* **Spec Traceability:** Includes exact UCIe 3.0 specification page citations alongside every generated constraint in a structured JSON audit report.
+You need Python 3.11 or newer and [Ollama](https://ollama.com). Run the commands in **PowerShell**, inside this `AI` folder.
 
----
-
-## Architecture
-
-```text
-                        ┌────────────────────────────────────┐
-                        │   UCIe 3.0 Spec PDF (587 pages)    │
-                        └─────────────────┬──────────────────┘
-                                          │ rag_setup.py (pypdf + Ollama)
-                                          ▼
-                        ┌────────────────────────────────────┐
-                        │  ChromaDB (ucie_spec_rules, local) │
-                        └─────────────────┬──────────────────┘
-                                          │ Top-K Retrieval (k=4)
-                                          ▼
-START ──► [Node 1: Parser] ──► [Node 2: RAG & Generator] ──► [Node 3: Validator & Saver]
-          (SV + Coverage)       (Ollama + Gemini 3.5)         (Syntax & Symbol Checks)
-                                          ▲                             │
-                                          │   (retry / next_bin)        │
-                                          └─────────────────────────────┤
-                                                                        │ (all bins done)
-                                                                        ▼
-                                                                       END
+```powershell
+python -m pip install -r requirements.txt
+ollama pull nomic-embed-text
+Copy-Item .env.example .env
 ```
 
-| Component | Technology | Role |
-| :--- | :--- | :--- |
-| **Workflow Orchestration** | LangGraph (`StateGraph`) | Cyclic 3-node state machine with retry & multi-bin routing |
-| **LLM** | Google Gemini (`gemini-3.5-flash-lite`) | SystemVerilog constraint synthesis with Pydantic structured output |
-| **Embeddings** | Ollama (`nomic-embed-text`) | Local 768-dim embeddings (8192-token context, zero quota limits) |
-| **Vector Store** | ChromaDB (`langchain-chroma`) | Persistent local vector database (`./ucie_chroma_db`) |
-| **PDF Ingestion** | `pypdf` + `RecursiveCharacterTextSplitter` | Spec text extraction with page-level metadata preservation |
+**Gemini key:** make your own key in [Google AI Studio](https://aistudio.google.com/apikey), then open `.env` and write it there:
 
----
-
-## Project Structure
-
-```text
-UCIe_Verification_Agent/
-├── inputs/
-│   ├── sideband/
-│   │   ├── ucie_sb_seq_item.sv      # Sideband UVM sequence item(s)
-│   │   └── coverage_report.txt      # Sideband functional coverage report
-│   └── tx/
-│       ├── ucie_tx_seq_item.sv      # TX path UVM sequence item(s)
-│       └── coverage_report.txt      # TX path functional coverage report
-├── outputs/
-│   ├── sideband/
-│   │   ├── ai_constraints.svh       # Validated SV constraints for Sideband
-│   │   └── ai_report.json           # Generation audit log & spec citations
-│   └── tx/
-│       ├── ai_constraints.svh       # Validated SV constraints for TX
-│       └── ai_report.json           # Generation audit log & spec citations
-├── specs/
-│   └── full_spec_rev1.0.pdf         # UCIe 3.0 Specification (not tracked in Git)
-├── ucie_chroma_db/                  # Local ChromaDB persistence (auto-generated)
-├── rag_setup.py                     # Offline spec ingestion & RAG smoke test
-├── agent_graph.py                   # Multi-block, multi-bin LangGraph agent
-├── requirements.txt                 # Python dependencies
-├── .env                             # Environment variables (GOOGLE_API_KEY)
-└── .gitignore
+```env
+GOOGLE_API_KEY=your_key
 ```
 
----
+Do not share or commit `.env`. Git ignores it.
 
-## Prerequisites
+**Spec files:** make a folder named `specs` and put these PDFs in it. They are not in Git, so take them from the team's Drive.
 
-* **Python 3.11+** (Conda or virtual environment recommended)
-* **Ollama** installed and running locally ([ollama.com](https://ollama.com))
-* **Google AI Studio API Key** for Gemini
+| File | Why |
+| --- | --- |
+| `full_spec_rev1.0.pdf` | The UCIe 3.0 spec (required) |
+| `LTSM NOTES complete.pdf` | Says which LTSM features our RTL has (recommended) |
 
----
+Then build the search database. Ollama must be running.
 
-## Quick Start
+```powershell
+python rag_setup.py
+```
 
-1. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. **Pull the local embedding model via Ollama:**
-   ```bash
-   ollama pull nomic-embed-text
-   ```
-
-3. **Configure your API key:**
-   Create a `.env` file in the project root:
-   ```env
-   GOOGLE_API_KEY=your_google_api_key_here
-   ```
-
-4. **Place the UCIe 3.0 Specification PDF:**
-   Put the specification PDF at `specs/full_spec_rev1.0.pdf`.
-
-5. **Build the local vector store (run once):**
-   Ensure the Ollama service is running, then index the specification into ChromaDB:
-   ```bash
-   python rag_setup.py
-   ```
-
-6. **Run the Multi-Block Verification Agent:**
-   Place each block's `.sv` file(s) and `.txt` coverage report inside `inputs/<block_name>/` (e.g., `inputs/tx/`, `inputs/sideband/`), then run:
-   ```bash
-   python agent_graph.py
-   ```
+The first run is the long one. Later runs only read new or changed files.
 
 ---
 
-## Outputs
+## 2. Add the input files
 
-For every block folder under `inputs/`, the pipeline generates two artifacts in `outputs/<block_name>/`:
+Put everything directly in `inputs\tx`, without subfolders.
 
-* **`ai_constraints.svh`**: Ready-to-include SystemVerilog constraint blocks for all passing bins.
-* **`ai_report.json`**: Detailed verification report containing block pass/fail counts, attempt history, generated code, technical reasoning with UCIe 3.0 page numbers, and any validation errors for failed bins.
+| File | Needed? |
+| --- | --- |
+| Coverage report (`.txt`) | Required |
+| Sequence items and the shared package | Required |
+| `tx_coverage_collector.svh` | Without it, the agent only guesses what a bin means |
+| Sequences, virtual sequences, tests | Without them, it cannot name a test, and may suggest constraints that have no effect |
+| `regression_batch.do` | Tells it which tests made the merged report |
+
+The full TX testbench is on the `TX_Path` branch. To make the report, run this in `TX_PATH\sim`:
+
+```powershell
+vsim -c -do regression_batch.do
+```
+
+It writes `TX_PATH\covReport\merged_cov_report.txt`.
+
+To copy all the files, change the first line to your own path:
+
+```powershell
+$tx = "C:\path\to\TX_PATH"
+New-Item -ItemType Directory -Force inputs\tx
+Copy-Item "$tx\covReport\merged_cov_report.txt" inputs\tx
+Copy-Item "$tx\*Agent\*_seq_item.svh" inputs\tx
+Copy-Item "$tx\LTSM Agent\ltsm_shared_pkg.sv" inputs\tx
+Copy-Item "$tx\tx_coverage_collector.svh" inputs\tx
+Copy-Item "$tx\*Agent\Sequences\*.svh" inputs\tx
+Copy-Item "$tx\Virtual_Sequences\*.svh" inputs\tx
+Copy-Item "$tx\Tests\*.svh" inputs\tx
+Copy-Item "$tx\sim\regression_batch.do" inputs\tx
+```
+
+The report and the code must be from the same version. For a report of one test, put the test name in the file name, such as `normal_flow_test_cov_report.txt`.
 
 ---
 
-## Roadmap
+## 3. Run
 
-* Adapt `parser_node` regex patterns to native QuestaSim/VCS coverage report formats.
-* Upgrade PDF ingestion to preserve multi-column tables and bit-field diagrams (e.g., Markdown table extraction + cross-encoder reranking).
-* Integrate a closed-loop UVM simulation runner to verify compilation and measure real functional coverage gain automatically.
+```powershell
+python agent_graph.py
+```
+
+It takes a few minutes. If it stops, run it again and it continues. If you change an input file, it starts over and keeps the old results in a renamed folder.
+
+---
+
+## 4. Read the results
+
+Results are in `outputs\tx\<report name>\`:
+
+- **`ai_report.json`**: the decision and the reason for each bin.
+- **`patched\*.svh`**: a copy of your file with the new weights. It appears only when a weight should change.
+- **`ai_constraints_*.svh`**: new constraints. It appears only when one was needed.
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| `CHECKED` | A change that passed the checks | Simulate it |
+| `NEEDS_TEST` | A constraint cannot cover it | Run a test in `tests`. If the list is empty, try more seeds or add a sequence |
+| `BLOCKED` | A cross bin that waits for the bins in `blocked_by` | Cover those first |
+| `NEEDS_REVIEW` | A test sends the values already, or the order in the bin does not match the sequence | Check the sampling, the bin, or the sequence |
+| `SKIPPED` | No useful change was found | Read `reasoning` |
+| `FAILED` | No valid answer | Run again |
+
+`decided_by` says who made the decision:
+
+- `gemini`: accepted the first time.
+- `gemini_corrected`: accepted after Python sent back the error.
+- `rule`: Gemini was wrong 3 times or did not answer, so the fixed rules decided.
+
+Start with `causes` in `ai_report.json`. Many bins are often empty for the same reason.
+
+**To try a new weight:** compare the file in `patched` with yours, use it in the testbench, and run the regression with the **same seed** as before. Then you know that the weight made the difference.
+
+---
+
+## How it works
+
+```text
+Parser  ->  Generator (Gemini + spec search)  ->  Validator (Python)  ->  Resolver
+                      ^                                |
+                      +---- error, up to 3 attempts ---+
+```
+
+1. **Parser** reads the report and the SystemVerilog files.
+2. **Generator** searches the spec and asks Gemini for a decision. Bins with the same cause share one question.
+3. **Validator** checks the decision against the code and fixed rules.
+4. **Resolver** merges new constraints on the same variable and writes the files.
+
+Python computes the new weight: the old one x 2.
+
+---
+
+## Limits
+
+- **`CHECKED` does not mean covered.** Only a simulation can show that.
+- It reads the sequences as text and does not run them, so it can miss an order that a loop builds.
+- It counts automatic cross bins (`<a,b>`) but does not decide them.
+- **TX:** in one run with Gemini on a merged report with 25 empty bins, it made 11 decisions: 5 accepted the first time and 6 after a correction.
+- **Check the names in `tests` yourself.** The agent can suggest a test that does not send the order the bin needs. In that run it did this for `mbinit_reversal_apply_to_pat_trans` and `active_to_phyretrain_trans`.
+- A bin with "Same cause as ..." has the reason of the other bin, so some details may not fit it.
+- **Sideband:** it has not been tried on a real Sideband report yet. When you have one, use the same steps with `inputs\sideband`.
+- Parts of your code and of the spec are sent to Gemini.
+
+---
+
+## Problems
+
+| Message | Fix |
+| --- | --- |
+| `GOOGLE_API_KEY is missing` | Add the key to `.env` |
+| `The spec database ... was not found` | Run `rag_setup.py` |
+| `Ollama is not ready` or `The spec database cannot be searched` | Start Ollama, then run `ollama pull nomic-embed-text` |
+| `Skipping ...: it has no coverage .txt report` | Put the report in the same folder as the `.svh` files |
+| `got no answer from Gemini because of a service error` | Wait a little, then run again. Only those bins are asked again |

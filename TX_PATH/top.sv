@@ -152,6 +152,19 @@ module top;
       .state         (state),
       .bit_counter   (bit_counter)
   );
+
+  bind tx_path tx_dclk_path_sva #(
+      .pNUM_LANES(pNUM_LANES)
+  ) my_tx_dclk_path_sva (
+      .i_dclk         (i_dclk),
+      .reset          (reset),
+      .i_tx_encoding  (i_tx_encoding),
+      .i_lane_map_code(i_lane_map_code),
+      .empty          (empty),
+      .msg_done       (msg_done),
+      .active         (active),
+      .empty_result   (empty_result)
+  );
   initial begin
     uvm_resource_db#(virtual ltsm_if)::set("*", "ltsm_vif", ltsm_if);
     uvm_resource_db#(virtual rdi_if)::set("*", "rdi_vif", rdi_if);

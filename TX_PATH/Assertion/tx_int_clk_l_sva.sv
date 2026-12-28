@@ -159,7 +159,7 @@ module tx_rdi_b2l_sva (
   else
     `uvm_error("SVA_INT_B2L",
                $sformatf("TX-INT-06: x16 code %3b decoded to %5b (expected 5'b00100)",
-                         i_lane_map_code, decoding))
+                         $sampled(i_lane_map_code), $sampled(decoding)))
 
   covr_b2l_decode_x8 :
   cover property (b2l_lane_decode(1));
@@ -168,7 +168,7 @@ module tx_rdi_b2l_sva (
   else
     `uvm_error("SVA_INT_B2L",
                $sformatf("TX-INT-06: x8 code %3b decoded to %5b (expected 5'b10010)",
-                         i_lane_map_code, decoding))
+                         $sampled(i_lane_map_code), $sampled(decoding)))
 
   covr_b2l_decode_x4 :
   cover property (b2l_lane_decode(0));
@@ -177,7 +177,7 @@ module tx_rdi_b2l_sva (
   else
     `uvm_error("SVA_INT_B2L",
                $sformatf("TX-INT-06: x4 code %3b decoded to %5b (expected 5'b01001)",
-                         i_lane_map_code, decoding))
+                         $sampled(i_lane_map_code), $sampled(decoding)))
 
   // TX-INT-10: B2L lane outputs and output mux (all 16 lanes)
   generate
@@ -189,7 +189,7 @@ module tx_rdi_b2l_sva (
       else
         `uvm_error("SVA_INT_B2L",
                    $sformatf("TX-INT-10: lane_out[%0d] mismatch or illegal mux sel {x8,x4}=%2b",
-                             i, {x8_mode, x4_mode}))
+                             i, {$sampled(x8_mode), $sampled(x4_mode)}))
     end
   endgenerate
 

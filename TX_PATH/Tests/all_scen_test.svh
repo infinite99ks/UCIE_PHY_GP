@@ -11,6 +11,7 @@ class all_scen_test extends test_base;
         vseq1 special_active_seq;
         phase.raise_objection(this);
         vseq= vseq_base::type_id::create("vseq");
+        special_active_seq = vseq1::type_id::create("special_active_seq");
         foreach (scen[i]) begin
             vseq.set_scenario(scen[i]);
             repeat (5)vseq.start(null);

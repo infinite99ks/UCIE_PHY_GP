@@ -59,7 +59,7 @@ module tx_ser_sva (
   assert property (count_up)
   else
     `uvm_error("SVA_INT_SER",
-               $sformatf("TX-INT-21: bit_counter did not increment by 1 (now=%0d)", bit_counter))
+               $sformatf("TX-INT-21: bit_counter did not increment by 1 (now=%0d)", $sampled(bit_counter)))
 
   covr_wrap_no_idle :
   cover property (wrap_no_idle);
@@ -68,7 +68,7 @@ module tx_ser_sva (
   else
     `uvm_error("SVA_INT_SER",
                $sformatf("TX-INT-21: Did not wrap to ST_TX/bit_counter=1 with non-empty FIFO (state=%0b cnt=%0d)",
-                         state, bit_counter))
+                         $sampled(state), $sampled(bit_counter)))
 
   covr_done_signal :
   cover property (done_signal);
@@ -77,7 +77,7 @@ module tx_ser_sva (
   else
     `uvm_error("SVA_INT_SER",
                $sformatf("TX-INT-21: o_cur_msg_done=%0b mismatch at state=%0b bit_counter=%0d",
-                         o_cur_msg_done, state, bit_counter))
+                         $sampled(o_cur_msg_done), $sampled(state), $sampled(bit_counter)))
 
   // TX-INT-22: Serializer idle and restart
   covr_o_active_high :
@@ -86,7 +86,7 @@ module tx_ser_sva (
   assert property (o_active_high)
   else
     `uvm_error("SVA_INT_SER",
-               $sformatf("TX-INT-22: o_active=%0b did not match state=%0b", o_active, state))
+               $sformatf("TX-INT-22: o_active=%0b did not match state=%0b", $sampled(o_active), $sampled(state)))
 
   covr_idle_serializer :
   cover property (idle_serializer);

@@ -8,7 +8,14 @@ if {![file exists work]} {
 }
 
 # Set the UVM test to run
-set test_name "debug_test"
+set test_name "normal_flow_test"
+
+# Randomization seed (defaults to simulator default 0; pass a number or "random", e.g. `do run.do random` or `do run.do 12345`)
+if {[info exists 1] && $1 ne ""} {
+    set seed $1
+} else {
+    set seed 0
+}
 
 # Save transcript log for this test
 file mkdir ../logs
@@ -18,7 +25,7 @@ transcript file "../logs/${test_name}.log"
 vlog -sv -mfcu -f run.f
 
 # Launch simulation with code coverage scoped ONLY to DUT (/top/Tx_Wrapper/dut.) and SVA debug
-vsim -assertdebug -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
+vsim -sv_seed $seed -assertdebug -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
 
 # Load organized waveforms
 do wave.do

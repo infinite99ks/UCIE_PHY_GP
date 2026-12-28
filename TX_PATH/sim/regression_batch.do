@@ -11,6 +11,13 @@ if {![file exists work]} {
     vlib work
 }
 
+# Randomization seed (defaults to simulator default 0; pass a number or "random", e.g. `do regression_batch.do random` or `do regression_batch.do 12345`)
+if {[info exists 1] && $1 ne ""} {
+    set seed $1
+} else {
+    set seed 0
+}
+
 # 1) Full compile once at start with -mfcu (DUT-only code coverage enabled in vsim/vopt)
 vlog -sv -mfcu -f run.f
 
@@ -34,7 +41,7 @@ set ucdb_list {}
 foreach t $tests {
     set ucdb_file "${cov_dir}/cov_${t}.ucdb"
     echo "=== Running test (batch): $t ==="
-    vsim -c -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$t +UVM_VERBOSITY=UVM_LOW
+    vsim -c -sv_seed $seed -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$t +UVM_VERBOSITY=UVM_LOW
     onfinish stop
     coverage save -onexit $ucdb_file
     run -all

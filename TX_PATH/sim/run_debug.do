@@ -11,6 +11,13 @@ if {![file exists work]} {
 # Set the UVM test to run
 set test_name "debug_test"
 
+# Randomization seed (defaults to simulator default 0; pass a number or "random", e.g. `do run_debug.do random` or `do run_debug.do 12345`)
+if {[info exists 1] && $1 ne ""} {
+    set seed $1
+} else {
+    set seed 0
+}
+
 # Save transcript log for this test
 file mkdir ../logs
 transcript file "../logs/${test_name}.log"
@@ -20,7 +27,7 @@ vlog -sv -mfcu -f run.f
 
 # Launch simulation with covergroups completely disabled (-nocvg)
 # (-assertdebug kept only so wave.do's atv command doesn't error; assertions are disabled below)
-vsim -nocvg -assertdebug -voptargs="+acc" work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
+vsim -sv_seed $seed -nocvg -assertdebug -voptargs="+acc" work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_HIGH
 
 # Disable all SVA assertions so only sequence / monitor / scoreboard logs appear
 assertion enable -off -r /*

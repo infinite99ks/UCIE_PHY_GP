@@ -12,7 +12,7 @@ class all_scen_test extends test_base;
         vseq= vseq_base::type_id::create("vseq");
         foreach (scen[i]) begin
             vseq.set_scenario(scen[i]);
-            repeat(2) vseq.start(null);
+            repeat(3) vseq.start(null);
         end    
         phase.drop_objection(this);
     endtask

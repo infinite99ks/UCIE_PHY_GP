@@ -32,11 +32,32 @@ class error_summary_catcher extends uvm_report_catcher;
         super.new(name);
     endfunction
 
-    // Called from LTSM monitor subscriber on each i_clk_l cycle
-    function void track_state(ltsm_encodings_e enc);
-        last_mon_state = enc;
-        if ((enc[8:7] != 2'b11) && (enc[2:0] == 3'b000)) begin
-            parent_state = enc;
+    static function bit is_parent_state(ltsm_encodings_e enc);
+        case (enc)
+            ENC_RESET, ENC_SBINIT, ENC_MBINIT_PARAM, ENC_MBINIT_CAL,
+            ENC_MBINIT_REPAIRCLK, ENC_MBINIT_REPAIRVAL, ENC_MBINIT_REVERSAL,
+            ENC_MBINIT_REPAIRMB, ENC_MBTRAIN_VALVREF, ENC_MBTRAIN_DATAVREF,
+            ENC_MBTRAIN_DTC1, ENC_MBTRAIN_RXCLKCAL, ENC_MBTRAIN_VALTRAINVREF,
+            ENC_MBTRAIN_RXDESKEW, ENC_MBTRAIN_DTC2, ENC_MBTRAIN_LINKSPEED,
+            ENC_MBTRAIN_REPAIR, ENC_MBTRAIN_SPEEDIDLE, ENC_MBTRAIN_TXSELFCAL,
+            ENC_PHYRETRAIN, ENC_TRAINERROR, ENC_MBTRAIN_VALTRAINCENTER,
+            ENC_MBTRAIN_DATATRAINVREF, ENC_LINKINIT, ENC_ACTIVE, ENC_L1: begin
+                return 1'b1;
+            end
+            default: return 1'b0;
+        endcase
+    endfunction
+
+    // Called from LTSM monitor subscriber on each i_clk_l cycle (matches sb_predictor)
+    function void track_state(ltsm_encodings_e enc, logic rst = 1'b0);
+        if (rst) begin
+            last_mon_state = ENC_RESET;
+            parent_state   = ENC_RESET;
+        end else begin
+            last_mon_state = enc;
+            if (is_parent_state(enc)) begin
+                parent_state = enc;
+            end
         end
     endfunction
 
@@ -337,7 +358,7 @@ class error_summary_observer extends uvm_subscriber #(ltsm_seq_item);
 
     virtual function void write(ltsm_seq_item t);
         if (t != null) begin
-            catcher.track_state(t.i_tx_encoding);
+            catcher.track_state(t.i_tx_encoding, t.reset);
         end
     endfunction
 

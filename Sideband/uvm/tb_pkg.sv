@@ -14,6 +14,7 @@
 // SVAs
 `include "svas/sbinit_sva.sv"
 `include "svas/ing_sva.sv"
+`include "svas/ing_cdc_sva.sv"
 
 package tb_pkg;
   import uvm_pkg::*;
@@ -57,7 +58,11 @@ package tb_pkg;
   `include "sequences/Ingress/ing_base_vseq.svh"
   `include "sequences/Egress/egr_base_vseq.svh"
   `include "sequences/sb_bringup_vseq.svh"
-  `include "sequences/sbinit_vseq.svh"
+  // SBINIT sequences.
+  `include "sequences/SBINIT/sbinit_training_vseq.svh"
+  `include "sequences/SBINIT/sbi5_msg_vseq.svh"
+  `include "sequences/SBINIT/df1_mode_switch_vseq.svh"
+    `include "sequences/SBINIT/sbi7_done_exchange_vseq.svh"
 
   // Ingress sequences.
   `include "sequences/Ingress/ing_01_vseq.svh"
@@ -79,6 +84,7 @@ package tb_pkg;
   `include "sequences/Ingress/ing_19_vseq.svh"
   `include "sequences/Ingress/ing_20_vseq.svh"
   `include "sequences/Ingress/ing_21_vseq.svh"
+  `include "sequences/Ingress/ing_clk_vseq.svh"
 
   // Egress sequences.
   `include "sequences/Egress/egr_01_vseq.svh"
@@ -101,9 +107,11 @@ package tb_pkg;
   //`include "tr_sequence.svh"
 
   `include "tests/test_base.svh"
-  `include "test/test1.svh"
-  `include "test/test_sbinit.svh"
-  `include "test_ing.svh"
+  `include "tests/test1.svh"
+  `include "tests/test_sbinit.svh"
+  `include "tests/test_ing.svh"
+  `include "tests/test_ing_clk.svh"
+  `include "tests/test_sbinit_msg.svh"
   //`include "sb_calc_exp.svh"
 endpackage                        
 

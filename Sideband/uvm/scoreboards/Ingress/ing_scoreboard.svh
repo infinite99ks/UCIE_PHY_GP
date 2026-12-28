@@ -39,4 +39,22 @@ class ing_scoreboard extends uvm_scoreboard;
     act_tx_ap.connect(tx_cmp.act_ap);
     act_rx_ap.connect(rx_cmp.act_ap);
   endfunction 
+
+    task run_phase(uvm_phase phase);
+    super.run_phase(phase);
+    if (prd.ltsm_vif == null) begin
+      `uvm_fatal(get_full_name(), "LTSM VIF not connected")
+      return;
+    end
+
+    forever begin
+      @(posedge prd.ltsm_vif.i_reset);
+      tx_cmp.flush();
+      rx_cmp.flush();
+      @(negedge prd.ltsm_vif.i_reset);
+      tx_cmp.flush();
+      rx_cmp.flush();
+    end
+  endtask
+  
 endclass

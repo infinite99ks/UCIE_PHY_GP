@@ -26,7 +26,7 @@ class env extends uvm_env;
     rx_agt = tx_rx_agent#(virtual rx_bfm, RX)::type_id::create("rx_agt", this);
     ing_sbd = ing_scoreboard::type_id::create("ing_sbd", this);
     ing_cov = ing_cover::type_id::create("ing_cov", this);
-    egr_sbd = ing_scoreboard::type_id::create("egr_sbd", this);
+    egr_sbd = egr_scoreboard::type_id::create("egr_sbd", this);
     if(!uvm_resource_db#(virtual tx_bfm)::read_by_name(get_full_name(), "vif", tx_agt.vif, this)) begin
       `uvm_fatal(get_full_name(), "Can't resolve tx_agt VIF.")
     end
@@ -46,15 +46,15 @@ class env extends uvm_env;
     vseqr.rx_sqr = rx_agt.sqr;
     ing_sbd.prd.ltsm_vif = agnt.vif;
     phy_agnt.sent_ap.connect(ing_sbd.sent_ap);
-    tx_agt.mon.ap.connect(ing_sbd.act_tx_ap);
-    rx_agt.mon.ap.connect(ing_sbd.act_rx_ap);
+    tx_agt.mon.output_ap.connect(ing_sbd.act_tx_ap);
+    rx_agt.mon.output_ap.connect(ing_sbd.act_rx_ap);
     egr_sbd.ltsm_vif = agnt.vif;
     phy_agnt.output_ap.connect(egr_sbd.act_ap);
-    tx_agt.mon.ap.connect(egr_sbd.tx_ap);
-    rx_agt.mon.ap.connect(egr_sbd.rx_ap);
+    tx_agt.mon.input_ap.connect(egr_sbd.tx_ap);
+    rx_agt.mon.input_ap.connect(egr_sbd.rx_ap);
     phy_agnt.sent_ap.connect(ing_cov.sent_imp);
-    tx_agt.mon.ap.connect(ing_cov.tx_imp);
-    rx_agt.mon.ap.connect(ing_cov.rx_imp);
+    tx_agt.mon.output_ap.connect(ing_cov.tx_imp);
+    rx_agt.mon.output_ap.connect(ing_cov.rx_imp);
     // sbd.prd.ltsm_vif = agnt.vif;
     // agnt.ap.connect(sbd.axp);
     // agnt.ap.connect(cov.analysis_export);

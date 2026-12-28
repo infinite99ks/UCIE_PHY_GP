@@ -212,3 +212,16 @@ added enum will disappear so don't do it).
 - Connected egress scoreboard through env.svh and tb_pkg.sv.
 - Implemented 4 egress test cases.
 Need to do: implement the remaining test cases and SVA and coverage.
+
+## Jomana Mohsen (`28/12/2026`: `4:00AM` till `11:00 AM`)
+
+- Fixed `env.svh` (`egr_scoreboard`, `output_ap`/`input_ap`) and `tb_pkg.sv` (`tests/` include paths).
+- Added async reset auto-flush to `scoreboards/Ingress/ing_scoreboard.svh`.
+- Added `SBI_5` Case 1 (reset) & Case 3 (msg idle) in `svas/sbinit_sva.sv` (+ `o_sb_cur_msg_done` in `top.sv`).
+- Added `svas/ing_cdc_sva.sv` (`deser_cdc_sva`, `fifo_gray_sva`) and bound both in `top.sv`.
+- Added the following sequences and tests:
+  - `sequences/Ingress/ing_clk_vseq.svh` & `tests/test_ing_clk.svh` (`test_ing_12`, `test_ing_13`)
+  - `sequences/SBINIT/` (`sbinit_training_vseq.svh`, `sbi5_msg_vseq.svh`, `df1_mode_switch_vseq.svh`, `sbi6_out_of_reset_vseq.svh`, `sbi7_done_exchange_vseq.svh`)
+  - `tests/test_sbinit_msg.svh` (`test_sbinit_msg`)
+- All new tests passed with no errors.
+- **Will finish IE sequences + coverage after taking a well-deserved rest following my shift in the Sideband mines.**

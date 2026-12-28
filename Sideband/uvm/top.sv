@@ -96,7 +96,8 @@ module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
         .i_rx_sb_clk     (phy.i_rx_sb_clk),
         .i_rx_sb_data    (phy.i_rx_sb_data),
         .o_tx_sb_clk     (phy.o_tx_sb_clk),
-        .o_tx_sb_data    (phy.o_tx_sb_data)
+        .o_tx_sb_data    (phy.o_tx_sb_data),
+        .o_sb_cur_msg_done (phy.o_sb_cur_msg_done)
     );
 
     // Ingress white-box SVA checker
@@ -145,6 +146,15 @@ module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
         .rx_o_info_out           (dut.u_rx_msg.u_rx_msg_enc_dec.o_info_out),
         .rx_o_data_out           (dut.u_rx_msg.u_rx_msg_enc_dec.o_data_out)
     );
+
+    // ING_12 / ING_13 CDC SVAs
+    bind top.dut.u_sideband_in.u_deser deser_cdc_sva #(
+        .pDESER_WIDTH (pDESER_WIDTH)
+    ) u_deser_sva (.*);
+
+    bind top.dut.u_sideband_in.u_rx_deser_fifo fifo_gray_sva #(
+        .AW ($clog2(pFIFO_DEPTH))
+    ) u_fifo_sva (.*);
 
   initial begin
     uvm_resource_db#(virtual ltsm_bfm)::set("*", "vif", ltsm);

@@ -32,7 +32,7 @@ class test_sbinit extends test_base;
         // SBI_3
         run_cmd("SBI_3",'{RESET, INIT_ON, SEND_PATTERN, WAIT_READY, WAIT_MID});
 
-        // SBI_5 (idle half)
+        //SBI_5 Case 1 (reset) & Case 2 (DONE idle)
         run_cmd("SBI_5",'{RESET, INIT_ON, SEND_PATTERN, WAIT_READY, WAIT_MID, INIT_OFF});
 
         // SBI_4

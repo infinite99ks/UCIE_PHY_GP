@@ -10,7 +10,8 @@ module sbinit_sva (
     input logic i_rx_sb_clk,
     input logic i_rx_sb_data,
     input logic o_tx_sb_clk,
-    input logic o_tx_sb_data
+    input logic o_tx_sb_data,
+    input logic o_sb_cur_msg_done
 );
     timeunit 1ns;
     timeprecision 1fs;
@@ -148,13 +149,29 @@ module sbinit_sva (
     a_Property_SBI_4: assert property (Property_SBI_4)
         else `uvm_error("SBINIT_SVA", "SBI_4 FAILED: TX didn't stay low during 1ms OFF window")
 
-    //SBI_5 (first case only)
-    property Property_SBI_5;
+    // SBI_5 Case 1: TX pins stay low during reset
+    property Property_SBI_5_reset;
+        @(negedge i_800MHz_clk)
+        i_reset |-> (!o_tx_sb_clk && !o_tx_sb_data);
+    endproperty
+    a_Property_SBI_5_reset: assert property (Property_SBI_5_reset)
+        else `uvm_error("SBINIT_SVA", "SBI_5 Case 1 FAILED: TX pins not low during i_reset")
+
+    //SBI_5 Case 2: TX pins stay low after SBINIT DONE)
+    property Property_SBI_5_sbinit_done;
         @(negedge i_800MHz_clk) disable iff (i_reset)
         (i_sb_init_start && o_sb_ready) |-> (!o_tx_sb_clk && !o_tx_sb_data);
     endproperty
-    a_Property_SBI_5: assert property (Property_SBI_5)
-        else `uvm_error("SBINIT_SVA", "SBI_5 FAILED: TX activity detected while o_sb_ready=1 in SBINIT")
+    a_Property_SBI_5_sbinit_done: assert property (Property_SBI_5_sbinit_done)
+        else `uvm_error("SBINIT_SVA", "SBI_5 Case 2 FAILED: TX activity detected while o_sb_ready=1 in SBINIT")
+
+    // SBI_5 Case 3: In message mode, TX pins stay low while local TX is idle
+    property Property_SBI_5_msg_idle;
+        @(negedge i_800MHz_clk) disable iff (i_reset)
+        (!i_sb_init_start && o_sb_cur_msg_done) |-> (!o_tx_sb_clk && !o_tx_sb_data);
+    endproperty
+    a_Property_SBI_5_msg_idle: assert property (Property_SBI_5_msg_idle)
+        else `uvm_error("SBINIT_SVA", "SBI_5 Case 3 FAILED: TX pins active while TX idle in message mode")
 
     //SBI_10
     property Property_SBI_10;

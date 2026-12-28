@@ -12,9 +12,9 @@ add wave -noupdate -expand -group {Clocks & Reset} /top/clk_l
 add wave -noupdate -expand -group {Clocks & Reset} /top/ltsm_if/reset
 
 # --- 2) LTSM Interface (with Symbolic Enum State Names) ---
-add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/tx_enc
-add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/parent_main_state
-add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/map_code
+# add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/tx_enc
+# add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/parent_main_state
+# add wave -noupdate -expand -group {LTSM Interface}               /top/Tx_Wrapper/dut/my_tx_assertions/map_code
 add wave -noupdate -expand -group {LTSM Interface} -radix hex    /top/ltsm_if/i_tx_encoding
 add wave -noupdate -expand -group {LTSM Interface} -radix binary /top/ltsm_if/i_lane_map_code
 add wave -noupdate -expand -group {LTSM Interface}               /top/ltsm_if/i_halfrate
@@ -50,6 +50,16 @@ add wave -noupdate -group {DUT Internal}               /top/Tx_Wrapper/dut/sel_r
 view assertions
 atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_assertions/*
 
+# Bug-catching ACTIVE / RDI SVAs (selective ATV logging to avoid OOM on i_dclk passes)
+atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_active_link_sva/pipeline_latency
+atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_rdi_controller_sva/asrt_write_window_x4
+atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_rdi_sva/asrt_trdy_low
+atv log -asserts -enable {/top/Tx_Wrapper/dut/gen_lane[0]/ser/my_tx_ser_sva/asrt_reload_fifo}
+atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_active_link_sva/asrt_idle_en_data_lanes
+atv log -asserts -enable /top/Tx_Wrapper/dut/my_tx_active_link_sva/asrt_active_valid_framing
+assertion pass -log off /top/Tx_Wrapper/dut/my_tx_active_link_sva/asrt_idle_en_data_lanes
+assertion pass -log off /top/Tx_Wrapper/dut/my_tx_active_link_sva/asrt_active_valid_framing
+
 set sva_base "/top/Tx_Wrapper/dut/my_tx_assertions"
 
 foreach a {
@@ -82,6 +92,19 @@ foreach a {
 } {
     add wave -noupdate -group {SVA Output Lanes} ${sva_base}/${a}
 }
+
+# --- 7) ACTIVE / RDI RTL Bug-Catching SVAs (Bugs #1-#5) ---
+# Bug 1 (i_lp_irdy ignored): pipeline_latency
+# Bug 2 (x4 4-cycle write window): asrt_write_window_x4
+# Bug 3 (o_pl_trdy high outside ACTIVE): asrt_trdy_low
+# Bug 4 (serializer empty-FIFO read + stale bit[0]): asrt_reload_fifo, asrt_idle_en_data_lanes
+# Bug 5 (half-rate phantom trailing o_valid pulse): asrt_active_valid_framing
+add wave -noupdate -expand -group {SVA RTL Bugs (ACTIVE & RDI)} /top/Tx_Wrapper/dut/my_tx_active_link_sva/pipeline_latency
+add wave -noupdate -expand -group {SVA RTL Bugs (ACTIVE & RDI)} /top/Tx_Wrapper/dut/my_tx_rdi_controller_sva/asrt_write_window_x4
+add wave -noupdate -expand -group {SVA RTL Bugs (ACTIVE & RDI)} /top/Tx_Wrapper/dut/my_tx_rdi_sva/asrt_trdy_low
+add wave -noupdate -expand -group {SVA RTL Bugs (ACTIVE & RDI)} {/top/Tx_Wrapper/dut/gen_lane[0]/ser/my_tx_ser_sva/asrt_reload_fifo}
+add wave -noupdate -expand -group {SVA RTL Bugs (ACTIVE & RDI)} /top/Tx_Wrapper/dut/my_tx_active_link_sva/asrt_idle_en_data_lanes
+add wave -noupdate -expand -group {SVA RTL Bugs (ACTIVE & RDI)} /top/Tx_Wrapper/dut/my_tx_active_link_sva/asrt_active_valid_framing
 
 # Display short leaf names instead of full hierarchy paths
 configure wave -signalnamewidth 1

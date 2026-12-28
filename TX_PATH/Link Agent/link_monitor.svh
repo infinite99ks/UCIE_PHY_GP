@@ -9,8 +9,12 @@ class link_monitor extends uvm_monitor;
 
 	virtual link_if link_vif;
 	virtual ltsm_if ltsm_vif;
+
 	ltsm_encodings_e cur_enc;
 	ltsm_encodings_e prev_enc = ENC_RESET;
+
+	int shift_rem   = 0;
+	int dummy_count = 0;
 
 	uvm_analysis_port #(link_seq_item) ap;
 
@@ -23,8 +27,16 @@ class link_monitor extends uvm_monitor;
 		ap = new("ap", this);
 	endfunction
 
+	function void send_dummy();
+		link_seq_item dummy = link_seq_item::type_id::create("dummy");
+		dummy.is_dummy = 1'b1;
+		ap.write(dummy);
+	endfunction
+
 	task run_phase(uvm_phase phase);
 		link_seq_item tr;
+		@(posedge ltsm_vif.i_clk_l); // Active region of t0
+		@link_vif.cb1;               // Observed region of t0 (0 ps: skips t0 so cyc=63 is t0+1 dclk)
 		//---------------------------------------
 		forever begin
 		sample_dut(tr);
@@ -32,80 +44,83 @@ class link_monitor extends uvm_monitor;
 		end
 	endtask
 
-
 	task sample_dut (output link_seq_item tr);
-		link_seq_item t;
-		bit bit0_sampled = 1'b0;
-		t = link_seq_item::type_id::create("t");
-		
+		link_seq_item t = link_seq_item::type_id::create("t");
+
+		// Wait for the 1st i_dclk edge of [t0, t1] (past Tdrive_ltsm = 12.5ps)
+		// This edge IS cyc = 63, and ltsm_vif.i_tx_encoding already holds B.
+		@link_vif.cb1;
 		cur_enc = ltsm_encodings_e'(ltsm_vif.i_tx_encoding);
-		//---------------------------------------------
-		// Assumption is that sample_dut() is already
-		// sync-ed to posedge clk
-		// Sample DUT inputs now (on posedge clk)
-		//---------------------------------------------
-		// absorb startup latency only when entering new pattern state
+
 		if (cur_enc != prev_enc) begin
-			case (cur_enc)
-				ENC_MBINIT_REPAIRCLK_PAT_GEN: begin
-					do begin
-						@link_vif.cb1;
-					end 
-					while ((link_vif.cb1.o_clk_p !== 1'b1) && 
-							(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == cur_enc) &&
-							!ltsm_vif.reset);
-					bit0_sampled = 1'b1;
-				end
-
-				ENC_MBINIT_REPAIRVAL_PAT_GEN,
-				ENC_MBINIT_REVERSAL_PER_LANE,
-				ENC_TX_EYE_PAT_GEN,
-				ENC_RX_EYE_PAT_GEN: begin
-					do begin
-						@link_vif.cb1;
-					end while ((link_vif.cb1.o_valid !== 1'b1) &&
-							(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == cur_enc) &&
-							!ltsm_vif.reset);
-					bit0_sampled = 1'b1;
-				end
-
-				default: begin
-					// Non-pattern states (RESET, idle, impedance check): sample immediately
-					bit0_sampled = 1'b0;
-				end
-			endcase
-
+			absorb_latency(cur_enc, t.valid_beats);
 			prev_enc = cur_enc;
 		end
 
-		// group 64 bits together to match speed of write calls between link monitor and ltsm monitor
-		for (int cyc = link_seq_item::pNUM_CYCLES - 1; cyc >= 0; cyc--) begin
-			// avoid re waiting for a clock edge on the first bit in pattern state
-			// we already waited in latency absorbtion
-			if(!( cyc == 63 && bit0_sampled))
-				@link_vif.cb1;                // @(posedge link_vif.clk);
-			//---------------------------------------------
-			// IF async-reset, Re-test async link_vif.rst_n and 
-			// re-assign t.rst_n if link_vif.rst_n is now low
-			//---------------------------------------------
-			//if (!link_vif.rst_n) t.rst_n = '0;
-			//---------------------------------------------
-			// Sample DUT outputs #1step before posedge clk.
-			// Uses clocking block timing for #1step
-			//---------------------------------------------
+		// Group valid_beats i_dclk beats into 1 link_seq_item (first beat reuses the edge above)
+		// Normally valid_beats == 64; on snap-back it is (64 - shift_rem) so cyc=0 lands on posedge i_clk_l
+		for (int cyc = t.valid_beats - 1; cyc >= 0; cyc--) begin
+			if (cyc < (t.valid_beats - 1))
+				@link_vif.cb1;
+
 			t.o_data_out[cyc] = link_vif.cb1.o_data_out;
 			t.o_clk_n[cyc]    = link_vif.cb1.o_clk_n;
 			t.o_clk_p[cyc]    = link_vif.cb1.o_clk_p;
 			t.o_track[cyc]    = link_vif.cb1.o_track;
 			t.o_valid[cyc]    = link_vif.cb1.o_valid;
 			t.o_tx_done[cyc]  = link_vif.cb1.o_tx_done;
-			t.i_reset[cyc] 	  = ltsm_vif.reset;
+			t.i_reset[cyc]    = ltsm_vif.reset;
 			t.in_active[cyc]  = (ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == ENC_ACTIVE);
 		end
-		//---------------------------------------------
-		// Copy sampled signals to output tr
-		//---------------------------------------------
-		tr      = t;
+
+		tr = t;
 		`uvm_info("sample_dut", tr.convert2string(), UVM_FULL)
 	endtask
+
+	task absorb_latency(inout ltsm_encodings_e enc, inout int valid_beats);
+		int skipped = shift_rem;
+
+		case (enc)
+			ENC_MBINIT_REPAIRCLK_PAT_GEN: begin
+				while ((link_vif.cb1.o_clk_p !== 1'b1) &&
+						(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == enc) &&
+						!ltsm_vif.reset) begin
+					skipped++;
+					if (skipped == link_seq_item::pNUM_CYCLES) begin
+						dummy_count++;
+						skipped = 0;
+					end
+					@link_vif.cb1;
+				end
+				shift_rem = skipped;
+			end
+
+			ENC_MBINIT_REPAIRVAL_PAT_GEN,
+			ENC_MBINIT_REVERSAL_PER_LANE,
+			ENC_TX_EYE_PAT_GEN,
+			ENC_RX_EYE_PAT_GEN: begin
+				while ((link_vif.cb1.o_valid !== 1'b1) &&
+						(ltsm_encodings_e'(ltsm_vif.i_tx_encoding) == enc) &&
+						!ltsm_vif.reset) begin
+					skipped++;
+					if (skipped == link_seq_item::pNUM_CYCLES) begin
+						dummy_count++;
+						skipped = 0;
+					end
+					@link_vif.cb1;
+				end
+				shift_rem = skipped;
+			end
+
+			default: begin
+				repeat (dummy_count) send_dummy();
+				dummy_count = 0;
+				// Sample only the remaining (64 - shift_rem) beats of this i_clk_l cycle
+				// so cyc=0 lands directly on posedge i_clk_l without skipping the cycle
+				valid_beats = link_seq_item::pNUM_CYCLES - shift_rem;
+				shift_rem   = 0;
+			end
+		endcase
+	endtask
+
 endclass

@@ -16,6 +16,7 @@ class ltsm_monitor extends uvm_monitor;
 
   task run_phase(uvm_phase phase);
     ltsm_seq_item tr;
+    @vif.monitor_cb;
     forever begin
       sample_dut(tr);
       ap.write(tr);
@@ -26,13 +27,12 @@ class ltsm_monitor extends uvm_monitor;
     ltsm_seq_item t;
     t = ltsm_seq_item::type_id::create("t");
 
+    @vif.monitor_cb; // #1step at t1: captures the encoding active during [t0, t1]
     t.i_tx_encoding   = ltsm_encodings_e'(vif.monitor_cb.i_tx_encoding);
     t.i_lane_map_code = ltsm_map_encodings_e'(vif.monitor_cb.i_lane_map_code);
     t.i_halfrate      = half_rate_enable_e'(vif.monitor_cb.i_halfrate);
     t.reset           = vif.monitor_cb.reset;
-    @vif.monitor_cb;          
-    // if (!vif.monitor_cb.rst_n) t.rst_n = '0;
-    t.o_tx_done   = vif.monitor_cb.o_tx_done;
+    t.o_tx_done       = vif.monitor_cb.o_tx_done;
     tr      = t;
     `uvm_info("sample_dut", tr.convert2string(), UVM_FULL)
   endtask

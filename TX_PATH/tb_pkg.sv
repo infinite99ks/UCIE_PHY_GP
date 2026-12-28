@@ -31,6 +31,7 @@ package tb_pkg;
   `include "LTSM Agent/sequences/ltsm_reset_seq.svh"
   `include "LTSM Agent/sequences/ltsm_sbinit_to_mbinit_seq.svh"
   `include "LTSM Agent/sequences/ltsm_trainerror_seq.svh"
+  `include "LTSM Agent/sequences/ltsm_dummy_debug_seq.svh"
 
   // 2. Link Agent (seq_item -> monitor -> agent)
   `include "Link Agent/link_seq_item.svh"
@@ -59,6 +60,7 @@ package tb_pkg;
 
   // 5. Coverage & Scoreboard (predictor/comparator before scoreboard)
   `include "tx_coverage_collector.svh"
+  `include "error_summary_catcher.svh"
   `include "Scoreboard/active_flit_pkt.svh"
   `include "Scoreboard/sb_predictor.svh"
   `include "Scoreboard/sb_calc_rdi_exp.svh"
@@ -71,9 +73,16 @@ package tb_pkg;
   // 6. Environment & Tests
   `include "env.svh"
   `include "Tests/test_base.svh"
-  `include "Tests/test1.svh"
-  `include "Tests/active_traffic_test.svh"
+  `include "Tests/debug_test.svh"
+  `include "Tests/normal_flow_test.svh"
+  `include "Tests/linkspeed2Repair_test.svh"
+  `include "Tests/linkspeed2speedidle_test.svh"
+  `include "Tests/linkspeed2_phy2_speedidle_test.svh"
+  `include "Tests/linkspeed2_phy2_txselfcal_test.svh"
+  `include "Tests/phyretrain2_repair_test.svh"
+  `include "Tests/phyretrain2_L1_test.svh"
   `include "Tests/sending_flit_non_active_test.svh"
+  `include "Tests/all_scen_test.svh"
 
 endpackage
 

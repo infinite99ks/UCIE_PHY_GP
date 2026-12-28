@@ -60,9 +60,9 @@ function active_flit_pkt sb_predictor::calc_rdi_exp(rdi_seq_item t);
   logic [511:0] b2l_bits[0:15];
   logic [511:0] scrambled_bits[0:15];
   active_flit_pkt pkt = active_flit_pkt::type_id::create("pkt");
-  pkt.lane_map_code = cur_map_code;
+  pkt.lane_map_code = latched_map_code;
   pkt.halfrate = cur_halfrate;
-  case (cur_map_code)
+  case (latched_map_code)
     DEGRADE_TO_0_15_LANES: begin
       stride = 16;
       num_chunk = 2;

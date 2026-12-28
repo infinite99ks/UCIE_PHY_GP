@@ -8,6 +8,7 @@ class env extends uvm_env;
 
     tb_scoreboard sbd;
     tx_coverage_collector cov;
+    error_summary_observer err_obs;
 
     //Sequencer Pool
     typedef sqr_pool #(uvm_sequencer_base) sqr_pool_type;
@@ -30,6 +31,7 @@ class env extends uvm_env;
         agnt_link =     link_agent::type_id::create("agnt_link", this);
         sbd       =     tb_scoreboard::type_id::create("sbd",  this);
         cov       =     tx_coverage_collector::type_id::create("cov", this);
+        err_obs   =     error_summary_observer::type_id::create("err_obs", this);
         agnt_link.is_active = UVM_PASSIVE;
     endfunction
 
@@ -39,6 +41,7 @@ class env extends uvm_env;
         get_sequencers();
         agnt_ltsm.ap.connect(sbd.ltsm_axp);
         agnt_ltsm.ap.connect(cov.imp_ltsm);
+        agnt_ltsm.ap.connect(err_obs.analysis_export);
 
         agnt_rdi.ap.connect (sbd.rdi_axp);
         agnt_rdi.ap.connect(cov.imp_rdi);

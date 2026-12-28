@@ -204,18 +204,9 @@ class vseq_base extends uvm_sequence #(uvm_sequence_item);
 
     mbtrain_valvref_datavref_seq.start(ltsm_sqr);
     mbtrain_speedidle_seq.start(ltsm_sqr);
-
     mbtrain_txselfcal_to_datatrainCenter2_seq.start(ltsm_sqr);
-    if (ltsm_base_sequence::train_error) begin
-        trainerror_seq.start(ltsm_sqr);
-        return;
-    end
 
     run_middle(ltsm_scenario);
-    if (ltsm_base_sequence::train_error) begin
-        trainerror_seq.start(ltsm_sqr);
-        return;
-    end
 
     mbtrain_linkspeed_to_linkinit_seq.start(ltsm_sqr);
     active_seq.start(ltsm_sqr);

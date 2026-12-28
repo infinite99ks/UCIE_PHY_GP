@@ -11,14 +11,25 @@ if {![file exists work]} {
     vlib work
 }
 
-# 1) Incremental compile (DUT-only code coverage enabled in vsim/vopt)
-vlog -incr -sv -f run.f
+# Randomization seed (defaults to simulator default 0; pass a number or "random", e.g. `do regression_batch.do random` or `do regression_batch.do 12345`)
+if {[info exists 1] && $1 ne ""} {
+    set seed $1
+} else {
+    set seed 0
+}
+
+# 1) Full compile once at start with -mfcu (DUT-only code coverage enabled in vsim/vopt)
+vlog -sv -mfcu -f run.f
 
 # 2) List all UVM tests to run and merge into combined coverage
 set tests {
-    test1
-    test2
-    active_traffic_test
+    normal_flow_test
+    linkspeed2Repair_test
+    linkspeed2speedidle_test
+    linkspeed2_phy2_speedidle_test
+    linkspeed2_phy2_txselfcal_test
+    phyretrain2_repair_test
+    phyretrain2_L1_test
     sending_flit_non_active_test
 }
 
@@ -30,7 +41,7 @@ set ucdb_list {}
 foreach t $tests {
     set ucdb_file "${cov_dir}/cov_${t}.ucdb"
     echo "=== Running test (batch): $t ==="
-    vsim -c -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$t +UVM_VERBOSITY=UVM_LOW
+    vsim -c -sv_seed $seed -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$t +UVM_VERBOSITY=UVM_LOW
     onfinish stop
     coverage save -onexit $ucdb_file
     run -all

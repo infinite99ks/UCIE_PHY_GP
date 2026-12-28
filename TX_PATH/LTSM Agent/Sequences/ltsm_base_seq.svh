@@ -23,13 +23,14 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
     constraint deg_c {
         apply_deg dist {1:/80 , 0:/20};
     }
+
     function new (string name = "ltsm_base_sequence");
         super.new(name);
     endfunction
     
     static ltsm_map_encodings_e last_map_code = DEGRADE_TO_0_15_LANES; // Persists active lane map across LTSM states
-    ltsm_map_encodings_e ordered_map_code[] = {DEGRADE_TO_0_15_LANES,DEGRADE_TO_0_7_LANES,DEGRADE_TO_8_15_LANES,
-                                                DEGRADE_TO_0_3_LANES,DEGRADE_TO_4_7_LANES,DEGRADE_NOT_POSSIBLE};
+    static half_rate_enable_e   cur_halfrate  = DIFFERENTAIL_CLOCK;    // Persists clock mode (HR/QR) across a full scenario
+
     // Standard D2C TX eye point-test substate flow
     ltsm_encodings_e  tx_point_tests_q[$]={
         ENC_D2C_TX_INIT_HND, 
@@ -57,7 +58,11 @@ class ltsm_base_sequence extends uvm_sequence #(ltsm_seq_item);
         while (!tx_flag) begin
             start_item(tr);
 
-            if (!tr.randomize() with {tr.i_tx_encoding == enc; tr.i_lane_map_code == map_code;}) begin
+            if (!tr.randomize() with {
+                tr.i_tx_encoding   == enc;
+                tr.i_lane_map_code == map_code;
+                tr.i_halfrate      == cur_halfrate;
+            }) begin
             `uvm_fatal(get_type_name(),
                 $sformatf("Randomization failed for encoding %0s", enc.name()))
             end

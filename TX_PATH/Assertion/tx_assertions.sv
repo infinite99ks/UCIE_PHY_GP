@@ -305,7 +305,7 @@ module tx_assertions #(
         ($rose(in_per_lane_pat)) // entry trigger
             |->(!o_tx_done && (o_valid !== 1'b1))[*1:70] // absorb internal delay cycles
             ##1 (o_valid === 1'b1 && !o_tx_done) // anchor to start counting from first bit
-            ##1 (!o_tx_done) [*(127 * 16) - 1 ] // 128 iterations (-1 to compensate the anchor cycle) (-8 to comensate fifo cdc sync)
+            ##1 (!o_tx_done) [*((127 * 16) - 1 - 64)] // 128 iterations - 1 logical cycle + 1 iteration margin for the cdc delays and combinational tx_done
             ##[1:64] $rose(o_tx_done); // tx done rise in margin window
     endproperty
 
@@ -384,6 +384,51 @@ module tx_assertions #(
     property p_lfsr_tx_done_hr_lclk;
         @(posedge i_clk_l) disable iff (i_reset)
         $rose(in_lfsr_pat) |=> (!o_tx_done)[*63] ##1 $rose(o_tx_done);
+    endproperty
+
+    /////////////////////////////
+    // EXACT-N ITERATION CHECKS (fails if an (N+1)th iteration/frame starts)
+    // Uses !== 1'b1 on the trailing cycle so both held-low (0) and tri-state (Z) exits pass,
+    // while any extra active pulse (1'b1) fails immediately.
+    /////////////////////////////
+    property p_clk_repair_exact_128_hr;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_repairclk) && i_halfrate)
+        |-> (o_clk_p !== 1'b1)[*1:8]
+        ##1 s_clk_repair_hr[*128]
+        ##1 (o_clk_p !== 1'b1);
+    endproperty
+
+    property p_clk_repair_exact_128_qr;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_repairclk) && !i_halfrate)
+        |-> (o_clk_p !== 1'b1)[*1:12]
+        ##1 s_clk_repair_qr[*128]
+        ##1 (o_clk_p !== 1'b1);
+    endproperty
+
+    property p_val_repair_exact_128;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_valid_pat))
+        |-> (o_valid !== 1'b1)[*1:8]
+        ##1 s_valid_hr[*128]
+        ##1 (o_valid !== 1'b1);
+    endproperty
+
+    property p_laneid_exact_256_frames;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_per_lane_pat))
+        |-> (o_valid !== 1'b1)[*1:70]
+        ##1 s_valid_hr[*(128*2)]
+        ##1 (o_valid !== 1'b1);
+    endproperty
+
+    property p_lfsr_exact_512_frames;
+        @(posedge i_dclk) disable iff (i_reset)
+        ($rose(in_lfsr_pat))
+        |-> (o_valid !== 1'b1)[*1:70]
+        ##1 s_valid_hr[*(4096 / 8)]
+        ##1 (o_valid !== 1'b1);
     endproperty
     //----------------------------------------------------------------------------------------//
     // output lanes assertions //
@@ -671,6 +716,29 @@ module tx_assertions #(
     covr_lfsr_tx_done_lclk      : cover  property (p_lfsr_tx_done_hr_lclk);
     asrt_lfsr_tx_done_lclk      : assert property (p_lfsr_tx_done_hr_lclk)
         else `uvm_error("SVA_TX_DONE_LCLK", "LFSR pattern failed logical-clock o_tx_done timing check (expected 64 i_clk_l cycles)")
+
+    ////////////////////////
+    // 6) EXACT-N ITERATION CHECKS
+    ////////////////////////
+    covr_repairclk_exact_128_hr : cover  property (p_clk_repair_exact_128_hr);
+    asrt_repairclk_exact_128_hr : assert property (p_clk_repair_exact_128_hr)
+        else `uvm_error("SVA_EXACT_N", "REPAIRCLK (HR) did not stop at exactly 128 iterations")
+
+    covr_repairclk_exact_128_qr : cover  property (p_clk_repair_exact_128_qr);
+    asrt_repairclk_exact_128_qr : assert property (p_clk_repair_exact_128_qr)
+        else `uvm_error("SVA_EXACT_N", "REPAIRCLK (QR) did not stop at exactly 128 iterations")
+
+    covr_repairval_exact_128    : cover  property (p_val_repair_exact_128);
+    asrt_repairval_exact_128    : assert property (p_val_repair_exact_128)
+        else `uvm_error("SVA_EXACT_N", "VALID pattern did not stop at exactly 128 iterations")
+
+    covr_laneid_exact_256       : cover  property (p_laneid_exact_256_frames);
+    asrt_laneid_exact_256       : assert property (p_laneid_exact_256_frames)
+        else `uvm_error("SVA_EXACT_N", "Per-Lane ID did not stop at exactly 256 valid frames (128 iterations)")
+
+    covr_lfsr_exact_512         : cover  property (p_lfsr_exact_512_frames);
+    asrt_lfsr_exact_512         : assert property (p_lfsr_exact_512_frames)
+        else `uvm_error("SVA_EXACT_N", "LFSR pattern did not stop at exactly 512 valid frames (4096 UI)")
     //--------------------------------------------------------------------------------//
 
         // All lanes tri-state

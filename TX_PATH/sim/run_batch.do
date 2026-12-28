@@ -11,13 +11,20 @@ if {![file exists work]} {
 }
 
 # Set the UVM test to run
-set test_name "test1"
+set test_name "normal_flow_test"
 
-# Incremental compile (DUT-only code coverage enabled in vsim/vopt)
-vlog -incr -sv -f run.f
+# Randomization seed (defaults to simulator default 0; pass a number or "random", e.g. `do run_batch.do random` or `do run_batch.do 12345`)
+if {[info exists 1] && $1 ne ""} {
+    set seed $1
+} else {
+    set seed 0
+}
+
+# Full compile with -mfcu (DUT-only code coverage enabled in vsim/vopt)
+vlog -sv -mfcu -f run.f
 
 # Launch simulation in command-line mode (no wave.do)
-vsim -c -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
+vsim -c -sv_seed $seed -coverage -voptargs="+acc +cover=sbceft+/top/Tx_Wrapper/dut." work.top +UVM_TESTNAME=$test_name +UVM_VERBOSITY=UVM_MEDIUM
 
 # Prevent UVM $finish from aborting before coverage.do runs
 onfinish stop

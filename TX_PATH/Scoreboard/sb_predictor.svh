@@ -20,17 +20,15 @@ class sb_predictor extends uvm_component;
   uvm_analysis_port #(link_seq_item) results_ap;
 
   // Persistent predictor state
-  ltsm_encodings_e prev_state_enc;
-  ltsm_encodings_e parent_state_enc;
-  ltsm_seq_item prev_tr;
+  ltsm_encodings_e prev_state_enc = ENC_RESET;
+  ltsm_encodings_e parent_state_enc = ENC_RESET;
 
-  ltsm_encodings_e cur_state_enc;
-  ltsm_map_encodings_e cur_map_code;
-  //half_rate_enable_e cur_halfrate;
+  ltsm_encodings_e cur_state_enc = ENC_RESET;
+  ltsm_map_encodings_e cur_map_code = DEGRADE_TO_0_15_LANES;
+  ltsm_map_encodings_e latched_map_code = DEGRADE_TO_0_15_LANES;
 
   bit reversal_applied = 1'b0;
   bit degrade_applied = 1'b0;
-  bit clk_toggle = 1'b0;
 
   int pattern_counter;
   int iterations_counter;
@@ -39,6 +37,10 @@ class sb_predictor extends uvm_component;
   half_rate_enable_e cur_halfrate = DIFFERENTAIL_CLOCK;
   bit [22:0] lfsr_state[0:15];
   logic [63:0] lfsr_pattern[15:0];
+
+  time         last_ltsm_time   = 0;
+  time         pending_rdi_time = 0;
+  rdi_seq_item pending_rdi_tr   = null;
 
 
   function new(string name, uvm_component parent);
@@ -55,41 +57,50 @@ class sb_predictor extends uvm_component;
     reload_lfsr();
   endfunction
 
-  // function void write(trans1 t); 
-  //     trans1 exp_tr;
-  //     //---------------------------
-  //     exp_tr = sb_calc_exp(t); 
-  //     results_ap.write(exp_tr); 
-  // endfunction 
 
   function void write_ltsm_prd(ltsm_seq_item t);
     link_seq_item exp_link_tr;
-    // 1. Update model state (reset, cur_state, cur_map, cur_halfrate)
-    cur_halfrate  = t.i_halfrate;
-    cur_state_enc = t.i_tx_encoding;
-    cur_map_code  = t.i_lane_map_code;
-    //
-    if(t.reset||t.i_tx_encoding inside{ENC_RESET,ENC_LINKINIT,ENC_TX_EYE_LFSR_CLEAR,ENC_RX_EYE_LFSR_CLEAR})begin
+    cur_halfrate   = t.i_halfrate;
+    cur_state_enc  = t.i_tx_encoding;
+    cur_map_code   = t.i_lane_map_code;
+    last_ltsm_time = $time;
+
+    if (t.reset || t.i_tx_encoding inside {ENC_RESET, ENC_LINKINIT,
+                                           ENC_TX_EYE_LFSR_CLEAR, ENC_RX_EYE_LFSR_CLEAR}) begin
       reload_lfsr();
     end
-    // 2. For pattern-gen / training states, generate expected link_seq_item(s)
-    exp_link_tr = sb_calc_exp(t);
 
-    //    and push via results_ap.write(exp_tr);
+    exp_link_tr = sb_calc_exp(t);
     results_ap.write(exp_link_tr);
+
+    // If RDI arrived first at this same posedge i_clk_l, process it now
+    if (pending_rdi_tr != null && pending_rdi_time == $time) begin
+      process_rdi(pending_rdi_tr);
+      pending_rdi_tr = null;
+    end
   endfunction
 
   function void write_rdi_prd(rdi_seq_item t);
-    // When cur_state == ENC_ACTIVE and t.i_lp_irdy && t.i_lp_valid:
+    // Async reset can fire between clock edges: handle immediately
     if (t.i_reset) begin
       reload_lfsr();
+      pending_rdi_tr = null;
       return;
     end
+
+    if (last_ltsm_time == $time) begin
+      // LTSM already updated for this cycle -> safe to predict immediately
+      process_rdi(t);
+    end else begin
+      // RDI arrived before LTSM at this edge -> wait for write_ltsm_prd()
+      pending_rdi_tr   = t;
+      pending_rdi_time = $time;
+    end
+  endfunction
+
+  function void process_rdi(rdi_seq_item t);
     if (cur_state_enc == ENC_ACTIVE && t.i_lp_irdy && t.i_lp_valid && t.o_pl_trdy) begin
-      active_flit_pkt exp_flit_pkt;
-      // serialize/map t.i_lp_data using cur_map & cur_halfrate
-      exp_flit_pkt = calc_rdi_exp(t);
-      // and push expected active_flit_pkt via rdi_results_ap.write(exp_flit_pkt);
+      active_flit_pkt exp_flit_pkt = calc_rdi_exp(t);
       if (exp_flit_pkt != null) rdi_results_ap.write(exp_flit_pkt);
     end
   endfunction

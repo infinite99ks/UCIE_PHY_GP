@@ -90,13 +90,17 @@ class sb_comparator extends uvm_component;
             `uvm_info("SB_CMP", "WAITING for actual output", UVM_FULL)
             outfifo.get(out_tr);
 
+            //skip dummy transactions 
+            if (out_tr.is_dummy) continue;
+
             if (cur_state !== ENC_ACTIVE) begin
                 // Non-ACTIVE (training) states: 1-to-1 compare
                 if (out_tr.compare(exp_tr)) PASS();
                 else                        ERROR();
-            end else begin
-                // ACTIVE state: unpack the 64 i_dclk beats in out_tr
-                for (int cyc = link_seq_item::pNUM_CYCLES-1; cyc >=0; cyc--) begin
+            end 
+            else begin
+                // ACTIVE state: unpack the valid i_dclk beats in out_tr
+                for (int cyc = out_tr.valid_beats-1; cyc >=0; cyc--) begin
                     if (out_tr.i_reset[cyc] === 1'b1 || out_tr.in_active[cyc] !== 1'b1) begin
                         if (out_tr.i_reset[cyc] === 1'b1) rdi_expfifo.flush();
                         in_flit       = 1'b0;
@@ -162,18 +166,20 @@ class sb_comparator extends uvm_component;
     endfunction 
 
     function string get_vector_str();
-        return($sformatf("Expected:%s  Actual:%s",
-                    exp_tr.convert2string(), out_tr.output2string()));
+        return($sformatf("\n  EXP: %s\n  ACT: %s",
+                    exp_tr.output2string(), out_tr.output2string()));
     endfunction
 
     function void PASS();
-        `uvm_info ("PASS ", get_vector_str(), UVM_HIGH)
+        `uvm_info ("PASS ", $sformatf("[STATE=%s]%s\n",
+                    cur_state.name(), get_vector_str()), UVM_HIGH)
         VECT_CNT++;
         PASS_CNT++;
     endfunction
 
     function void ERROR();
-        `uvm_error("ERROR", {get_vector_str(), "\n"})
+        `uvm_error("ERROR", $sformatf("[MISMATCH: %s] [STATE=%s]%s\n",
+                    uvm_default_comparer.miscompares, cur_state.name(), get_vector_str()))
         VECT_CNT++;
         ERROR_CNT++;
     endfunction

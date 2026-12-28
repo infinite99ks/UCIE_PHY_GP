@@ -84,13 +84,13 @@ module tx_active_link_sva #(
     no_xz_on_data_at_burst_start : assert property (p_burst_start)
         else `uvm_error("SVA_burst_start",
             $sformatf("X/Z at burst start after idle: map=%03b o_data_out=%4h",
-                      i_lane_map_code, o_data_out))
+                      $sampled(i_lane_map_code), $sampled(o_data_out)))
     covr_no_xz_on_data_at_burst_start : cover property (p_burst_start);
 
     no_xz_on_active_flit : assert property (p_no_x)
         else `uvm_error("SVA_active_flit",
             $sformatf("X/Z on enabled lanes during active frame: map=%03b o_data_out=%4h",
-                      i_lane_map_code, o_data_out))
+                      $sampled(i_lane_map_code), $sampled(o_data_out)))
     covr_no_xz_on_active_flit : cover property (p_no_x);
 
 
@@ -125,7 +125,7 @@ module tx_active_link_sva #(
     pipeline_latency : assert property (p_latency)
         else `uvm_error("SVA_Pipeline_Latency",
             $sformatf("Flit pipeline latency out of range [66..74] i_dclk: map=%03b o_valid=%b",
-                      i_lane_map_code, o_valid))
+                      $sampled(i_lane_map_code), $sampled(o_valid)))
     covr_p_latency : cover property (p_latency);
 
 
@@ -141,7 +141,7 @@ module tx_active_link_sva #(
     asrt_idle_en_data_lanes : assert property (idle_en_data_lanes)
         else `uvm_error("SVA_en_idle_data_lanes",
             $sformatf("Enabled lanes not 0 during ACTIVE idle: map=%03b o_data_out=%4h",
-                      i_lane_map_code, o_data_out))
+                      $sampled(i_lane_map_code), $sampled(o_data_out)))
     covr_idle_en_data_lanes : cover property (idle_en_data_lanes);
 
 
@@ -157,7 +157,7 @@ module tx_active_link_sva #(
     asrt_unmapped_lanes_tri_stated : assert property (unmapped_lanes_tri_stated)
         else `uvm_error("SVA_unmapped_lanes_tri_stated",
             $sformatf("Unmapped lanes not Hi-Z in ACTIVE: map=%03b o_data_out=%4h",
-                      i_lane_map_code, o_data_out))
+                      $sampled(i_lane_map_code), $sampled(o_data_out)))
     covr_unmapped_lanes_tri_stated : cover property (unmapped_lanes_tri_stated);
 
     //==========================================================================
@@ -177,7 +177,7 @@ module tx_active_link_sva #(
     asrt_active_valid_framing : assert property (active_valid_framing)
         else `uvm_error("SVA_active_valid_framing",
             $sformatf("o_valid failed framing/idle check in ACTIVE: no_data=%b o_valid=%b",
-                      no_data, o_valid))
+                      $sampled(no_data), $sampled(o_valid)))
     covr_active_valid_framing : cover property (active_valid_framing);
     
                        

@@ -365,13 +365,13 @@ class tx_coverage_collector extends uvm_component;
         // MBINIT.REVERSAL: track held low 
         cp_mbinit_reversal_repairmb: cross cp_lane_state, cp_parent_state, cp_track_lane {
             bins low_track_reversal             = (binsof(cp_lane_state.action_states) intersect {ENC_MBINIT_REVERSAL_PER_LANE} && binsof(cp_parent_state.reversal_parent)) && binsof(cp_track_lane.low);
-            ignore_bins not_reversal_repairmb   = !(binsof(cp_lane_state) intersect {ENC_MBINIT_REVERSAL_PER_LANE} && binsof(cp_parent_state.reversal_parent));
+            ignore_bins not_reversal_repairmb   = !binsof(cp_lane_state) intersect {ENC_MBINIT_REVERSAL_PER_LANE} || !binsof(cp_parent_state.reversal_parent);
             illegal_bins invalid_reversal_track = (binsof(cp_lane_state.action_states) intersect {ENC_MBINIT_REVERSAL_PER_LANE} && binsof(cp_parent_state.reversal_parent)) && !binsof(cp_track_lane.low);
         }
         // MBINIT.REPAIRMB: track held low 
         cp_mbinit_repairmb: cross cp_lane_state, cp_parent_state, cp_track_lane {
             bins low_track_repairmb             = (binsof(cp_lane_state.action_states) intersect {ENC_TX_EYE_PAT_GEN} && binsof(cp_parent_state.repairmb_parent)) && binsof(cp_track_lane.low);
-            ignore_bins not_repairmb            = !(binsof(cp_lane_state) intersect {ENC_TX_EYE_PAT_GEN} && binsof(cp_parent_state.repairmb_parent));
+            ignore_bins not_repairmb            = !binsof(cp_lane_state) intersect {ENC_TX_EYE_PAT_GEN} || !binsof(cp_parent_state.repairmb_parent);
             illegal_bins invalid_repairmb_track = (binsof(cp_lane_state.action_states) intersect {ENC_TX_EYE_PAT_GEN}&& binsof(cp_parent_state.repairmb_parent))&& !binsof(cp_track_lane.low);
         }
 

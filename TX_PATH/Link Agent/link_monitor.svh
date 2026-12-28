@@ -13,7 +13,7 @@ class link_monitor extends uvm_monitor;
 	ltsm_encodings_e cur_enc;
 	ltsm_encodings_e prev_enc = ENC_RESET;
 
-	bit shifted     = 1'b0;
+	int shift_rem   = 0;
 	int dummy_count = 0;
 
 	uvm_analysis_port #(link_seq_item) ap;
@@ -53,13 +53,14 @@ class link_monitor extends uvm_monitor;
 		cur_enc = ltsm_encodings_e'(ltsm_vif.i_tx_encoding);
 
 		if (cur_enc != prev_enc) begin
-			absorb_latency(cur_enc);
+			absorb_latency(cur_enc, t.valid_beats);
 			prev_enc = cur_enc;
 		end
 
-		// Group 64 i_dclk beats into 1 link_seq_item (cyc = 63 reuses the edge above)
-		for (int cyc = link_seq_item::pNUM_CYCLES - 1; cyc >= 0; cyc--) begin
-			if (cyc < (link_seq_item::pNUM_CYCLES - 1))
+		// Group valid_beats i_dclk beats into 1 link_seq_item (first beat reuses the edge above)
+		// Normally valid_beats == 64; on snap-back it is (64 - shift_rem) so cyc=0 lands on posedge i_clk_l
+		for (int cyc = t.valid_beats - 1; cyc >= 0; cyc--) begin
+			if (cyc < (t.valid_beats - 1))
 				@link_vif.cb1;
 
 			t.o_data_out[cyc] = link_vif.cb1.o_data_out;
@@ -76,8 +77,8 @@ class link_monitor extends uvm_monitor;
 		`uvm_info("sample_dut", tr.convert2string(), UVM_FULL)
 	endtask
 
-	task absorb_latency(inout ltsm_encodings_e enc);
-		int skipped = 0;
+	task absorb_latency(inout ltsm_encodings_e enc, inout int valid_beats);
+		int skipped = shift_rem;
 
 		case (enc)
 			ENC_MBINIT_REPAIRCLK_PAT_GEN: begin
@@ -91,7 +92,7 @@ class link_monitor extends uvm_monitor;
 					end
 					@link_vif.cb1;
 				end
-				if (skipped > 0) shifted = 1'b1;
+				shift_rem = skipped;
 			end
 
 			ENC_MBINIT_REPAIRVAL_PAT_GEN,
@@ -108,20 +109,16 @@ class link_monitor extends uvm_monitor;
 					end
 					@link_vif.cb1;
 				end
-				if (skipped > 0) shifted = 1'b1;
+				shift_rem = skipped;
 			end
 
 			default: begin
-				if (shifted) begin
-					@(posedge ltsm_vif.i_clk_l); // Active region of new posedge i_clk_l
-					@link_vif.cb1;               // Observed region of new posedge i_clk_l (0 ps)
-					@link_vif.cb1;               // 1st i_dclk edge of re-aligned window (cyc = 63)
-					dummy_count++;               // accounts for the 1 combined alignment cycle
-					shifted = 1'b0;
-					enc = ltsm_encodings_e'(ltsm_vif.i_tx_encoding);
-				end
 				repeat (dummy_count) send_dummy();
 				dummy_count = 0;
+				// Sample only the remaining (64 - shift_rem) beats of this i_clk_l cycle
+				// so cyc=0 lands directly on posedge i_clk_l without skipping the cycle
+				valid_beats = link_seq_item::pNUM_CYCLES - shift_rem;
+				shift_rem   = 0;
 			end
 		endcase
 	endtask

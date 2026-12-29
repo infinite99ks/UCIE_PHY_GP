@@ -1,6 +1,9 @@
 class sb_bringup_vseq extends sb_base_vseq;
   `uvm_object_utils(sb_bringup_vseq)
 
+  int unsigned phase_ps = 0;
+  int ppm = 0;
+
   function new(string name = "sb_bringup_vseq");
     super.new(name);
   endfunction
@@ -29,6 +32,8 @@ class sb_bringup_vseq extends sb_base_vseq;
 
       tr.kind = raw;
       tr.gap_msg = 32;
+      tr.phase_ps = phase_ps;
+      tr.ppm      = ppm;
 
       for (int i = 0; i < 64; i++)
         tr.raw_bits.push_back(i % 2 == 0);

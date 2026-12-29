@@ -1,3 +1,12 @@
+//----------------------------------------------------------------------
+// DF_1: Training-to-message mode switch (`o_sb_ready` handoff).
+// - Completes SBINIT bring-up (`sb_bringup_vseq`), then immediately
+//   sends one outgoing `SBINIT.Out_of_Reset` (`CAT_ENC[9]`) via `tx_agt`
+//   and one incoming `SBINIT.Out_of_Reset` (`CAT_KEY[9]`) via `phylink_agt`.
+// - Verifies clean switch from raw pattern mode to normal message mode
+//   in both directions (`egr_sbd` and `ing_sbd`).
+//----------------------------------------------------------------------
+
 class df1_mode_switch_vseq extends sb_base_vseq;
     `uvm_object_utils(df1_mode_switch_vseq)
 

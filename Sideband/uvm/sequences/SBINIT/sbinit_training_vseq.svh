@@ -1,3 +1,12 @@
+//----------------------------------------------------------------------
+// SBINIT Training Virtual Sequence (SBI_1..SBI_5, SBI_10, DF_10).
+// - Command-driven sequence (`cmd_q`) that drives LTSM reset/init/timer
+//   and raw phylink patterns (64b/63b alternating, constant 0s/1s, 32-UI
+//   low gaps) across all SBINIT bring-up and fault scenarios.
+// - Supports optional `phase_ps` and `ppm` offsets on incoming patterns.
+// - Checked by `sbinit_sva` (`test_sbinit`).
+//----------------------------------------------------------------------
+
 `ifndef SBINIT_VSEQ_SVH
 `define SBINIT_VSEQ_SVH
 

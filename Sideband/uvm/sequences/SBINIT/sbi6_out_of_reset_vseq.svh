@@ -1,3 +1,12 @@
+//----------------------------------------------------------------------
+// SBI_6: `SBINIT.Out_of_Reset` handshake (normal and timeout modes).
+// - Normal  (`timeout_mode = 0`): after bring-up, `tx_agt` repeats
+//   `SBINIT.Out_of_Reset` 3x, partner replies via `phylink_agt` -> stops.
+// - Timeout (`timeout_mode = 1`): `tx_agt` repeats `SBINIT.Out_of_Reset`
+//   3x with partner silent, then `PULSE_TIMER` triggers timeout exit.
+// - Checked by `egr_sbd` and `ing_sbd`.
+//----------------------------------------------------------------------
+
 // - Normal  (timeout_mode = 0): TX repeats Out of Reset 3x, partner replies -> TX stops.
 // - Timeout (timeout_mode = 1): TX repeats Out of Reset 3x, partner stays silent -> PULSE_TIMER -> TX stops.
 class sbi6_out_of_reset_vseq extends sb_base_vseq;

@@ -10,6 +10,9 @@ class env extends uvm_env;
   tx_rx_agent#(virtual rx_bfm, RX) rx_agt;
   ing_scoreboard ing_sbd;
   ing_cover ing_cov;
+  ie_cover ie_cov;
+  ing_clk_cover clk_cov;
+  sbinit_cover sbinit_cov;
   //tb_cover      cov;
   sb_virtual_sequencer vseqr; // Virtual Sequencer.
   egr_scoreboard egr_sbd;
@@ -27,6 +30,9 @@ class env extends uvm_env;
     ing_sbd = ing_scoreboard::type_id::create("ing_sbd", this);
     ing_cov = ing_cover::type_id::create("ing_cov", this);
     egr_sbd = egr_scoreboard::type_id::create("egr_sbd", this);
+    ie_cov = ie_cover::type_id::create("ie_cov", this);
+    clk_cov = ing_clk_cover::type_id::create("clk_cov", this);
+    sbinit_cov = sbinit_cover::type_id::create("sbinit_cov", this);
     if(!uvm_resource_db#(virtual tx_bfm)::read_by_name(get_full_name(), "vif", tx_agt.vif, this)) begin
       `uvm_fatal(get_full_name(), "Can't resolve tx_agt VIF.")
     end
@@ -55,6 +61,8 @@ class env extends uvm_env;
     phy_agnt.sent_ap.connect(ing_cov.sent_imp);
     tx_agt.mon.output_ap.connect(ing_cov.tx_imp);
     rx_agt.mon.output_ap.connect(ing_cov.rx_imp);
+    phy_agnt.sent_ap.connect(clk_cov.clk_sent_imp);
+    uvm_config_db#(ie_cover)::set(null, "*", "ie_cov", ie_cov);
     // sbd.prd.ltsm_vif = agnt.vif;
     // agnt.ap.connect(sbd.axp);
     // agnt.ap.connect(cov.analysis_export);

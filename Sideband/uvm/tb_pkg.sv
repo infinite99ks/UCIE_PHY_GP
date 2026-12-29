@@ -62,7 +62,8 @@ package tb_pkg;
   `include "sequences/SBINIT/sbinit_training_vseq.svh"
   `include "sequences/SBINIT/sbi5_msg_vseq.svh"
   `include "sequences/SBINIT/df1_mode_switch_vseq.svh"
-    `include "sequences/SBINIT/sbi7_done_exchange_vseq.svh"
+  `include "sequences/SBINIT/sbi6_out_of_reset_vseq.svh"
+  `include "sequences/SBINIT/sbi7_done_exchange_vseq.svh"
 
   // Ingress sequences.
   `include "sequences/Ingress/ing_01_vseq.svh"
@@ -89,6 +90,15 @@ package tb_pkg;
   // Egress sequences.
   `include "sequences/Egress/egr_01_vseq.svh"
 
+  `include "coverage/ie_cover.svh"
+
+  // IngressEgress sequences.
+  `include "sequences/IngressEgress/ie_base_vseq.svh"
+  `include "sequences/IngressEgress/ie_01_vseq.svh"
+  `include "sequences/IngressEgress/ie_02_vseq.svh"
+  `include "sequences/IngressEgress/ie_03_vseq.svh"
+  `include "sequences/IngressEgress/ie_04_vseq.svh"
+
   // `include "sb_predictor.svh"
   // `include "sb_comparator.svh"
   // `include "tb_scoreboard.svh"
@@ -102,6 +112,8 @@ package tb_pkg;
   `include "scoreboards/Egress/egr_scoreboard.svh"
 
   `include "coverage/ing_cover.svh"
+  `include "coverage/ing_clk_cover.svh"
+  `include "coverage/sbinit_cover.svh"
   `include "env.svh"
 
   //`include "tr_sequence.svh"
@@ -112,6 +124,7 @@ package tb_pkg;
   `include "tests/test_ing.svh"
   `include "tests/test_ing_clk.svh"
   `include "tests/test_sbinit_msg.svh"
+  `include "tests/test_ie.svh"
   //`include "sb_calc_exp.svh"
 endpackage                        
 

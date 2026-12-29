@@ -1,3 +1,11 @@
+//----------------------------------------------------------------------
+// SBI_5 (Message Check): First valid message after SBINIT training.
+// - Completes SBINIT bring-up (`sb_bringup_vseq`), then drives one valid
+//   incoming message (`CAT_KEY[0]`, 32-UI gaps) from `phylink_agt`.
+// - Verifies the DUT cleanly accepts and delivers the first message once
+//   `o_sb_ready` is asserted (`ing_sbd`).
+//----------------------------------------------------------------------
+
 class sbi5_msg_vseq extends sb_base_vseq;
     `uvm_object_utils(sbi5_msg_vseq)
 

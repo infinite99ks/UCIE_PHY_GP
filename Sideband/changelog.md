@@ -213,7 +213,7 @@ added enum will disappear so don't do it).
 - Implemented 4 egress test cases.
 Need to do: implement the remaining test cases and SVA and coverage.
 
-## Jomana Mohsen (`28/12/2026`: `4:00AM` till `11:00 AM`)
+## Jomana Mohsen (`28/12/2026`: `4:00AM` till `11:00AM`)
 
 - Fixed `env.svh` (`egr_scoreboard`, `output_ap`/`input_ap`) and `tb_pkg.sv` (`tests/` include paths).
 - Added async reset auto-flush to `scoreboards/Ingress/ing_scoreboard.svh`.
@@ -225,3 +225,28 @@ Need to do: implement the remaining test cases and SVA and coverage.
   - `tests/test_sbinit_msg.svh` (`test_sbinit_msg`)
 - All new tests passed with no errors.
 - **Will finish IE sequences + coverage after taking a well-deserved rest following my shift in the Sideband mines.**
+
+## Jomana Mohsen (28/12/2026: 9:00PM till 10:30PM)
+
+-Created folder `sequences/IngressEgress` for IE sequences and `tests/test_ie.svh` for IE tests
+- Added IE_01 and ran it. 0 errors
+
+## Jomana Mohsen (`29/12/2026`: `3:00AM` till `10:20AM`)
+
+- Added `IE_02`, `IE_03`, `IE_04`, and `IE_05` (`sequences/IngressEgress/` + `tests/test_ie.svh`).
+- Found **BUG #5** and **BUG #6** (caught by `IE_02` and `IE_03`, documented in `Bugs.md`).
+- Added optional delay knobs (`out_min_delay` / `out_max_delay`, default `0..10`) in `ie_base_vseq.svh` and set `20..25` in `test_ie_05` so `IE_05` isolates `phase_ps` & `±1000 ppm` from BUG #5.
+- Added optional `phase_ps = 0` and `ppm = 0` fields to `sequences/sb_bringup_vseq.svh` (forwarded to `send_pattern()`) so `IE_05` doesn't latch `(0, 0)` on bring-up.
+- Fixed `MINIMUM_GAP` constraint in `agents/tx_rx_agent/tx_rx_item.svh` (`gap == 0` -> `gap == 2`) so `o_sb_tx_done`/`o_sb_rx_done` can deassert cleanly between back-to-back requests (resolved 63 `tx_bfm`/`rx_bfm` `assert_2` errors in `IE_03` Case a).
+- Fixed mid-packet reset race in `scoreboards/Ingress/ing_comparator.svh` (switched `run_phase` to `act_fifo.get` + `exp_fifo.try_get`) so `flush()` doesn't leave a stale pre-reset `exp_tr` behind.
+- Added functional covergroups for SBINIT, ING_12/ING_13, and IE_01–IE_05 (`coverage/sbinit_cover.svh`, `coverage/ing_clk_cover.svh`, `coverage/ie_cover.svh`), wired them into tb_pkg.sv, env.svh, top.sv, and tests, and ran the full merged coverage:
+  - Functional Coverage (Covergroups):
+    - sbinit_cover (23 bins): 100.00%
+    - ing_clk_cover (32 bins): 100.00%
+    - ie_cover (38 bins): 100.00%
+  - Code & Assertion Coverage:
+    - dut (ucie_sb_top) code coverage: 87.23% (with 6 / 6 CDC assertions hit)
+    - clkgen code coverage: 100.00%
+    - SVA assertions hit (37 / 43 = 86.04% total): phylink_bfm 5 / 5, ing_sva 14 / 14, tx_bfm 3 / 4, rx_bfm 3 / 4 (4th is simultaneous req && rsp from egress tests), sbinit_sva 6 / 10 (4 failed are known BUG #2/#3/#4 assertions)
+ 
+ **And finally, I can safely say I am DONE.** 

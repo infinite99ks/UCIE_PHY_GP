@@ -1,3 +1,12 @@
+//----------------------------------------------------------------------
+// SBI_7: `SBINIT.Done` bidirectional request/response exchange.
+// - Runs `sbi6_out_of_reset_vseq` (normal mode), then exchanges
+//   `SBINIT.Done` req/resp (`21'h12A032` / `21'h134032`) in both
+//   directions: local TX req -> partner resp, wait 10 cycles, then
+//   partner req -> local RX resp.
+// - Checked by `egr_sbd` and `ing_sbd`.
+//----------------------------------------------------------------------
+
 class sbi7_done_exchange_vseq extends sb_base_vseq;
     `uvm_object_utils(sbi7_done_exchange_vseq)
 

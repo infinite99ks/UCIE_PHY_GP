@@ -28,23 +28,25 @@ class ing_comparator extends uvm_component;
     act_ap.connect(act_fifo.analysis_export); 
   endfunction 
   
-  function void flush();
+    function void flush();
     exp_fifo.flush();
     act_fifo.flush();
   endfunction
 
   task run_phase(uvm_phase phase);
-    forever begin 
-      exp_fifo.get(exp_tr);
+    forever begin
       act_fifo.get(act_tr);
-      if(exp_tr.is_req === act_tr.is_req && exp_tr.is_rsp === act_tr.is_rsp &&
-          exp_tr.decoding === act_tr.decoding && exp_tr.info === act_tr.info
-          && exp_tr.data === act_tr.data && exp_tr.valid === act_tr.valid)
-      begin 
-        match_cnt++;
-        `uvm_info("ING_SBD: Match!",get_vector_str(), UVM_HIGH)
+      if (!exp_fifo.try_get(exp_tr)) begin
+        err_cnt++;
+        `uvm_error("ING_SBD: Extra packet Mismatch:", act_tr.convert2string())
+        continue;
       end
-      else begin
+      if (exp_tr.is_req === act_tr.is_req && exp_tr.is_rsp === act_tr.is_rsp &&
+          exp_tr.decoding === act_tr.decoding && exp_tr.info === act_tr.info &&
+          exp_tr.data === act_tr.data && exp_tr.valid === act_tr.valid) begin
+        match_cnt++;
+        `uvm_info("ING_SBD: Match!", get_vector_str(), UVM_HIGH)
+      end else begin
         err_cnt++;
         `uvm_error("ING_SBD: Mismatch:", get_vector_str())
       end

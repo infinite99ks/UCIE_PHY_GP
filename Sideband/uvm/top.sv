@@ -155,12 +155,13 @@ module top #(parameter int unsigned I_CLK_PHASE_PS = 625);
     bind top.dut.u_sideband_in.u_rx_deser_fifo fifo_gray_sva #(
         .AW ($clog2(pFIFO_DEPTH))
     ) u_fifo_sva (.*);
-
+    
   initial begin
     uvm_resource_db#(virtual ltsm_bfm)::set("*", "vif", ltsm);
     uvm_resource_db#(virtual tx_bfm)::set("*", "vif", tx);
     uvm_resource_db#(virtual rx_bfm)::set("*", "vif", rx);
     uvm_resource_db#(virtual phylink_bfm)::set("*", "vif", phy);
+    uvm_config_db#(int unsigned)::set(null, "*", "I_CLK_PHASE_PS", I_CLK_PHASE_PS);
     run_test();
   end
 endmodule
